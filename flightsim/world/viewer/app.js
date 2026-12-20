@@ -1,0 +1,670 @@
+// flightsim world viewer: live 3D scene, URDF rendering, fleet control over WebSocket.
+//
+// Frames: the server speaks NED (north, east, down, metres from home) and quaternions
+// body FRD -> NED. URDF models are FLU (REP-103). Everything 3D lives under `ned`, a group
+// whose matrix maps NED onto Three.js's Y-up frame, so the rest of the code stays in NED.
+
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { ColladaLoader } from "three/addons/loaders/ColladaLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 1) => (v == null || Number.isNaN(v) ? "-" : Number(v).toFixed(d));
+
+// ------------------------------------------------------------------------------ auth token
+const QS = new URLSearchParams(location.search);     // ?vehicle=alpha&cam=follow|top|orbit
+const urlToken = QS.get("token");
+if (urlToken) {
+  document.cookie = `flightsim_token=${encodeURIComponent(urlToken)}; path=/; SameSite=Strict`;
+  QS.delete("token");
+  history.replaceState(null, "", location.pathname + (QS.toString() ? `?${QS}` : ""));
+}
+
+// ------------------------------------------------------------------------------ connection
+const conn = {
+  ws: null, nextId: 1, pending: new Map(), retry: 500,
+  connect() {
+    const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+    this.ws = ws;
+    setConn("connecting", "");
+    ws.onopen = () => { this.retry = 500; setConn("live", "ok"); ws.send(JSON.stringify({ op: "stream", params: { rate: 30 } })); };
+    ws.onmessage = (e) => onMessage(JSON.parse(e.data));
+    ws.onclose = () => {
+      setConn("offline - retrying", "bad");
+      for (const p of this.pending.values()) p.reject(new Error("connection lost"));
+      this.pending.clear();
+      setTimeout(() => this.connect(), this.retry);
+      this.retry = Math.min(this.retry * 2, 8000);
+    };
+  },
+  call(op, params = {}) {
+    return new Promise((resolve, reject) => {
+      if (!this.ws || this.ws.readyState !== 1) return reject(new Error("not connected"));
+      const id = this.nextId++;
+      this.pending.set(id, { resolve, reject });
+      this.ws.send(JSON.stringify({ id, op, params }));
+    });
+  },
+};
+function setConn(text, cls) { $("conn-text").textContent = text; $("conn-dot").className = cls; }
+
+async function api(op, params, okMsg) {
+  try {
+    const r = await conn.call(op, params);
+    if (okMsg) toast(okMsg);
+    return r;
+  } catch (e) { toast(e.message, true); throw e; }
+}
+
+function toast(msg, err = false) {
+  const d = document.createElement("div");
+  d.textContent = msg; if (err) d.className = "err";
+  $("toast").appendChild(d); setTimeout(() => d.remove(), 4000);
+}
+
+// ------------------------------------------------------------------------------ scene
+const host = $("canvas-host");
+const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer();
+labels.domElement.style.position = "absolute"; labels.domElement.style.inset = "0"; labels.domElement.style.pointerEvents = "none";
+host.appendChild(labels.domElement);
+
+const scene = new THREE.Scene();
+scene.background = skyTexture();
+scene.fog = new THREE.Fog(0x3a4654, 300, 1100);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+function skyTexture() {            // vertical gradient: horizon haze -> deep sky
+  const c = document.createElement("canvas"); c.width = 2; c.height = 256;
+  const g = c.getContext("2d"), grd = g.createLinearGradient(0, 0, 0, 256);
+  grd.addColorStop(0, "#1b2430"); grd.addColorStop(0.55, "#33404e"); grd.addColorStop(1, "#4a5866");
+  g.fillStyle = grd; g.fillRect(0, 0, 2, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 5000);
+camera.position.set(-18, 14, 22);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.12; controls.maxPolarAngle = Math.PI * 0.495;
+controls.target.set(0, 2, 0);
+
+scene.add(new THREE.HemisphereLight(0xcfe0f0, 0x2a2d31, 1.4));
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
+sun.position.set(-60, 120, 40); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 400 });
+scene.add(sun, sun.target);
+
+// NED -> three (x = east, y = up, z = south)
+const ned = new THREE.Group();
+ned.matrixAutoUpdate = false;
+ned.matrix.set(0, 1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, 0, 0, 1);
+scene.add(ned);
+const nedToThree = (n, e, d) => new THREE.Vector3(e, -d, -n);
+
+// ground, grid, compass
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000),
+  new THREE.MeshStandardMaterial({ color: 0x3b434b, roughness: 1 }));
+ground.rotation.x = Math.PI;        // plane normal +z (down) -> up
+ground.receiveShadow = true;
+ned.add(ground);
+function grid(size, div, color, opacity) {
+  const g = new THREE.GridHelper(size, div, color, color);
+  g.material.transparent = true; g.material.opacity = opacity; g.material.depthWrite = false;
+  g.rotation.x = Math.PI / 2; g.position.z = -0.005;   // XZ grid -> NED horizontal plane
+  return g;
+}
+ned.add(grid(1000, 100, 0x56616c, 0.35), grid(1000, 20, 0x7d8994, 0.45));
+const north = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -0.02), 6, 0xf2b33d, 0.8, 0.5);
+ned.add(north);
+const nLabel = new CSS2DObject(Object.assign(document.createElement("div"), { className: "label3d scenery", textContent: "N" }));
+nLabel.position.set(7, 0, -0.02); ned.add(nLabel);
+
+// ------------------------------------------------------------------------------ model loading (URDF)
+const meshCache = new Map();
+const loaders = { stl: new STLLoader(), obj: new OBJLoader(), dae: new ColladaLoader(), gltf: new GLTFLoader(), ply: new PLYLoader() };
+function material(color) {
+  const c = color || [0.62, 0.65, 0.7, 1];
+  return new THREE.MeshStandardMaterial({ color: new THREE.Color(c[0], c[1], c[2]).convertSRGBToLinear(),
+    roughness: 0.65, metalness: 0.15, transparent: c[3] < 1, opacity: c[3] });
+}
+function loadMesh(url, format) {
+  if (!meshCache.has(url)) {
+    meshCache.set(url, new Promise((resolve, reject) => {
+      loaders[format].load(url, (res) => {
+        let obj;
+        if (format === "stl" || format === "ply") {
+          res.computeVertexNormals();
+          obj = new THREE.Mesh(res); obj.userData.plain = true;
+        } else if (format === "dae") {
+          obj = res.scene;
+          // ColladaLoader turns Z_UP files Y-up; URDF frames are Z-up, so undo it (or convert Y_UP files)
+          if (Math.abs(obj.rotation.x) > 1e-6) obj.rotation.set(0, 0, 0); else obj.rotation.set(Math.PI / 2, 0, 0);
+        } else if (format === "gltf") {
+          obj = res.scene; obj.rotation.set(Math.PI / 2, 0, 0);      // glTF is Y-up
+        } else obj = res;
+        resolve(obj);
+      }, undefined, () => reject(new Error(`failed to load ${url}`)));
+    }));
+  }
+  return meshCache.get(url).then((o) => o.clone(true));
+}
+function setRPY(obj, o) { obj.position.fromArray(o.xyz); obj.rotation.set(o.rpy[0], o.rpy[1], o.rpy[2], "ZYX"); }
+
+// Build a URDF description into a THREE.Group (frame FLU). Returns {root, joints, ready}.
+function buildModel(desc) {
+  const links = {}, joints = {}, loads = [];
+  for (const [name, link] of Object.entries(desc.links)) {
+    const g = new THREE.Group(); g.name = name; links[name] = g;
+    for (const v of link.visuals) {
+      const holder = new THREE.Group(); setRPY(holder, v.origin); g.add(holder);
+      const geo = v.geometry;
+      if (geo.type === "mesh") {
+        loads.push(loadMesh(geo.url, geo.format).then((obj) => {
+          obj.scale.multiply(new THREE.Vector3().fromArray(geo.scale));
+          obj.traverse((m) => {
+            if (!m.isMesh) return;
+            m.castShadow = m.receiveShadow = true;
+            if (obj.userData.plain || v.color || !m.material) m.material = material(v.color);
+          });
+          holder.add(obj);
+        }).catch((e) => toast(e.message, true)));
+      } else {
+        let g3;
+        if (geo.type === "box") g3 = new THREE.BoxGeometry(...geo.size);
+        else if (geo.type === "sphere") g3 = new THREE.SphereGeometry(geo.radius, 24, 16);
+        else { g3 = new THREE.CylinderGeometry(geo.radius, geo.radius, geo.length, 28); g3.rotateX(Math.PI / 2); }
+        const m = new THREE.Mesh(g3, material(v.color)); m.castShadow = m.receiveShadow = true; holder.add(m);
+      }
+    }
+  }
+  for (const j of desc.joints) {
+    const origin = new THREE.Group(); setRPY(origin, j.origin);
+    const motion = new THREE.Group();
+    motion.userData = { axis: new THREE.Vector3().fromArray(j.axis).normalize(), type: j.type, angle: 0 };
+    links[j.parent].add(origin); origin.add(motion); motion.add(links[j.child]);
+    joints[j.name] = motion;
+  }
+  return { root: links[desc.root], joints, ready: Promise.all(loads) };
+}
+
+function fallbackQuad() {        // vehicles spawned without a model: simple quad-X in FLU
+  const links = { base: { visuals: [{ origin: { xyz: [0, 0, 0], rpy: [0, 0, 0] }, geometry: { type: "box", size: [0.18, 0.18, 0.07] }, color: [0.25, 0.27, 0.3, 1] },
+    { origin: { xyz: [0, 0, 0], rpy: [0, 0, Math.PI / 4] }, geometry: { type: "box", size: [0.5, 0.025, 0.02] }, color: [0.2, 0.2, 0.22, 1] },
+    { origin: { xyz: [0, 0, 0], rpy: [0, 0, -Math.PI / 4] }, geometry: { type: "box", size: [0.5, 0.025, 0.02] }, color: [0.2, 0.2, 0.22, 1] },
+    { origin: { xyz: [0, 0, -0.09], rpy: [0, 0, 0] }, geometry: { type: "box", size: [0.2, 0.14, 0.01] }, color: [0.2, 0.2, 0.22, 1] }] } };
+  const joints = [], hubs = [[0.177, -0.177], [-0.177, 0.177], [0.177, 0.177], [-0.177, -0.177]];
+  hubs.forEach(([x, y], i) => {
+    links[`rotor_${i}`] = { visuals: [{ origin: { xyz: [0, 0, 0], rpy: [0, 0, 0] }, geometry: { type: "box", size: [0.24, 0.02, 0.004] }, color: [0.07, 0.07, 0.08, 1] }] };
+    joints.push({ name: `rotor_${i}_joint`, type: "continuous", parent: "base", child: `rotor_${i}`, origin: { xyz: [x, y, 0.03], rpy: [0, 0, 0] }, axis: [0, 0, 1] });
+  });
+  return { desc: { name: "quad", root: "base", links, joints },
+    rotors: [0, 1, 2, 3].map((i) => ({ joint: `rotor_${i}_joint`, motor: i, direction: i < 2 ? "ccw" : "cw" })) };
+}
+
+// ------------------------------------------------------------------------------ world objects
+const S = { info: null, revision: -1, vehicles: new Map(), models: new Map(), selected: null, state: null,
+  cam: "orbit", trails: true, labels: true, pick: null, log: [], paused: false, speed: 1 };
+
+const FRD_TO_FLU = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI);
+
+function labelEl(text, cls) {
+  const d = document.createElement("div"); d.className = `label3d ${cls || ""}`; d.textContent = text; return d;
+}
+
+class VehicleView {
+  constructor(info) {
+    this.name = info.name;
+    this.group = new THREE.Group();                  // NED position + attitude
+    const flu = new THREE.Group(); flu.quaternion.copy(FRD_TO_FLU); this.group.add(flu);
+    let desc = info.model, rotors = info.rotors;
+    if (!desc) { const f = fallbackQuad(); desc = f.desc; rotors = f.rotors; }
+    const m = buildModel(desc);
+    const com = info.com || [0, 0, 0];
+    m.root.position.set(-com[0], -com[1], -com[2]);
+    flu.add(m.root);
+    this.rotors = (rotors || []).map((r) => ({ ...r, obj: m.joints[r.joint] })).filter((r) => r.obj);
+    this.gear = 0.15;
+    m.ready.then(() => {              // landing gear height: lowest point below the centre of mass
+      flu.updateWorldMatrix(true, true);
+      const box = new THREE.Box3();
+      m.root.traverse((o) => { if (o.isMesh) box.expandByObject(o); });
+      const inv = new THREE.Matrix4().copy(flu.matrixWorld).invert();
+      const local = box.clone().applyMatrix4(inv);
+      if (Number.isFinite(local.min.z)) this.gear = Math.max(0, -local.min.z);
+    });
+    this.el = labelEl(info.name); this.el.onclick = () => select(this.name);
+    this.label = new CSS2DObject(this.el); ned.add(this.label);
+    ned.add(this.group);
+    // trail
+    this.trailMax = 4000; this.trailN = 0;
+    this.trailPos = new Float32Array(this.trailMax * 3);
+    const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.BufferAttribute(this.trailPos, 3));
+    tg.setDrawRange(0, 0);
+    this.trail = new THREE.Line(tg, new THREE.LineBasicMaterial({ color: 0x4fc3d9, transparent: true, opacity: 0.7 }));
+    this.trail.frustumCulled = false; ned.add(this.trail);
+    this.sp = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.015, 6, 40), new THREE.MeshBasicMaterial({ color: 0xf2b33d, transparent: true, opacity: 0.8 }));
+    this.sp.visible = false; ned.add(this.sp);
+    this.hist = { t: [], alt: [], spd: [], bat: [], tilt: [] };
+    this.lastHist = -1;
+  }
+  update(s, dt) {
+    this.s = s;
+    const p = s.pos;
+    this.group.position.set(p[0], p[1], p[2] - this.gear);
+    this.group.quaternion.set(s.q[1], s.q[2], s.q[3], s.q[0]);
+    this.label.position.set(p[0], p[1], p[2] - this.gear - 0.55);
+    for (const r of this.rotors) {
+      const w = s.rotor_speed[r.motor] || 0, dir = r.direction === "cw" ? -1 : 1;
+      r.obj.userData.angle += dir * Math.min(w * 0.09, 45) * dt;
+      r.obj.quaternion.setFromAxisAngle(r.obj.userData.axis, r.obj.userData.angle);
+    }
+    // trail
+    const last = this.trailN ? this.trailPos.subarray((this.trailN - 1) * 3, this.trailN * 3) : null;
+    const pz = p[2] - this.gear;
+    if (!s.on_ground && (!last || Math.hypot(last[0] - p[0], last[1] - p[1], last[2] - pz) > 0.25)) {
+      if (this.trailN === this.trailMax) { this.trailPos.copyWithin(0, 3); this.trailN--; }
+      this.trailPos.set([p[0], p[1], pz], this.trailN * 3); this.trailN++;
+      this.trail.geometry.setDrawRange(0, this.trailN); this.trail.geometry.attributes.position.needsUpdate = true;
+    }
+    this.trail.visible = S.trails;
+    if (s.setpoint && s.setpoint[0] != null && s.armed) {
+      this.sp.visible = true; this.sp.position.set(s.setpoint[0], s.setpoint[1], -s.setpoint[2] - this.gear);
+    } else this.sp.visible = false;
+    // label
+    const bad = s.crashed || s.fsw_error;
+    this.el.className = `label3d ${S.selected === this.name ? "sel" : ""} ${bad ? "bad" : ""}`;
+    this.el.innerHTML = `${this.name}<small>${bad ? (s.crashed ? "CRASHED" : "FSW ERROR") : (s.mode || "")}</small>`;
+    this.label.visible = S.labels;
+    // history for sparklines (10 Hz sim time)
+    if (s.t - this.lastHist >= 0.1 || s.t < this.lastHist) {
+      if (s.t < this.lastHist) for (const k in this.hist) this.hist[k].length = 0;
+      this.lastHist = s.t;
+      const h = this.hist, v = s.vel, q = s.q;
+      h.t.push(s.t); h.alt.push(-p[2]); h.spd.push(Math.hypot(v[0], v[1], v[2])); h.bat.push(s.battery.soc * 100);
+      h.tilt.push(Math.acos(Math.min(1, 1 - 2 * (q[1] * q[1] + q[2] * q[2]))) * 180 / Math.PI);
+      if (h.t.length > 900) for (const k in h) h[k].shift();
+    }
+  }
+  dispose() {
+    ned.remove(this.group, this.trail, this.sp, this.label);
+    this.label.element.remove();
+  }
+}
+
+class ModelView {
+  constructor(info) {
+    this.name = info.name; this.key = JSON.stringify([info.path, info.model.name]);
+    this.group = new THREE.Group();
+    const flu = new THREE.Group(); flu.quaternion.copy(FRD_TO_FLU); this.group.add(flu);
+    flu.add(buildModel(info.model).root);
+    ned.add(this.group);
+    this.place(info);
+  }
+  place(info) {
+    this.group.position.set(info.pos[0], info.pos[1], -info.pos[2]);
+    this.group.rotation.set(0, 0, info.yaw_deg * Math.PI / 180);
+  }
+  dispose() { ned.remove(this.group); }
+}
+
+// ------------------------------------------------------------------------------ messages
+function onMessage(m) {
+  if (m.type === "state") return onState(m);
+  if (m.type === "response") {
+    const p = conn.pending.get(m.id); if (!p) return;
+    conn.pending.delete(m.id);
+    m.ok ? p.resolve(m.result) : p.reject(new Error(m.error.message));
+    return;
+  }
+  if (m.type === "hello") {
+    $("log-body").innerHTML = ""; S.log = [];
+    for (const e of m.recent_events || []) addLog(e, true);
+    return applyInfo(m.world);
+  }
+  if (m.type === "world_changed") {
+    addLog({ world_t: S.state?.t, vehicle: "world", kind: "world", name: m.what, detail: m.name });
+    return refreshInfo();
+  }
+  if (m.type === "event") return addLog(m);
+}
+
+let infoBusy = false, infoAgain = false;
+async function refreshInfo() {
+  if (infoBusy) { infoAgain = true; return; }
+  infoBusy = true;
+  try { applyInfo(await conn.call("world.info")); } catch (e) { /* reconnect handles it */ }
+  infoBusy = false;
+  if (infoAgain) { infoAgain = false; refreshInfo(); }
+}
+
+function applyInfo(info) {
+  S.info = info; S.revision = info.revision;
+  $("world-name").textContent = info.name.toUpperCase();
+  const vnames = new Set(info.vehicles.map((v) => v.name));
+  for (const [n, v] of S.vehicles) if (!vnames.has(n)) { v.dispose(); S.vehicles.delete(n); if (S.selected === n) select(null); }
+  for (const v of info.vehicles) if (!S.vehicles.has(v.name)) S.vehicles.set(v.name, new VehicleView(v));
+  const mnames = new Set(info.models.map((m) => m.name));
+  for (const [n, m] of S.models) if (!mnames.has(n)) { m.dispose(); S.models.delete(n); }
+  for (const m of info.models) {
+    const cur = S.models.get(m.name);
+    if (cur) cur.place(m); else S.models.set(m.name, new ModelView(m));
+  }
+  renderModelList(); renderVehicleList();
+  fillFaultTypes();
+  if (!S.selected && info.vehicles.length) {
+    const want = QS.get("vehicle");
+    select(info.vehicles.some((v) => v.name === want) ? want : info.vehicles[0].name);
+    if (QS.get("cam") && !S.camInit) { S.camInit = true; setTimeout(() => setCam(QS.get("cam")), 300); }
+  }
+  if (S.selected) renderDetailStatic();
+}
+
+let lastFrameT = null;
+function onState(m) {
+  S.state = m; S.paused = m.paused; S.speed = m.speed;
+  if (m.revision !== S.revision) refreshInfo();
+  $("sim-t").textContent = clock(m.t);
+  $("rtf").textContent = m.paused ? "PAUSED" : `${fmt(m.rtf, 2)}×`;
+  const w = m.wind; $("wind").textContent = `${fmt(Math.hypot(w[0], w[1]), 1)} m/s ${dirDeg(w)}`;
+  $("btn-pause").textContent = m.paused ? "▶" : "❚❚";
+  document.querySelectorAll("#speed-seg button").forEach((b) => b.classList.toggle("on", Number(b.dataset.speed) === m.speed));
+  const dt = lastFrameT == null ? 0 : Math.max(0, Math.min(0.2, m.t - lastFrameT)) / Math.max(m.speed, 1e-3);
+  lastFrameT = m.t;
+  for (const s of m.vehicles) S.vehicles.get(s.name)?.update(s, m.paused ? 0 : dt);
+  updateVehicleCards(); updateDetail();
+}
+const clock = (t) => { const mm = Math.floor(t / 60), ss = t - mm * 60; return `${String(mm).padStart(2, "0")}:${ss.toFixed(1).padStart(4, "0")}`; };
+const dirDeg = (w) => { if (Math.hypot(w[0], w[1]) < 0.05) return ""; const from = (Math.atan2(-w[1], -w[0]) * 180 / Math.PI + 360) % 360; return `from ${from.toFixed(0)}°`; };
+
+// ------------------------------------------------------------------------------ fleet list
+function renderVehicleList() {
+  const list = $("vehicle-list"); list.innerHTML = "";
+  for (const v of S.info.vehicles) {
+    const c = document.createElement("div"); c.className = "vcard"; c.dataset.name = v.name;
+    c.innerHTML = `<div class="top"><span class="nm">${esc(v.name)}</span><span class="mode off">-</span></div>
+      <div class="meta"><span class="alt">alt -</span><span class="spd">- m/s</span><span class="bat">-%</span></div><div class="bar"><i></i></div>`;
+    c.onclick = () => select(v.name);
+    list.appendChild(c);
+  }
+  if (!S.info.vehicles.length) list.innerHTML = `<p class="hint">No vehicles. Use the Spawn tab.</p>`;
+}
+function modeClass(s) { return s.crashed || s.fsw_error ? "bad" : s.armed ? "armed" : s.mode === "DISARMED" ? "off" : ""; }
+function updateVehicleCards() {
+  for (const c of document.querySelectorAll(".vcard")) {
+    const v = S.vehicles.get(c.dataset.name); if (!v || !v.s) continue;
+    const s = v.s;
+    c.classList.toggle("sel", S.selected === v.name);
+    const md = c.querySelector(".mode"); md.textContent = s.crashed ? "CRASHED" : s.fsw_error ? "FSW ERR" : (s.mode || "-"); md.className = `mode ${modeClass(s)}`;
+    c.querySelector(".alt").textContent = `alt ${fmt(-s.pos[2])}`;
+    c.querySelector(".spd").textContent = `${fmt(Math.hypot(...s.vel))} m/s`;
+    c.querySelector(".bat").textContent = `${fmt(s.battery.soc * 100, 0)}%`;
+    const bar = c.querySelector(".bar i"); bar.style.width = `${s.battery.soc * 100}%`;
+    bar.style.background = s.battery.soc > 0.3 ? "var(--green)" : s.battery.soc > 0.15 ? "var(--accent)" : "var(--red)";
+  }
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ------------------------------------------------------------------------------ selected vehicle
+function select(name) {
+  S.selected = name;
+  $("detail").classList.toggle("hidden", !name); $("detail-empty").classList.toggle("hidden", !!name);
+  $("hud").classList.toggle("hidden", !name);
+  if (name) renderDetailStatic();
+  updateVehicleCards();
+}
+function renderDetailStatic() {
+  const info = S.info?.vehicles.find((v) => v.name === S.selected); if (!info) return;
+  $("d-name").textContent = info.name;
+  const w = [...(info.warnings || [])];
+  $("d-warn").innerHTML = w.map((x) => `<p>⚠ ${esc(x)}</p>`).join("") +
+    `<p class="hint">FSW <code>${esc(info.fsw || "")}</code><br>model <code>${esc(info.model_path || "(preset only)")}</code><br>` +
+    `mass ${fmt(info.vehicle.mass, 3)} kg · arm ${fmt(info.vehicle.arm_length, 3)} m</p>`;
+}
+const KV = [["ALT", (s) => `${fmt(-s.pos[2])} m`], ["SPEED", (s) => `${fmt(Math.hypot(...s.vel))} m/s`],
+  ["N / E", (s) => `${fmt(s.pos[0])} / ${fmt(s.pos[1])}`], ["HEADING", (s) => `${fmt(yawDeg(s.q), 0)}°`],
+  ["BATTERY", (s) => `${fmt(s.battery.v, 2)} V ${fmt(s.battery.soc * 100, 0)}%`], ["CURRENT", (s) => `${fmt(s.battery.a, 1)} A`],
+  ["FAULTS", (s) => (s.faults.length ? s.faults.join(", ") : "none")], ["STATUS", (s) => s.crashed ? `crash: ${s.crash_reason}` : s.fsw_error ? s.fsw_error.kind : s.on_ground ? "on ground" : "airborne"]];
+const yawDeg = (q) => ((Math.atan2(2 * (q[0] * q[3] + q[1] * q[2]), 1 - 2 * (q[2] * q[2] + q[3] * q[3])) * 180 / Math.PI) + 360) % 360;
+function updateDetail() {
+  const v = S.vehicles.get(S.selected); if (!v || !v.s) return;
+  const s = v.s;
+  const md = $("d-mode"); md.textContent = s.crashed ? "CRASHED" : s.fsw_error ? "FSW ERROR" : (s.mode || "-"); md.className = `mode ${modeClass(s)}`;
+  $("d-kv").innerHTML = KV.map(([k, f]) => `<div><label>${k}</label><span>${esc(f(s))}</span></div>`).join("");
+  $("hud").innerHTML = `<b>VEHICLE</b><span>${esc(v.name)}</span><b>MODE</b><span>${esc(s.mode || "-")}</span>` +
+    `<b>ALT</b><span>${fmt(-s.pos[2])} m</span><b>GS</b><span>${fmt(Math.hypot(s.vel[0], s.vel[1]))} m/s</span>` +
+    `<b>VS</b><span>${fmt(-s.vel[2])} m/s</span><b>BATT</b><span>${fmt(s.battery.soc * 100, 0)}%</span>`;
+  spark("sp-alt", v.hist.alt, 0x4fc3d9); spark("sp-spd", v.hist.spd, 0xf2b33d); spark("sp-bat", v.hist.bat, 0x4fd48a, 0, 100); spark("sp-tilt", v.hist.tilt, 0xa68cf5, 0);
+}
+function spark(id, data, color, lo, hi) {
+  const cv = $(id), dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const hex = `#${color.toString(16).padStart(6, "0")}`;
+  g.font = "600 9px ui-monospace, Menlo, monospace"; g.fillStyle = "#4b5560"; g.fillText(cv.dataset.label, 6, 12);
+  if (data.length < 2) return;
+  let mn = lo ?? Math.min(...data), mx = hi ?? Math.max(...data);
+  if (mx - mn < 1e-6) { mx += 1; mn -= 1; }
+  g.fillStyle = hex; g.textAlign = "right"; g.fillText(fmt(data[data.length - 1], 1), W - 6, 12); g.textAlign = "left";
+  g.beginPath(); g.strokeStyle = hex; g.lineWidth = 1.5;
+  data.forEach((v, i) => { const x = (i / (data.length - 1)) * (W - 4) + 2, y = H - 4 - ((v - mn) / (mx - mn)) * (H - 20); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.stroke();
+}
+
+// commands
+document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = () => {
+  const cmd = b.dataset.cmd, p = { name: S.selected, cmd };
+  if (cmd === "takeoff") p.alt = Number($("c-alt").value);
+  api("vehicle.command", p, `${S.selected}: ${cmd}`);
+});
+document.querySelectorAll("[data-all]").forEach((b) => b.onclick = () => {
+  const cmd = b.dataset.all; api("vehicle.command", { name: "*", cmd }, `all: ${cmd}`);
+});
+$("c-goto").onclick = () => startPick(`Click the map: goto for ${S.selected} at ${$("c-alt").value} m`, false, ([pt]) => {
+  api("vehicle.command", { name: S.selected, cmd: "goto", n: round2(pt.n), e: round2(pt.e), alt: Number($("c-alt").value), speed: Number($("c-speed").value) },
+    `${S.selected}: goto ${fmt(pt.n)}, ${fmt(pt.e)}`);
+});
+$("c-mission").onclick = () => startPick(`Click waypoints for ${S.selected}, Enter to send`, true, (pts) => {
+  if (!pts.length) return;
+  const alt = Number($("c-alt").value);
+  api("vehicle.command", { name: S.selected, cmd: "mission", waypoints: pts.map((p) => [round2(p.n), round2(p.e), alt]), speed: Number($("c-speed").value), then: "hold" },
+    `${S.selected}: mission, ${pts.length} waypoints`);
+});
+$("d-remove").onclick = () => { if (confirm(`Remove ${S.selected}?`)) api("vehicle.remove", { name: S.selected }, `removed ${S.selected}`); };
+$("d-follow").onclick = () => setCam("follow");
+const round2 = (x) => Math.round(x * 100) / 100;
+
+// faults
+const FAULTS = {
+  motor_failure: [["motor", "int", 0, "0 FR · 1 RL · 2 FL · 3 RR"], ["efficiency", "num", 0, "0 = dead, 0.7 = damaged"]],
+  sensor_dropout: [["sensor", "sensor", "gps"]], gps_dropout: [], sensor_stuck: [["sensor", "sensor", "baro"]],
+  sensor_bias: [["sensor", "sensor", "baro"], ["bias", "json", "2.0", "number or [x,y,z]"]],
+  gps_glitch: [["offset", "json", "[15, 0, 0]", "[n, e, d] m"]], sensor_noise: [["sensor", "sensor", "gyro"], ["scale", "num", 5]],
+  wind_gust: [["velocity", "json", "[8, 0, 0]", "[n, e, d] m/s, whole world"]], battery_drop: [["soc", "num", 0.2]],
+  payload_change: [["mass_delta", "num", -0.3, "kg"]], actuator_freeze: [], actuator_delay: [["ms", "num", 40]],
+  external_force: [["force", "json", "[0, 5, 0]", "[n, e, d] N"]],
+};
+const SENSORS = ["gyro", "accel", "imu", "baro", "mag", "gps", "battery"];
+function fillFaultTypes() {
+  const sel = $("f-type"); if (sel.options.length) return;
+  for (const t of S.info.fault_types) sel.add(new Option(t.replace(/_/g, " "), t));
+  sel.onchange = renderFaultFields; renderFaultFields();
+}
+function renderFaultFields() {
+  const f = FAULTS[$("f-type").value] || [];
+  $("f-fields").innerHTML = f.map(([k, kind, def, hint]) => kind === "sensor"
+    ? `<label>${k}<select data-k="${k}" data-kind="str">${SENSORS.map((s) => `<option ${s === def ? "selected" : ""}>${s}</option>`).join("")}</select></label>`
+    : `<label>${k}${hint ? ` <span class="dim">(${hint})</span>` : ""}<input data-k="${k}" data-kind="${kind}" value="${def}"></label>`).join("");
+}
+$("f-go").onclick = () => {
+  const p = { name: S.selected, type: $("f-type").value };
+  try {
+    for (const el of $("f-fields").querySelectorAll("[data-k]")) {
+      const k = el.dataset.k, kind = el.dataset.kind;
+      p[k] = kind === "int" ? parseInt(el.value, 10) : kind === "num" ? Number(el.value) : kind === "json" ? JSON.parse(el.value) : el.value;
+    }
+  } catch (e) { return toast(`bad value: ${e.message}`, true); }
+  if ($("f-dur").value) p.duration = Number($("f-dur").value);
+  api("vehicle.fault", p).then((r) => toast(`${S.selected}: ${r.injected}`));
+};
+$("f-clear").onclick = () => api("vehicle.clear_faults", { name: S.selected }, `${S.selected}: faults cleared`);
+
+// ------------------------------------------------------------------------------ scenery + spawn
+async function loadLibrary() {
+  try {
+    const r = await conn.call("model.available");
+    const sp = $("sp-model"), sc = $("scenery-path"); sp.innerHTML = ""; sc.innerHTML = "";
+    sp.add(new Option("(none: preset x500, simple visual)", ""));
+    for (const m of r.models) {
+      sc.add(new Option(m.path, m.path));
+      if (m.kind === "urdf") sp.add(new Option(m.path, m.path, false, m.path.includes("x500")));
+    }
+  } catch (e) { setTimeout(loadLibrary, 1000); }
+}
+function renderModelList() {
+  const l = $("model-list"); l.innerHTML = "";
+  for (const m of S.info.models) {
+    const r = document.createElement("div"); r.className = "mrow";
+    r.innerHTML = `<span>${esc(m.name)} <span class="dim">${fmt(m.pos[0], 0)}, ${fmt(m.pos[1], 0)}</span></span><span class="x" title="Remove">✕</span>`;
+    r.querySelector(".x").onclick = () => api("model.remove", { name: m.name }, `removed ${m.name}`);
+    l.appendChild(r);
+  }
+  if (!S.info.models.length) l.innerHTML = `<p class="hint">No scenery.</p>`;
+}
+$("sc-pick").onclick = () => startPick("Click the map to place the model", false, ([p]) => { $("sc-n").value = fmt(p.n, 1); $("sc-e").value = fmt(p.e, 1); });
+$("sc-add").onclick = () => api("model.add", { path: $("scenery-path").value, pos: [Number($("sc-n").value), Number($("sc-e").value), 0], yaw_deg: Number($("sc-yaw").value) }, "model added");
+$("sp-pick").onclick = () => startPick("Click the map to place the vehicle", false, ([p]) => { $("sp-n").value = fmt(p.n, 1); $("sp-e").value = fmt(p.e, 1); });
+$("sp-go").onclick = () => {
+  const p = { pos: [Number($("sp-n").value), Number($("sp-e").value), 0], yaw_deg: Number($("sp-yaw").value) };
+  if ($("sp-name").value.trim()) p.name = $("sp-name").value.trim();
+  if ($("sp-model").value) p.model = $("sp-model").value; else p.preset = "x500";
+  if ($("sp-fsw").value.trim()) p.fsw = $("sp-fsw").value.trim();
+  api("vehicle.spawn", p).then((r) => { toast(`spawned ${r.name}`); select(r.name); switchTab("vehicles"); });
+};
+
+// ------------------------------------------------------------------------------ map picking
+const ray = new THREE.Raycaster(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const pickMarkers = [];
+function startPick(text, multi, done) {
+  cancelPick();
+  S.pick = { multi, done, pts: [] };
+  $("pick-text").textContent = text; $("pick-banner").classList.remove("hidden");
+  renderer.domElement.style.cursor = "crosshair";
+}
+function cancelPick() {
+  S.pick = null; $("pick-banner").classList.add("hidden"); renderer.domElement.style.cursor = "";
+  for (const m of pickMarkers) ned.remove(m); pickMarkers.length = 0;
+}
+function finishPick() { const p = S.pick; if (!p) return; cancelPick(); p.done(p.pts); }
+$("pick-cancel").onclick = cancelPick;
+let downAt = null;
+renderer.domElement.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (!S.pick || !downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;   // ignore drags
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+  const hit = new THREE.Vector3();
+  if (!ray.ray.intersectPlane(groundPlane, hit)) return;
+  const pt = { n: -hit.z, e: hit.x };
+  S.pick.pts.push(pt);
+  const mk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.1, 16), new THREE.MeshBasicMaterial({ color: 0xf2b33d }));
+  mk.rotation.x = Math.PI / 2; mk.position.set(pt.n, pt.e, -0.05); ned.add(mk); pickMarkers.push(mk);
+  if (!S.pick.multi) finishPick();
+  else $("pick-text").textContent = `${S.pick.pts.length} waypoint(s): click more, Enter to send`;
+});
+addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.key === "Escape") cancelPick();
+  else if (e.key === "Enter" && S.pick?.multi) finishPick();
+  else if (e.key === " ") { e.preventDefault(); togglePause(); }
+});
+
+// ------------------------------------------------------------------------------ transport + camera
+function togglePause() { api(S.paused ? "sim.resume" : "sim.pause", {}); }
+$("btn-pause").onclick = togglePause;
+$("btn-step").onclick = () => api("sim.step", { ticks: Math.round(0.1 * (S.info?.physics_rate || 500)) });
+document.querySelectorAll("#speed-seg button").forEach((b) => b.onclick = () => api("sim.set_speed", { speed: Number(b.dataset.speed) }));
+function setCam(mode) {
+  S.cam = mode;
+  document.querySelectorAll("#cam-seg button").forEach((b) => b.classList.toggle("on", b.dataset.cam === mode));
+  if (mode === "follow") {           // start close behind and above; orbit/zoom freely afterwards
+    const v = S.vehicles.get(S.selected);
+    if (v) {
+      const p = v.group.position, t = nedToThree(p.x, p.y, p.z);
+      controls.target.copy(t); camera.position.copy(t).add(new THREE.Vector3(-1.9, 1.1, 2.4));
+    }
+  }
+  if (mode === "top") {
+    const v = S.vehicles.get(S.selected), c = v ? v.group.position : new THREE.Vector3();
+    const t = nedToThree(c.x, c.y, 0);
+    controls.target.copy(t); camera.position.set(t.x, 120, t.z + 0.01);
+  }
+}
+document.querySelectorAll("#cam-seg button").forEach((b) => b.onclick = () => setCam(b.dataset.cam));
+$("btn-trails").onclick = (e) => { S.trails = !S.trails; e.target.classList.toggle("on", S.trails); };
+$("btn-labels").onclick = (e) => { S.labels = !S.labels; e.target.classList.toggle("on", S.labels); };
+function switchTab(tab) {
+  document.querySelectorAll("#left-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll("[data-pane]").forEach((p) => p.classList.toggle("on", p.dataset.pane === tab));
+}
+document.querySelectorAll("#left-tabs button").forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
+
+// ------------------------------------------------------------------------------ event log
+function addLog(e, quiet = false) {
+  let kind = e.kind;
+  if (/rejected/.test(e.name || "")) kind = "rejected";
+  S.log.push({ ...e, kind });
+  if (S.log.length > 1000) S.log.shift();
+  appendLogRow(S.log[S.log.length - 1]);
+  if (!quiet && (e.kind === "crash" || e.kind === "fsw_error")) toast(`${e.vehicle}: ${e.kind} ${e.detail || e.name}`, true);
+}
+function logMatches(e) { const f = $("log-filter").value.toLowerCase(); return !f || `${e.vehicle} ${e.kind} ${e.name} ${e.detail}`.toLowerCase().includes(f); }
+function appendLogRow(e) {
+  if (!logMatches(e)) return;
+  const body = $("log-body"), stick = body.scrollTop + body.clientHeight >= body.scrollHeight - 4;
+  const d = document.createElement("div"); d.className = e.kind;
+  d.innerHTML = `<span class="t">${clock(e.world_t ?? 0)}</span><span class="v">${esc(e.vehicle)}</span><span class="k">${esc(e.kind)}</span><span class="d">${esc(e.name)}${e.detail ? " · " + esc(e.detail) : ""}</span>`;
+  body.appendChild(d);
+  while (body.children.length > 1000) body.firstChild.remove();
+  if (stick) body.scrollTop = body.scrollHeight;
+}
+$("log-filter").oninput = () => { $("log-body").innerHTML = ""; S.log.forEach(appendLogRow); };
+$("log-clear").onclick = () => { S.log = []; $("log-body").innerHTML = ""; };
+
+// ------------------------------------------------------------------------------ render loop
+function resize() {
+  const w = host.clientWidth, h = host.clientHeight;
+  renderer.setSize(w, h, false); labels.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(host);
+const followOffset = new THREE.Vector3();
+function frame() {
+  requestAnimationFrame(frame);
+  const v = S.vehicles.get(S.selected);
+  if (S.cam === "follow" && v) {
+    const p = v.group.position, t = nedToThree(p.x, p.y, p.z);
+    followOffset.copy(camera.position).sub(controls.target);
+    controls.target.lerp(t, 0.2);
+    camera.position.copy(controls.target).add(followOffset);
+  }
+  // keep the shadow area around what we're looking at
+  sun.target.position.copy(controls.target); sun.position.copy(controls.target).add(new THREE.Vector3(-60, 120, 40));
+  controls.update();
+  renderer.render(scene, camera); labels.render(scene, camera);
+}
+resize(); frame();
+conn.connect();
+const libTimer = setInterval(() => { if (conn.ws?.readyState === 1) { loadLibrary(); clearInterval(libTimer); } }, 200);
+window.flightsim = { scene, camera, controls, state: S, api: (op, params) => conn.call(op, params) };   // console / automation handle

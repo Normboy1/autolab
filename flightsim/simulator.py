@@ -85,6 +85,8 @@ class Simulation:
         self.stop_at = None
         self.wall_time = 0.0
         self._crash_logged = False
+        self._brownout_logged = False
+        self._seq = 0
 
     # ------------------------------------------------------------------ helpers
     def event(self, kind, name, detail=""):
@@ -245,37 +247,49 @@ class Simulation:
 
     def _loop(self):
         n_steps = int(round(self.duration * self.physics_rate))
-        dt = self.dt
-        seq = 0
-        veh, wind, battery, sensors = self.vehicle, self.wind, self.battery, self.sensors
         for k in range(n_steps + 1):
-            self.t = k * dt
-            for kind, f in self.faults.update(self, self.t):
-                self.event(kind, f.type, f.describe())
-            if k % self.ctrl_every == 0:
-                self._controller_tick(seq)
-                seq += 1
-                for a in self.assertions:
-                    a.update(self, self.t)
-            if k % self.log_every == 0:
-                self._log()
-            if veh.crashed and not self._crash_logged:
-                self._crash_logged = True
-                self.event("crash", "crash", veh.crash_reason)
-                self.stop_at = min(self.stop_at or math.inf, self.t + float(self.cfg["stop_after_crash"]))
-            if battery.brownout and not getattr(self, "_brownout_logged", False):
-                self._brownout_logged = True
-                self.event("battery", "brownout", f"voltage {battery.voltage:.2f} V, soc {battery.soc:.3f}")
-            if self.stop_at is not None and self.t >= self.stop_at:
+            if not self.step(k, last=(k == n_steps)):
                 break
-            if k == n_steps:
-                break
-            # ---- physics step
+
+    def step(self, k: int, last: bool = False, update_wind: bool = True, log: bool = True) -> bool:
+        """Run physics tick ``k``: faults, controller (on its ticks), logging, then integrate.
+
+        Returns False when the run should stop (no integration happens then). The batch loop
+        and the live world (:mod:`flightsim.world`) share this, so both fly identical physics.
+        ``update_wind=False`` lets a world advance one shared wind field for many vehicles.
+        """
+        dt = self.dt
+        veh, battery = self.vehicle, self.battery
+        self.t = k * dt
+        for kind, f in self.faults.update(self, self.t):
+            self.event(kind, f.type, f.describe())
+        if k % self.ctrl_every == 0:
+            self._controller_tick(self._seq)
+            self._seq += 1
+            for a in self.assertions:
+                a.update(self, self.t)
+        if log and k % self.log_every == 0:
+            self._log()
+        if veh.crashed and not self._crash_logged:
+            self._crash_logged = True
+            self.event("crash", "crash", veh.crash_reason)
+            self.stop_at = min(self.stop_at or math.inf, self.t + float(self.cfg["stop_after_crash"]))
+        if battery.brownout and not self._brownout_logged:
+            self._brownout_logged = True
+            self.event("battery", "brownout", f"voltage {battery.voltage:.2f} V, soc {battery.soc:.3f}")
+        if self.stop_at is not None and self.t >= self.stop_at:
+            return False
+        if last:
+            return False
+        # ---- physics step
+        wind = self.wind
+        if update_wind:
             wind.update(dt)
-            veh.update_motors(self.motor_cmd, battery.voltage_factor, dt, wind.velocity)
-            veh.step(dt, wind.velocity, self.extra_force)
-            battery.update(veh.thrusts, dt, veh.shaft_power)
-            sensors.accumulate(veh.state, dt)
+        veh.update_motors(self.motor_cmd, battery.voltage_factor, dt, wind.velocity)
+        veh.step(dt, wind.velocity, self.extra_force)
+        battery.update(veh.thrusts, dt, veh.shaft_power)
+        self.sensors.accumulate(veh.state, dt)
+        return True
 
     # ------------------------------------------------------------------ results
     def result(self) -> dict:

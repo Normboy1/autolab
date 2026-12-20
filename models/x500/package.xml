@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>x500</name>
+  <version>1.0.0</version>
+  <description>Holybro X500 quadrotor for flightsim (meshes and inertia from PX4's x500 Gazebo model)</description>
+  <maintainer email="noreply@example.com">flightsim</maintainer>
+  <license>BSD-3-Clause</license>
+</package>

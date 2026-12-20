@@ -63,6 +63,29 @@ The protocol fits on one page: read `init`, then for each `step` message (sensor
 reply with four motor commands. See **[docs/protocol.md](docs/protocol.md)** and the C example
 in [`examples/c_fsw/hover_fsw.c`](examples/c_fsw/hover_fsw.c).
 
+## Live 3D world
+
+Besides batch test runs, flightsim can run a **live world**: many vehicles and URDF/mesh scenery on one
+clock, rendered in a browser and controllable while they fly.
+
+```bash
+flightsim world worlds/demo.toml       # three X500s, a building, a radio tower, an inspection gate
+open http://127.0.0.1:8080             # 3D viewer: fleet panel, commands, fault injection, telemetry
+python examples/world_client/swarm.py  # drive the fleet from your own code
+```
+
+- **URDF in, vehicle out.** Drop a URDF (with STL/DAE/OBJ/glTF/PLY meshes and `package://` paths) into
+  `models/` and spawn it. Mass, centre of mass, inertia and rotor layout are derived from the URDF, so the
+  model you see is the one that flies. Scenery URDFs and bare mesh files can be placed anywhere in the world.
+- **Same physics as the test harness.** Each vehicle is a full flightsim simulation with its own flight
+  software (`py:`, `cmd:` or `tcp:`). A world vehicle flies bit-identical physics to a batch run.
+- **One API, every transport.** WebSocket (streamed state and events), REST (`POST /api/<op>`), and a Python
+  client. `GET /api` describes every operation. MAVLink, ROS 2 and gRPC bridges plug into the same API.
+- **Locked down by default.** Binds to localhost, refuses cross-origin browser requests, serves only model
+  directories you allow, and supports a bearer token (`--token`).
+
+See [docs/world.md](docs/world.md).
+
 ## Debugging workflow
 
 1. **A run fails in CI.** The JUnit output names the assertion, the time of first violation,
@@ -108,9 +131,13 @@ flightsim/                 the simulator (stdlib only)
   scenario.py              scenario loading, validation, overrides, Monte Carlo draws
   runner.py, cli.py        suites, parallel campaigns, CLI
   report.py, dashboard/    HTML debug report, JUnit, batch index
+  world/                   live 3D world: multi-vehicle core, URDF loader, API, HTTP/WebSocket server, viewer
+models/                    URDF model library (X500 package, scenery)
+worlds/                    live world files
 scenarios/                 qualification suite (13 scenarios incl. Monte Carlo and X500)
 examples/reference_fsw/    full reference autopilot (EKF-lite, cascaded PID, modes, failsafes)
 examples/c_fsw/            minimal C autopilot showing the compiled-FSW integration
+examples/world_client/     driving a live world from your own code (formation flight)
 docs/                      protocol, scenario and real-data reference
 tools/                     asset pipeline: PX4 mesh import, UIUC prop tables, OpenFOAM CFD sweep
 tests/                     pytest suite (physics, watchdogs, determinism, regression)

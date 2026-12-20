@@ -124,6 +124,40 @@ def cmd_info(args):
     return 0
 
 
+def cmd_world(args):
+    from .world.core import World, WorldError
+    from .world.server import WorldServer
+    try:
+        world = World.from_file(args.world, model_dirs=args.models) if args.world else World(model_dirs=args.models)
+    except (WorldError, OSError, ValueError) as exc:
+        print(f"world error: {exc}", file=sys.stderr)
+        return 2
+    if args.paused:
+        world.paused = True
+    try:
+        server = WorldServer(world, host=args.host, port=args.port, token=args.token)
+    except OSError as exc:
+        print(f"cannot listen on {args.host}:{args.port}: {exc}", file=sys.stderr)
+        return 2
+    if args.host not in ("127.0.0.1", "localhost", "::1") and not args.token:
+        print(_color("warning:", "33"), f"listening on {args.host} without --token: anyone who can reach this "
+              "port can control the simulation", file=sys.stderr)
+    world.start()
+    print(f"flightsim world '{world.name}': {len(world.vehicles)} vehicles, {len(world.models)} models")
+    print(f"  viewer   {server.url}")
+    print(f"  REST     {server.url}api   (POST /api/<op>)")
+    print(f"  stream   ws://{args.host}:{server.port}/ws")
+    print("Ctrl-C to stop.", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.shutdown()
+        world.stop()
+    return 0
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="flightsim", description="Deterministic SITL simulator for testing flight software.")
     p.add_argument("--version", action="version", version=f"flightsim {__version__}")
@@ -164,6 +198,17 @@ def build_parser():
     v = sub.add_parser("validate", help="check scenario files without running them")
     v.add_argument("paths", nargs="+")
     v.set_defaults(func=cmd_validate)
+
+    w = sub.add_parser("world", help="run a live 3D world (many vehicles, URDF models) with viewer and API")
+    w.add_argument("world", nargs="?", help="world file (.toml); omit for an empty world")
+    w.add_argument("--host", default="127.0.0.1", help="bind address (default: 127.0.0.1)")
+    w.add_argument("--port", type=int, default=8080, help="port (default: 8080)")
+    w.add_argument("--models", action="append", default=[], metavar="DIR",
+                   help="extra model directory URDFs/meshes may be loaded from (repeatable)")
+    w.add_argument("--token", default=os.environ.get("FLIGHTSIM_TOKEN"),
+                   help="require this bearer token for the API (default: $FLIGHTSIM_TOKEN)")
+    w.add_argument("--paused", action="store_true", help="start with simulation time paused")
+    w.set_defaults(func=cmd_world)
 
     i = sub.add_parser("info", help="list fault types, assertion types and commands")
     i.set_defaults(func=cmd_info)
