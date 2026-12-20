@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022, macos-14]   # macos-14 = Apple silicon (ARM64)
+        os: [ubuntu-24.04, windows-2022, macos-15]   # macos-15 = Apple silicon (ARM64)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

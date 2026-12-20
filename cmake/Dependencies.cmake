@@ -43,6 +43,8 @@ endif()
 function(aerosim_warnings target)
   if(MSVC)
     target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8)
+    # getenv() is fine here (read-only, no buffers); silence MSVC's C4996 "unsafe" warning
+    target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS)
     if(AEROSIM_WARNINGS_AS_ERRORS)
       target_compile_options(${target} PRIVATE /WX)
     endif()
