@@ -1,0 +1,15 @@
+{
+  "name": "Airfield: fixed-wing and multirotor",
+  "mode": "general",
+  "physics_rate": 500,
+  "log_rate": 50,
+  "seed": 11,
+  "environment": "arenas/airfield.json",
+  "weather": {"preset": "breezy"},
+  "vehicles": [
+    {"config": "vehicles/aerosonde.json", "name": "aerosonde", "position": [-200, 0, -60], "velocity": [25, 0, 0],
+     "airborne": true, "mode": "autopilot", "setpoint": {"altitude": 60, "airspeed": 25, "heading_deg": 0}},
+    {"config": "vehicles/x500.json", "name": "x500", "position": [40, -50, -0.0], "mode": "position",
+     "setpoint": {"position": [40, -50, -10]}}
+  ]
+}

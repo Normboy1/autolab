@@ -1,0 +1,22 @@
+{
+  "type": "fixed_wing",
+  "name": "aerosonde",
+  "description": "Aerosonde-class small UAV. Mass, inertia, geometry and aerodynamic coefficients after Beard & McLain, Small Unmanned Aircraft: Theory and Practice (2012), appendix E. Propulsion uses the book's momentum model with k_motor chosen here for about 0.45 static thrust-to-weight.",
+  "mass": 13.5,
+  "inertia": [[0.8244, 0, -0.1204], [0, 1.135, 0], [-0.1204, 0, 1.759]],
+  "geometry": {"S": 0.55, "b": 2.8956, "c": 0.18994, "e": 0.9},
+  "aero": {
+    "CL0": 0.28, "CLa": 3.45, "CLq": 0.0, "CLde": -0.36,
+    "CD0": 0.03, "CDa": 0.30, "CDq": 0.0, "CDde": 0.0, "CDp": 0.0437,
+    "Cm0": -0.02338, "Cma": -0.38, "Cmq": -3.6, "Cmde": -0.5,
+    "CY0": 0.0, "CYb": -0.98, "CYp": 0.0, "CYr": 0.0, "CYda": 0.0, "CYdr": -0.17,
+    "Cl0": 0.0, "Clb": -0.12, "Clp": -0.26, "Clr": 0.14, "Clda": 0.08, "Cldr": 0.105,
+    "Cn0": 0.0, "Cnb": 0.25, "Cnp": 0.022, "Cnr": -0.35, "Cnda": 0.06, "Cndr": -0.032,
+    "stall_M": 50.0, "stall_alpha0": 0.4712
+  },
+  "max_deflection_deg": 25,
+  "propulsion": {"S_prop": 0.2027, "C_prop": 1.0, "k_motor": 40.0, "motor": {"max_speed": 1000.0, "tau_up": 0.15}},
+  "battery": {"cells": 6, "capacity_mah": 10000, "internal_resistance": 0.03, "avionics_power": 8.0},
+  "contact": {"radius": 0.6, "crash_vertical_speed": 2.5, "crash_tilt_deg": 30, "ground_friction": 0.05, "max_ground_pitch_deg": 12},
+  "sensors": {"camera": {"width": 320, "height": 240, "hfov_deg": 80, "uptilt_deg": -10, "mount_position": [0.6, 0, 0.1]}}
+}

@@ -1,0 +1,73 @@
+{
+ "name": "training_oval",
+ "laps": 2,
+ "crash_on_collision": true,
+ "start": {
+  "position": [
+   -20,
+   0,
+   -0.05
+  ],
+  "yaw_deg": 0
+ },
+ "gate_defaults": {
+  "width": 2.0,
+  "height": 2.0
+ },
+ "gates": [
+  {
+   "name": "g0",
+   "position": [
+    0.0,
+    -8.0,
+    -2.5
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "name": "g1",
+   "position": [
+    13.86,
+    -4.0,
+    -2.5
+   ],
+   "yaw_deg": 40.9
+  },
+  {
+   "name": "g2",
+   "position": [
+    13.86,
+    4.0,
+    -2.5
+   ],
+   "yaw_deg": 139.1
+  },
+  {
+   "name": "g3",
+   "position": [
+    0.0,
+    8.0,
+    -2.5
+   ],
+   "yaw_deg": 180.0
+  },
+  {
+   "name": "g4",
+   "position": [
+    -13.86,
+    4.0,
+    -2.5
+   ],
+   "yaw_deg": -139.1
+  },
+  {
+   "name": "g5",
+   "position": [
+    -13.86,
+    -4.0,
+    -2.5
+   ],
+   "yaw_deg": -40.9
+  }
+ ]
+}

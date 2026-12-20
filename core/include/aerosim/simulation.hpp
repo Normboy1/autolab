@@ -1,0 +1,112 @@
+#pragma once
+// The shared simulation engine.  Both application modes (general aerospace and
+// drone racing), the headless runner, the Python bindings and the Unreal
+// front-end drive this one class.
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "clock.hpp"
+#include "control.hpp"
+#include "environment.hpp"
+#include "racing.hpp"
+#include "scene.hpp"
+#include "sensors.hpp"
+#include "telemetry.hpp"
+#include "vehicle.hpp"
+
+namespace aerosim {
+
+enum class SimMode { General, Racing };
+const char* to_string(SimMode m);
+
+/// Everything needed to (re)create a vehicle.
+struct VehicleSpec {
+  std::string name = "vehicle";
+  VehicleType type = VehicleType::Multirotor;
+  MultirotorParams multirotor;
+  FixedWingParams fixed_wing;
+  SensorParams sensors;
+  MultirotorGains mr_gains;
+  FixedWingGains fw_gains;
+  Vec3 position = Vec3::Zero();
+  Vec3 velocity = Vec3::Zero();
+  double yaw = 0.0;
+  bool airborne = false;
+  FlightMode mode = FlightMode::Angle;
+  Setpoint setpoint;
+};
+
+struct VehicleSlot {
+  VehicleSpec spec;
+  std::unique_ptr<Vehicle> vehicle;
+  FlightMode mode = FlightMode::Angle;
+  PilotInput input;
+  Setpoint setpoint;
+  MultirotorController mr_ctrl;
+  FixedWingController fw_ctrl;
+  SensorSuite sensors;
+  RaceManager race;
+  bool external_actuators = false;          // Python / external FSW drives the actuators directly
+  std::vector<double> actuator_cmd;
+  int last_collision = -1;
+};
+
+class Simulation {
+ public:
+  explicit Simulation(double physics_rate_hz = 500.0, uint64_t seed = 1);
+
+  // --------------------------------------------------------------- setup
+  /// Load a scenario JSON (file).  Returns false and fills `error` on failure (no exceptions escape).
+  bool load_scenario_file(const std::string& path, std::string* error = nullptr);
+  bool load_scenario_json(const std::string& json_text, const std::string& base_dir, std::string* error = nullptr);
+  int add_vehicle(const VehicleSpec& spec);
+  void set_track(const TrackSpec& track);
+  void set_weather(const Weather& w);
+  void set_environment_objects(const std::vector<SceneObject>& objects);   // static world (arena, airfield)
+  void set_physics_rate(double hz);
+
+  // --------------------------------------------------------------- running
+  void step();
+  void step(int n) { for (int i = 0; i < n; ++i) step(); }
+  /// Real-time driving: run the fixed steps that `wall_dt` (scaled by the clock) covers.
+  int advance(double wall_dt);
+  /// Back to the initial conditions of every vehicle; clears telemetry and race state.
+  void reset();
+  double time() const { return clock.time(); }
+
+  // --------------------------------------------------------------- access
+  size_t num_vehicles() const { return vehicles.size(); }
+  VehicleSlot& slot(size_t i) { return vehicles.at(i); }
+  const VehicleSlot& slot(size_t i) const { return vehicles.at(i); }
+  TelemetryFrame telemetry(size_t i) const;
+  void render_camera(size_t i, CameraImage& out) const;
+  void render_camera(size_t i, const CameraSpec& cam, CameraImage& out) const;
+  std::vector<RaceEvent> drain_events();
+  const std::vector<SceneObject>& environment_objects() const { return env_objects_; }
+
+  std::string name = "untitled";
+  SimMode mode = SimMode::General;
+  Weather weather;
+  WindField wind;
+  Scene scene;
+  TrackSpec track;
+  GeoReference geo;
+  SimClock clock;
+  uint64_t seed = 1;
+  double log_rate_hz = 50.0;
+  bool recording = true;
+  TelemetryRecorder recorder;
+  std::vector<VehicleSlot> vehicles;
+  std::vector<RaceEvent> event_log;
+  std::string scenario_path;
+
+ private:
+  void rebuild_scene();
+  void init_slot(VehicleSlot& s, size_t index);
+  std::vector<SceneObject> env_objects_;
+  std::vector<RaceEvent> pending_;
+  int log_every_ = 10;
+};
+
+}  // namespace aerosim

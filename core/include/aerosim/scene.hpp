@@ -1,0 +1,84 @@
+#pragma once
+// Scene: the static world (ground, arena, obstacles, gates) as oriented boxes.
+// Used for collision detection, the headless camera / depth renderer and as the
+// "scene hierarchy" the Unreal front-end mirrors into actors.
+#include <string>
+#include <vector>
+
+#include "environment.hpp"
+#include "math.hpp"
+
+namespace aerosim {
+
+struct SceneObject {
+  int id = -1;
+  std::string name;
+  std::string group;                   // hierarchy path, e.g. "arena/walls" or "track/gate_03"
+  std::string kind = "box";            // box | gate_bar | light | marker
+  Vec3 center = Vec3::Zero();          // NED
+  Vec3 half_extents = Vec3::Constant(0.5);
+  Quat q = Quat::Identity();
+  Vec3 color = Vec3(0.6, 0.6, 0.6);    // linear RGB 0..1
+  double emissive = 0.0;               // 0..; light-emitting (gate LEDs, arena lights)
+  bool collidable = true;
+  // cached
+  Mat3 rot_t = Mat3::Identity();
+  double bound_radius = 0.0;
+  void update_cache() { rot_t = q.toRotationMatrix().transpose(); bound_radius = half_extents.norm(); }
+};
+
+struct RayHit {
+  double t = 0.0;
+  int object = -1;                     // -1 = ground, -2 = sky
+  Vec3 normal = Vec3::Zero();
+  Vec3 point = Vec3::Zero();
+};
+
+struct BoxOptions {
+  double yaw = 0.0;
+  double emissive = 0.0;
+  bool collidable = true;
+  std::string kind = "box";
+};
+
+class Scene {
+ public:
+  int add_box(const std::string& name, const std::string& group, const Vec3& center, const Vec3& size,
+              const Vec3& color, const BoxOptions& opt = {});
+  int add_object(SceneObject o);
+  void clear() { objects.clear(); }
+  /// Sphere (vehicle) against all collidable objects; returns the first hit id or -1.
+  int sphere_collision(const Vec3& c, double r) const;
+  bool raycast(const Vec3& origin, const Vec3& dir, double max_t, RayHit& hit) const;
+  std::vector<std::string> groups() const;
+
+  std::vector<SceneObject> objects;
+  bool has_ground = true;
+  Vec3 ground_color = Vec3(0.28, 0.42, 0.22);
+  Vec3 ground_color2 = Vec3(0.25, 0.38, 0.20);   // checker tile
+  double ground_tile = 2.0;
+};
+
+// ----------------------------------------------------------------------------- camera
+struct CameraSpec {
+  int width = 320, height = 240;
+  double hfov_deg = 100.0;
+  Vec3 mount_position = Vec3(0.1, 0.0, -0.03);   // body FRD
+  double uptilt_deg = 20.0;                     // FPV camera tilt (nose-up positive)
+  double max_depth = 100.0;                     // m
+};
+
+struct CameraImage {
+  int width = 0, height = 0;
+  std::vector<uint8_t> rgb;     // row-major, 3 bytes per pixel
+  std::vector<float> depth;     // metres along the optical axis (max_depth where nothing hit)
+  std::vector<int> object_id;   // segmentation: object id, -1 ground, -2 sky
+};
+
+/// CPU ray-caster: an RGB, depth and segmentation camera that needs no GPU, so
+/// perception experiments run headless.  Unreal renders the same camera
+/// properly in the GUI; this is the reference used by tests and Python.
+void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_pos, const Quat& body_q,
+                   const CameraSpec& cam, CameraImage& out);
+
+}  // namespace aerosim

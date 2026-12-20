@@ -1,0 +1,74 @@
+# AeroSim Lab
+
+A personal aerospace simulation laboratory with an integrated drone racing
+environment: **one repository, one shared C++20 simulation engine, two modes.**
+
+* **General aerospace**: fixed-wing and multirotor aircraft at an outdoor airfield,
+  configurable weather, onboard sensors, telemetry, recording and replay.
+* **Drone racing**: an indoor arena inspired by AI Grand Prix and A2RL venues,
+  illuminated gates, a 3D circuit with a tunnel, split-S and banked turns, ordered
+  checkpoint validation, lap timing, collision detection and race statistics.
+
+The engine (`core/`) has no dependency on Unreal, a GPU or CUDA. It runs headless
+(`aerosim-headless`), from Python (`import aerosim`), and inside the Unreal Engine 5
+application (`unreal/AeroSimLab`). Inspired by publicly demonstrated simulators; it
+contains no proprietary code and no combat features.
+
+| Part | State |
+|---|---|
+| Core engine, vehicles, sensors, racing, telemetry (C++20) | built and tested (Linux, GCC 13, `-Werror`) |
+| Python bindings (pybind11) and headless runner | built and tested |
+| Unreal Engine 5.4 app (engineering UI, cameras, input, editor gate tools) | **source written, not compiled yet** |
+| CI for Windows, Linux, macOS ARM64 | workflow written, not run yet |
+
+## Quick start (core, tests, Python)
+
+Needs CMake 3.21+, a C++20 compiler and Python 3.9+. Eigen, nlohmann/json and
+pybind11 are used from the system when installed and downloaded otherwise.
+
+```bash
+cmake --preset release
+cmake --build --preset release -j
+ctest --preset release                       # 7 suites: 5 C++ unit/integration, headless race, Python
+
+./build/release/apps/headless/aerosim-headless --scenario scenarios/racing_aigp.json \
+    --autopilot gates --out out/race --camera-every 2
+PYTHONPATH=python python -c "import aerosim; print(aerosim.run_race()[1]['lap_times'])"
+PYTHONPATH=python python tools/render_previews.py --out previews     # needs matplotlib
+```
+
+Windows (Developer PowerShell): the same commands; the binaries land in
+`build/release/apps/headless/Release/`.
+
+## Repository
+
+```
+core/                 libaerosim: include/aerosim/*.hpp, src/*.cpp, tests/
+apps/headless/        aerosim-headless command-line runner
+python/               pybind11 module + aerosim package + pytest suite
+unreal/AeroSimLab/    UE 5.4 project: AeroSimCore plugin (compiles core/src) + AeroSimLab game module
+data/                 vehicles/ tracks/ arenas/ scenarios/ props/ validation/
+docs/                 architecture.md  python.md  unreal.md
+tools/                render_previews.py
+cmake/                dependency resolution
+```
+
+## What is modelled
+
+* 6-DOF rigid body, RK4, fixed 500 Hz step (configurable), full inertia tensor.
+* Multirotors with any rotor layout: first-order motors with separate spin-up / down,
+  ideal or **measured** propellers (UIUC wind-tunnel table for the X500), rotor drag,
+  body drag, LiPo voltage sag. Matches the original Python flightsim to ~1e-14.
+* Fixed wing: Beard & McLain coefficient model with stall blending (Aerosonde-class
+  parameters), momentum propeller, wheeled ground roll and take-off.
+* Control: rate (acro), angle, alt-hold, velocity, position; fixed-wing manual,
+  stabilized, autopilot (airspeed / altitude / course). Reference gate-following and
+  waypoint pilots.
+* Environment: ISA atmosphere, mean wind + turbulence, presets (clear, breezy, windy,
+  fog, rain, dusk, indoor), sun position.
+* Sensors: IMU (noise, bias, random walk, saturation), GPS (latency, correlated
+  drift), barometer, magnetometer, RGB / depth / segmentation camera (CPU ray caster
+  in the core; GPU scene captures in Unreal).
+* Vehicles, tracks, arenas and scenarios are JSON in `data/`.
+
+See `docs/` for details, the Python API and the Unreal build and controls.

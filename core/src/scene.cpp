@@ -1,0 +1,160 @@
+#include "aerosim/scene.hpp"
+
+#include <algorithm>
+#include <limits>
+#include <set>
+
+namespace aerosim {
+
+int Scene::add_object(SceneObject o) {
+  o.id = static_cast<int>(objects.size());
+  o.update_cache();
+  objects.push_back(std::move(o));
+  return objects.back().id;
+}
+
+int Scene::add_box(const std::string& name, const std::string& group, const Vec3& center, const Vec3& size,
+                   const Vec3& color, const BoxOptions& opt) {
+  SceneObject o;
+  o.name = name;
+  o.group = group;
+  o.kind = opt.kind;
+  o.center = center;
+  o.half_extents = 0.5 * size;
+  o.q = quat_from_euler(0, 0, opt.yaw);
+  o.color = color;
+  o.emissive = opt.emissive;
+  o.collidable = opt.collidable;
+  return add_object(std::move(o));
+}
+
+int Scene::sphere_collision(const Vec3& c, double r) const {
+  for (const auto& o : objects) {
+    if (!o.collidable) continue;
+    const Vec3 d = c - o.center;
+    if (d.squaredNorm() > (o.bound_radius + r) * (o.bound_radius + r)) continue;
+    const Vec3 l = o.rot_t * d;
+    const Vec3 closest = l.cwiseMax(-o.half_extents).cwiseMin(o.half_extents);
+    if ((l - closest).squaredNorm() <= r * r) return o.id;
+  }
+  return -1;
+}
+
+bool Scene::raycast(const Vec3& origin, const Vec3& dir, double max_t, RayHit& hit) const {
+  double best = max_t;
+  int best_id = -2;
+  Vec3 best_n = Vec3::Zero();
+  for (const auto& o : objects) {
+    const Vec3 oc = o.center - origin;
+    const double tc = oc.dot(dir);
+    if (tc + o.bound_radius < 0.0) continue;
+    if ((oc - tc * dir).squaredNorm() > o.bound_radius * o.bound_radius) continue;
+    const Vec3 lo = o.rot_t * (origin - o.center);
+    const Vec3 ld = o.rot_t * dir;
+    double t0 = -std::numeric_limits<double>::infinity(), t1 = best;
+    int axis = -1;
+    double sign = 0.0;
+    bool miss = false;
+    for (int i = 0; i < 3 && !miss; ++i) {
+      if (std::abs(ld[i]) < 1e-12) {
+        if (std::abs(lo[i]) > o.half_extents[i]) miss = true;
+        continue;
+      }
+      double ta = (-o.half_extents[i] - lo[i]) / ld[i];
+      double tb = (o.half_extents[i] - lo[i]) / ld[i];
+      double s = -1.0;
+      if (ta > tb) { std::swap(ta, tb); s = 1.0; }
+      if (ta > t0) { t0 = ta; axis = i; sign = s; }
+      t1 = std::min(t1, tb);
+      if (t0 > t1) miss = true;
+    }
+    if (miss || axis < 0 || t0 < 0.0 || t0 >= best) continue;
+    best = t0;
+    best_id = o.id;
+    Vec3 n = Vec3::Zero();
+    n[axis] = sign;
+    best_n = o.q * n;
+  }
+  if (has_ground && dir.z() > 1e-9) {
+    const double tg = -origin.z() / dir.z();
+    if (tg >= 0.0 && tg < best) {
+      best = tg;
+      best_id = -1;
+      best_n = Vec3(0, 0, -1);
+    }
+  }
+  if (best_id == -2) return false;
+  hit.t = best;
+  hit.object = best_id;
+  hit.normal = best_n;
+  hit.point = origin + best * dir;
+  return true;
+}
+
+std::vector<std::string> Scene::groups() const {
+  std::set<std::string> g;
+  for (const auto& o : objects) g.insert(o.group);
+  return {g.begin(), g.end()};
+}
+
+void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_pos, const Quat& body_q,
+                   const CameraSpec& cam, CameraImage& out) {
+  out.width = cam.width;
+  out.height = cam.height;
+  const size_t n = static_cast<size_t>(cam.width) * static_cast<size_t>(cam.height);
+  out.rgb.assign(n * 3, 0);
+  out.depth.assign(n, static_cast<float>(cam.max_depth));
+  out.object_id.assign(n, -2);
+  const Quat cq = body_q * quat_from_euler(0.0, deg2rad(cam.uptilt_deg), 0.0);
+  const Vec3 origin = body_pos + body_q * cam.mount_position;
+  const double f = 0.5 * cam.width / std::tan(0.5 * deg2rad(cam.hfov_deg));
+  const double cx = 0.5 * cam.width, cy = 0.5 * cam.height;
+
+  const bool indoor = weather.indoor;
+  const Vec3 sun = indoor ? Vec3(0.2, 0.3, -1.0).normalized() : weather.sun_direction();
+  const double sun_i = indoor ? 0.55 : weather.sun_intensity();
+  const double ambient = indoor ? 0.35 : 0.25 + 0.25 * (1.0 - weather.cloud_cover);
+  const Vec3 sky_top = indoor ? Vec3(0.05, 0.05, 0.07) : Vec3(0.30, 0.50, 0.85) * (0.3 + 0.7 * sun_i + 0.2);
+  const Vec3 sky_hor = indoor ? Vec3(0.08, 0.08, 0.10) : Vec3(0.75, 0.82, 0.90) * (0.4 + 0.6 * sun_i + 0.1);
+  const Vec3 fog = indoor ? Vec3(0.06, 0.06, 0.08) : sky_hor;
+  const double vis = std::max(10.0, weather.visibility_m);
+
+  for (int v = 0; v < cam.height; ++v) {
+    for (int u = 0; u < cam.width; ++u) {
+      const Vec3 dc = Vec3(1.0, (u + 0.5 - cx) / f, (v + 0.5 - cy) / f);
+      const Vec3 dn = dc.normalized();
+      const Vec3 dir = cq * dn;
+      RayHit h;
+      Vec3 col;
+      const size_t idx = static_cast<size_t>(v) * static_cast<size_t>(cam.width) + static_cast<size_t>(u);
+      if (scene.raycast(origin, dir, cam.max_depth, h)) {
+        Vec3 base;
+        double emit = 0.0;
+        if (h.object == -1) {
+          const long ix = static_cast<long>(std::floor(h.point.x() / scene.ground_tile));
+          const long iy = static_cast<long>(std::floor(h.point.y() / scene.ground_tile));
+          base = ((ix + iy) & 1) ? scene.ground_color : scene.ground_color2;
+        } else {
+          const auto& o = scene.objects[static_cast<size_t>(h.object)];
+          base = o.color;
+          emit = o.emissive;
+        }
+        const double lambert = std::max(0.0, h.normal.dot(sun));
+        col = base * (ambient + sun_i * lambert) + base * emit;
+        const double fogk = 1.0 - std::exp(-3.0 * h.t / vis);
+        col = col * (1.0 - fogk) + fog * fogk;
+        out.depth[idx] = static_cast<float>(h.t * dn.x());
+        out.object_id[idx] = h.object;
+      } else {
+        const double el = clamp(-dir.z(), 0.0, 1.0);
+        col = sky_hor * (1.0 - el) + sky_top * el;
+      }
+      for (int c = 0; c < 3; ++c) {
+        const double g = std::pow(clamp(col[c], 0.0, 1.0), 1.0 / 2.2);   // sRGB-ish
+        out.rgb[idx * 3 + static_cast<size_t>(c)] = static_cast<uint8_t>(g * 255.0 + 0.5);
+      }
+    }
+  }
+}
+
+}  // namespace aerosim

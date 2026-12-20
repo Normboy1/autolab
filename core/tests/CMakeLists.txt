@@ -1,0 +1,7 @@
+foreach(t core vehicles sensors racing simulation)
+  add_executable(test_${t} test_${t}.cpp)
+  target_link_libraries(test_${t} PRIVATE aerosim nlohmann_json::nlohmann_json)
+  aerosim_warnings(test_${t})
+  add_test(NAME ${t} COMMAND test_${t})
+  set_tests_properties(${t} PROPERTIES ENVIRONMENT "AEROSIM_DATA=${PROJECT_SOURCE_DIR}/data")
+endforeach()

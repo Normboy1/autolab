@@ -1,0 +1,19 @@
+[build-system]
+requires = ["scikit-build-core>=0.8", "pybind11>=2.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "aerosim"
+version = "0.1.0"
+description = "Python interface to the AeroSim Lab simulation engine (multirotor + fixed-wing, drone racing)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+previews = ["matplotlib"]
+
+[tool.scikit-build]
+cmake.args = ["-DAEROSIM_BUILD_TESTS=OFF", "-DAEROSIM_BUILD_HEADLESS=OFF"]
+wheel.packages = ["python/aerosim"]

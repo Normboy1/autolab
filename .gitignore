@@ -1,0 +1,16 @@
+build/
+out/
+previews/
+__pycache__/
+*.so
+*.pyd
+*.egg-info/
+.pytest_cache/
+unreal/AeroSimLab/Binaries/
+unreal/AeroSimLab/Intermediate/
+unreal/AeroSimLab/Saved/
+unreal/AeroSimLab/DerivedDataCache/
+unreal/AeroSimLab/Plugins/*/Binaries/
+unreal/AeroSimLab/Plugins/*/Intermediate/
+unreal/AeroSimLab/.vs/
+unreal/AeroSimLab/*.sln

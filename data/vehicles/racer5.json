@@ -1,0 +1,17 @@
+{
+  "type": "multirotor",
+  "name": "racer5",
+  "description": "Representative 5-inch racing quad (about 0.65 kg all-up, thrust-to-weight about 6). Approximate values for experimentation, not measured on a specific airframe.",
+  "mass": 0.65,
+  "inertia": [0.0021, 0.0023, 0.0040],
+  "arm_length": 0.11,
+  "motor": {"max_speed": 3400.0, "tau_up": 0.02, "tau_down": 0.03},
+  "prop": {"model": "ideal", "max_thrust": 9.5, "torque_ratio": 0.012, "diameter": 0.127},
+  "drag_linear": [0.06, 0.06, 0.08],
+  "drag_quadratic": 0.012,
+  "angular_damping": 0.0004,
+  "battery": {"cells": 6, "capacity_mah": 1300, "internal_resistance": 0.03, "avionics_power": 3.0},
+  "contact": {"radius": 0.14, "crash_vertical_speed": 4.0, "crash_tilt_deg": 70},
+  "sensors": {"camera": {"width": 320, "height": 240, "hfov_deg": 120, "uptilt_deg": 25, "mount_position": [0.06, 0, -0.02]}},
+  "gains": {"max_tilt_deg": 55, "max_rate_deg": 720, "max_yaw_rate_deg": 300, "max_speed": 18, "vel_kp": 3.0}
+}
