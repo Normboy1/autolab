@@ -22,6 +22,7 @@ struct TelemetryFrame {
   Vec3 wind = Vec3::Zero();
   Vec3 imu_accel = Vec3::Zero(), imu_gyro = Vec3::Zero();
   double gps_lat = 0.0, gps_lon = 0.0, gps_alt = 0.0, baro_alt = 0.0;
+  double agl = 0.0;                   // height above ground / trees / water (m)
   int lap = 0, next_gate = 0, gates_passed = 0;
   double lap_time = 0.0, race_time = 0.0;
   bool crashed = false, on_ground = false;

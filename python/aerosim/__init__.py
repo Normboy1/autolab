@@ -12,9 +12,10 @@ Coordinates are NED (north, east, down) in metres; angles in radians unless a
 name ends in ``_deg``.  See docs/python.md.
 """
 
-from ._core import GatePilot, GcsLink, Px4Bridge, Simulation, WaypointPilot, data_dir, track_json  # noqa: F401
+from ._core import (  # noqa: F401
+    GatePilot, GcsLink, Px4Bridge, Simulation, WaypointPilot, data_dir, surface_color, track_json)
 
-__all__ = ["Simulation", "GatePilot", "WaypointPilot", "Px4Bridge", "GcsLink", "data_dir", "track_json", "run_race"]
+__all__ = ["Simulation", "GatePilot", "WaypointPilot", "Px4Bridge", "GcsLink", "data_dir", "surface_color", "track_json", "run_race"]
 __version__ = "0.1.0"
 
 

@@ -50,7 +50,7 @@ void SAeroSimShell::Construct(const FArguments& InArgs)
 {
 	World = InArgs._World;
 	Controller = InArgs._Controller;
-	for (const TCHAR* M : {TEXT("General aerospace"), TEXT("Drone racing")}) ModeOptions.Add(MakeShared<FString>(M));
+	for (const TCHAR* M : {TEXT("General aerospace"), TEXT("Open world"), TEXT("Drone racing")}) ModeOptions.Add(MakeShared<FString>(M));
 	for (const TCHAR* W : {TEXT("clear"), TEXT("breezy"), TEXT("windy"), TEXT("fog"), TEXT("rain"), TEXT("dusk")}) WeatherOptions.Add(MakeShared<FString>(W));
 	for (const TCHAR* Q : {TEXT("Low (GTX 1050 Ti)"), TEXT("Medium"), TEXT("High"), TEXT("Epic")}) QualityOptions.Add(MakeShared<FString>(Q));
 	FpvBrush.ImageSize = FVector2D(320, 240);
@@ -99,8 +99,13 @@ TSharedRef<SWidget> SAeroSimShell::MakeTopBar()
 			[SNew(STextBlock).Text(FText::FromString(TEXT("AEROSIM LAB"))).Font(Bold(12)).ColorAndOpacity(Accent)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 12, 0)
 			[Combo(&ModeOptions,
-			       [W]() { return W.IsValid() && W->IsRacingMode() ? FString(TEXT("Drone racing")) : FString(TEXT("General aerospace")); },
-			       [this, W](const FString& S) { if (W.IsValid()) { W->SetRacingMode(S.StartsWith(TEXT("Drone"))); RefreshScene(); } })]
+			       [W]() { return !W.IsValid() ? FString() : W->IsRacingMode() ? FString(TEXT("Drone racing"))
+			                                  : W->IsOpenWorld() ? FString(TEXT("Open world")) : FString(TEXT("General aerospace")); },
+			       [this, W](const FString& S) {
+			           if (!W.IsValid()) return;
+			           if (S.StartsWith(TEXT("Open"))) W->SetOpenWorld();
+			           else W->SetRacingMode(S.StartsWith(TEXT("Drone")));
+			           RefreshScene(); })]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(2, 0)
 			[Button(TEXT("Play / Pause"), [W]() { if (W.IsValid()) W->TogglePause(); })]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(2, 0)

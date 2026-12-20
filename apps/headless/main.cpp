@@ -25,12 +25,14 @@ static void usage() {
       "usage: aerosim-headless --scenario FILE [options]\n"
       "  --duration S        simulated seconds (default 60)\n"
       "  --autopilot MODE    none | gates (multirotor racing baseline) | waypoints (fixed wing, uses setpoint)\n"
+      "                      | mission (every vehicle flies the mission in its scenario, terrain following)\n"
       "  --out DIR           write telemetry.jsonl, telemetry.csv, events.json, summary.json\n"
       "  --camera-every S    also save the vehicle 0 camera (PPM + depth PGM) every S seconds\n"
       "  --realtime          pace the simulation to wall-clock time\n"
       "  --time-scale X      with --realtime: run X times faster than real time\n"
       "  --seed N            override the scenario seed\n"
       "  --expect-finish     exit 1 unless every racing vehicle finishes (CI)\n"
+      "  --expect-no-crash   exit 1 if any vehicle crashed (CI)\n"
       "MAVLink (see docs/mavlink.md):\n"
       "  --px4 [PORT]        PX4 SITL flies a vehicle: listen on TCP PORT (default 4560), lockstep HIL_* messages\n"
       "  --px4-vehicle N     which vehicle PX4 controls (default 0)\n"
@@ -57,7 +59,7 @@ static void write_depth_pgm(const std::string& path, const CameraImage& img, dou
 int main(int argc, char** argv) {
   std::string scenario, out, autopilot = "none";
   double duration = 60.0, camera_every = 0.0, time_scale = 1.0;
-  bool realtime = false, expect_finish = false, duration_given = false;
+  bool realtime = false, expect_finish = false, expect_no_crash = false, duration_given = false;
   long seed = -1;
   bool use_px4 = false, use_gcs = false;
   Px4BridgeConfig px4_cfg;
@@ -104,6 +106,7 @@ int main(int argc, char** argv) {
     else if (a == "--time-scale") time_scale = std::stod(next());
     else if (a == "--seed") seed = std::stol(next());
     else if (a == "--expect-finish") expect_finish = true;
+    else if (a == "--expect-no-crash") expect_no_crash = true;
     else if (a == "-h" || a == "--help") { usage(); return 0; }
     else { std::fprintf(stderr, "unknown option %s\n", a.c_str()); usage(); return 2; }
   }
@@ -120,9 +123,14 @@ int main(int argc, char** argv) {
   std::printf("scenario '%s' (%s mode), %zu vehicle(s), %zu scene objects, %zu gates, weather %s\n", sim.name.c_str(),
               to_string(sim.mode), sim.num_vehicles(), sim.scene.objects.size(), sim.track.gates.size(),
               sim.weather.name.c_str());
+  if (const Terrain* t = sim.terrain())
+    std::printf("terrain %.1f x %.1f km, %d m grid, heights %.0f to %.0f m\n", t->params().size / 1000.0,
+                t->params().size / 1000.0, static_cast<int>(t->resolution()), t->min_height(), t->max_height());
 
   std::vector<GatePilot> gate_pilots(sim.num_vehicles());
   std::vector<WaypointPilot> wp_pilots(sim.num_vehicles());
+  std::vector<WaypointPilot> mission_pilots;
+  for (size_t i = 0; i < sim.num_vehicles(); ++i) mission_pilots.push_back(WaypointPilot::from_mission(sim, i));
   for (size_t i = 0; i < sim.num_vehicles(); ++i) {
     const Setpoint& sp = sim.slot(i).setpoint;
     const Vec3 p = sim.slot(i).vehicle->state.pos;
@@ -172,6 +180,7 @@ int main(int argc, char** argv) {
         const VehicleType ty = sim.slot(i).vehicle->type();
         if (autopilot == "gates" && ty == VehicleType::Multirotor && !sim.track.gates.empty()) gate_pilots[i].update(sim, i);
         if (autopilot == "waypoints" && ty == VehicleType::FixedWing) wp_pilots[i].update(sim, i);
+        if (autopilot == "mission") mission_pilots[i].update(sim, i);
       }
     }
     if (use_px4) {
@@ -247,9 +256,14 @@ int main(int argc, char** argv) {
                   r.laps_completed, r.best_lap, r.race_time(sim.time()), r.avg_speed(sim.time()), r.max_speed,
                   r.collisions);
     } else {
-      std::printf("%s (%s): %s, position (%.0f, %.0f) m, altitude %.1f m, battery %.0f %%\n", v.name.c_str(),
-                  to_string(v.type()), v.crashed ? ("CRASHED: " + v.crash_reason).c_str() : "flying",
-                  v.state.pos.x(), v.state.pos.y(), -v.state.pos.z(), 100 * v.battery.soc());
+      std::printf("%s (%s): %s, position (%.0f, %.0f) m, altitude %.1f m (%.1f m above ground), battery %.0f %%\n",
+                  v.name.c_str(), to_string(v.type()),
+                  v.crashed ? ("CRASHED: " + v.crash_reason).c_str() : (v.on_ground ? "on the ground" : "flying"),
+                  v.state.pos.x(), v.state.pos.y(), -v.state.pos.z(), sim.height_above_ground(v.state.pos),
+                  100 * v.battery.soc());
+      if (autopilot == "mission" && !mission_pilots[i].waypoints.empty())
+        j["mission"] = {{"waypoint", mission_pilots[i].current}, {"of", mission_pilots[i].waypoints.size()},
+                        {"finished", mission_pilots[i].finished}};
     }
     summary["vehicles"].push_back(j);
   }
@@ -264,5 +278,8 @@ int main(int argc, char** argv) {
     std::ofstream(fs::path(out) / "summary.json") << summary.dump(1);
     std::printf("wrote %s\n", out.c_str());
   }
+  bool any_crash = false;
+  for (size_t i = 0; i < sim.num_vehicles(); ++i) any_crash = any_crash || sim.slot(i).vehicle->crashed;
+  if (expect_no_crash && any_crash) return 1;
   return expect_finish && !ok ? 1 : 0;
 }

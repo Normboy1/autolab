@@ -1,4 +1,4 @@
-foreach(t core vehicles sensors racing simulation mavlink)
+foreach(t core vehicles sensors racing simulation mavlink terrain)
   add_executable(test_${t} test_${t}.cpp)
   target_link_libraries(test_${t} PRIVATE aerosim nlohmann_json::nlohmann_json)
   aerosim_warnings(test_${t})

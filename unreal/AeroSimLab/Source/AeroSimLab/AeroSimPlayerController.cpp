@@ -169,6 +169,7 @@ void AAeroSimPlayerController::CycleFlightMode()
 		S.mode = S.mode == FlightMode::Stabilized ? FlightMode::Manual : S.mode == FlightMode::Manual ? FlightMode::Autopilot : FlightMode::Stabilized;
 	}
 	bAutopilot = false;
+	SimWorld->SetPlayerOnMission(false);     // you have the sticks now
 	S.external_actuators = false;
 }
 
@@ -185,12 +186,20 @@ void AAeroSimPlayerController::OnPause() { if (SimWorld) SimWorld->TogglePause()
 void AAeroSimPlayerController::OnReset() { if (SimWorld) SimWorld->ResetSimulation(); }
 void AAeroSimPlayerController::OnFaster() { if (SimWorld) SimWorld->SetTimeScale(FMath::Min(SimWorld->GetTimeScale() * 2.0f, 16.0f)); }
 void AAeroSimPlayerController::OnSlower() { if (SimWorld) SimWorld->SetTimeScale(FMath::Max(SimWorld->GetTimeScale() * 0.5f, 0.0625f)); }
-void AAeroSimPlayerController::OnAutopilot() { bAutopilot = !bAutopilot; }
+void AAeroSimPlayerController::OnAutopilot()
+{
+	bAutopilot = !bAutopilot;
+	// open world: the same key hands your vehicle to (or takes it back from) its mission
+	if (SimWorld && SimWorld->HasMission(0)) SimWorld->SetPlayerOnMission(bAutopilot);
+}
 void AAeroSimPlayerController::OnReplay() { if (SimWorld) SimWorld->SetReplay(!SimWorld->IsReplaying()); }
 void AAeroSimPlayerController::OnToggleMode()
 {
 	if (!SimWorld) return;
-	SimWorld->SetRacingMode(!SimWorld->IsRacingMode());
+	// cycle general -> open world -> racing
+	if (SimWorld->IsRacingMode()) SimWorld->SetRacingMode(false);
+	else if (SimWorld->IsOpenWorld()) SimWorld->SetRacingMode(true);
+	else SimWorld->SetOpenWorld();
 	AttachedPawn = nullptr;
 	if (Shell.IsValid()) Shell->RefreshScene();
 }

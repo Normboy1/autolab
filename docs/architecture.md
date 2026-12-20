@@ -16,7 +16,8 @@
  |  Vehicles ---- Multirotor (any rotor layout, rotor drag)  |  FixedWing (Beard & McLain aero+stall)|
  |  Control ----- multirotor rate/angle/alt-hold/velocity/position  |  fixed-wing manual/stab/autop. |
  |  Sensors ----- IMU, GPS (latency, drift), baro, mag, RGB/depth/segmentation camera (CPU)         |
- |  Scene ------- oriented boxes: collision (sphere-OBB) + ray casting; arena / airfield generators |
+ |  Terrain ----- open-world heightfield: hills, lakes, forest canopy, fields, roads, levelled sites  |
+ |  Scene ------- oriented boxes: collision (sphere-OBB) + ray casting; arena / airfield / town gens. |
  |  Racing ------ gates, ordered checkpoints, direction, laps, splits, collisions, DNF, stats        |
  |  Telemetry --- frames, JSONL / CSV writer + loader, interpolated replay                          |
  |  Simulation -- ties it together; both modes (General, Racing) are one class                      |
@@ -59,6 +60,9 @@ Validation
   airspeed / course hold, runway take-off.
 * Sensors, scene ray casting, camera depth and segmentation, racing rules, scenario
   loading, determinism and reset, telemetry round trip, a full 3-lap race.
+* `test_terrain`: deterministic generation, level sites, lakes, road grades, terrain
+  ray casts, landing on slopes, water and tree crashes, the camera's segmentation, every
+  building standing on the ground, and ten minutes of the open-world missions.
 * `test_mavlink`: every MAVLink message byte for byte against pymavlink, the parser on
   damaged streams, PX4 lockstep in closed loop over TCP, and a ground station that takes
   off, flies to a point and lands the X500 over UDP (see `docs/mavlink.md`).

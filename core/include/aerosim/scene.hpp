@@ -2,11 +2,13 @@
 // Scene: the static world (ground, arena, obstacles, gates) as oriented boxes.
 // Used for collision detection, the headless camera / depth renderer and as the
 // "scene hierarchy" the Unreal front-end mirrors into actors.
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "environment.hpp"
 #include "math.hpp"
+#include "terrain.hpp"
 
 namespace aerosim {
 
@@ -29,7 +31,8 @@ struct SceneObject {
 
 struct RayHit {
   double t = 0.0;
-  int object = -1;                     // -1 = ground, -2 = sky
+  int object = -1;                     // object id; -1 = ground, -2 = sky, -3 = trees, -4 = water
+  Surface surface = Surface::Grass;    // terrain surface when object < 0
   Vec3 normal = Vec3::Zero();
   Vec3 point = Vec3::Zero();
 };
@@ -53,7 +56,8 @@ class Scene {
   std::vector<std::string> groups() const;
 
   std::vector<SceneObject> objects;
-  bool has_ground = true;
+  bool has_ground = true;                        // flat ground plane at z = 0 (when there is no terrain)
+  std::shared_ptr<const Terrain> terrain;        // open-world ground; replaces the plane when set
   Vec3 ground_color = Vec3(0.28, 0.42, 0.22);
   Vec3 ground_color2 = Vec3(0.25, 0.38, 0.20);   // checker tile
   double ground_tile = 2.0;
@@ -72,7 +76,7 @@ struct CameraImage {
   int width = 0, height = 0;
   std::vector<uint8_t> rgb;     // row-major, 3 bytes per pixel
   std::vector<float> depth;     // metres along the optical axis (max_depth where nothing hit)
-  std::vector<int> object_id;   // segmentation: object id, -1 ground, -2 sky
+  std::vector<int> object_id;   // segmentation: object id, -1 ground, -2 sky, -3 trees, -4 water
 };
 
 /// CPU ray-caster: an RGB, depth and segmentation camera that needs no GPU, so

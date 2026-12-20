@@ -16,6 +16,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "ProceduralMeshComponent.h"
 
 namespace
 {
@@ -115,6 +116,8 @@ FString AAeroSimWorld::GetMavlinkStatus() const
 void AAeroSimWorld::EndPlay(const EEndPlayReason::Type Reason)
 {
 	StopMavlink();
+	for (aerosim::WaypointPilot* P : MissionPilots) delete P;
+	MissionPilots.Reset();
 	delete Sim;
 	Sim = nullptr;
 	Super::EndPlay(Reason);
@@ -138,14 +141,41 @@ bool AAeroSimWorld::LoadScenario(const FString& RelativePath, FString& OutError)
 	Trails.SetNum(Sim->num_vehicles());
 	for (auto& T : Trails) T.Reset();
 	bReplay = false;
+	ResetMissionPilots();
 	return true;
 }
 
 void AAeroSimWorld::SetRacingMode(bool bRacing)
 {
 	bRacingMode = bRacing;
+	bOpenWorld = false;
 	FString Err;
 	LoadScenario(bRacing ? RacingScenario : GeneralScenario, Err);
+}
+
+void AAeroSimWorld::SetOpenWorld()
+{
+	bRacingMode = false;
+	bOpenWorld = true;
+	FString Err;
+	LoadScenario(OpenWorldScenario, Err);
+}
+
+void AAeroSimWorld::ResetMissionPilots()
+{
+	for (aerosim::WaypointPilot* P : MissionPilots) delete P;
+	MissionPilots.Reset();
+	if (!Sim) return;
+	for (size_t i = 0; i < Sim->num_vehicles(); ++i)
+	{
+		MissionPilots.Add(Sim->slot(i).spec.mission.empty() ? nullptr
+		                  : new aerosim::WaypointPilot(aerosim::WaypointPilot::from_mission(*Sim, i)));
+	}
+}
+
+bool AAeroSimWorld::HasMission(int32 Index) const
+{
+	return MissionPilots.IsValidIndex(Index) && MissionPilots[Index] != nullptr;
 }
 
 void AAeroSimWorld::ApplyLevelGates()
@@ -190,6 +220,11 @@ void AAeroSimWorld::ClearSceneVisuals()
 	SceneMeshes.Reset();
 	if (Ground) Ground->DestroyComponent();
 	Ground = nullptr;
+	for (UProceduralMeshComponent* T : TerrainTiles)
+	{
+		if (T) T->DestroyComponent();
+	}
+	TerrainTiles.Reset();
 	for (AAeroSimVehiclePawn* P : VehiclePawns)
 	{
 		if (P) P->Destroy();
@@ -224,7 +259,11 @@ void AAeroSimWorld::BuildSceneVisuals()
 		C->ComponentTags.Add(FName(UTF8_TO_TCHAR(O.group.c_str())));
 		SceneMeshes.Add(C);
 	}
-	if (Sim->scene.has_ground)
+	if (Sim->terrain())
+	{
+		BuildTerrainMesh();
+	}
+	else if (Sim->scene.has_ground)
 	{
 		Ground = NewObject<UStaticMeshComponent>(this);
 		Ground->SetStaticMesh(Plane);
@@ -236,6 +275,95 @@ void AAeroSimWorld::BuildSceneVisuals()
 		if (UMaterialInstanceDynamic* M = Ground->CreateDynamicMaterialInstance(0, Basic))
 		{
 			M->SetVectorParameterValue(TEXT("Color"), AeroSimUnits::ToUE(Sim->scene.ground_color, 1.0));
+		}
+	}
+}
+
+void AAeroSimWorld::BuildTerrainMesh()
+{
+	// The core's heightfield as tiles of quads.  Each tile has one mesh section per
+	// surface type (grass, fields, forest canopy, water, roads ...) so the plain
+	// colour material used for every other scene object can colour it.
+	const aerosim::Terrain& T = *Sim->terrain();
+	UMaterialInterface* Basic = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	const int32 Step = FMath::Clamp(TerrainMeshStep, 1, 8);
+	const int32 N = T.samples();
+	const int32 Quads = (N - 1) / Step;
+	const int32 TileQuads = 64;
+	const double Water = T.params().water_level;
+	auto Height = [&](int32 I, int32 J)
+	{
+		const double G = T.grid_ground(I, J);
+		const double Top = FMath::Max(G, Water);
+		return bDrawForestCanopy ? Top + T.grid_canopy(I, J) : Top;
+	};
+	auto VertexAt = [&](int32 I, int32 J)
+	{
+		const aerosim::Vec2 P = T.grid_point(I, J);
+		return FVector(P.x() * 100.0, P.y() * 100.0, Height(I, J) * 100.0);
+	};
+	auto NormalAt = [&](int32 I, int32 J)
+	{
+		const aerosim::Vec2 P = T.grid_point(I, J);
+		const aerosim::Vec3 Nn = T.normal(P.x(), P.y());
+		return FVector(Nn.x(), Nn.y(), -Nn.z());
+	};
+	// several crops for fields: encode surface * 8 + variant as the section key
+	for (int32 Ti = 0; Ti < Quads; Ti += TileQuads)
+	{
+		for (int32 Tj = 0; Tj < Quads; Tj += TileQuads)
+		{
+			TMap<int32, int32> SectionOf;
+			TArray<TArray<FVector>> Verts;
+			TArray<TArray<FVector>> Norms;
+			TArray<TArray<int32>> Tris;
+			TArray<FLinearColor> Colors;
+			for (int32 Qi = Ti; Qi < FMath::Min(Ti + TileQuads, Quads); ++Qi)
+			{
+				for (int32 Qj = Tj; Qj < FMath::Min(Tj + TileQuads, Quads); ++Qj)
+				{
+					const int32 I0 = Qi * Step, J0 = Qj * Step, I1 = I0 + Step, J1 = J0 + Step;
+					const aerosim::Vec2 C = T.grid_point(I0, J0) + 0.5 * Step * aerosim::Vec2(T.resolution(), T.resolution());
+					const aerosim::Surface Sf = T.surface(C.x(), C.y());
+					const uint8 Variant = Sf == aerosim::Surface::Field ? T.grid_variant(I0, J0) : 0;
+					const int32 Key = static_cast<int32>(Sf) * 8 + Variant;
+					int32* Found = SectionOf.Find(Key);
+					int32 Sec;
+					if (Found) Sec = *Found;
+					else
+					{
+						Sec = Verts.Num();
+						SectionOf.Add(Key, Sec);
+						Verts.AddDefaulted();
+						Norms.AddDefaulted();
+						Tris.AddDefaulted();
+						Colors.Add(AeroSimUnits::ToUE(aerosim::Terrain::surface_color(Sf, Variant), 1.0));
+					}
+					const int32 Base = Verts[Sec].Num();
+					Verts[Sec].Append({VertexAt(I0, J0), VertexAt(I1, J0), VertexAt(I1, J1), VertexAt(I0, J1)});
+					Norms[Sec].Append({NormalAt(I0, J0), NormalAt(I1, J0), NormalAt(I1, J1), NormalAt(I0, J1)});
+					// UE front faces are clockwise seen from the front; seen from above (X up the
+					// screen, Y to the right) 0 -> 1 -> 2 is clockwise, so these face the sky
+					Tris[Sec].Append({Base, Base + 1, Base + 2, Base, Base + 2, Base + 3});
+				}
+			}
+			UProceduralMeshComponent* Tile = NewObject<UProceduralMeshComponent>(this);
+			Tile->SetupAttachment(RootComponent);
+			Tile->SetCollisionEnabled(ECollisionEnabled::NoCollision);   // the core does collision
+			Tile->bUseAsyncCooking = true;
+			Tile->RegisterComponent();
+			for (int32 Sec = 0; Sec < Verts.Num(); ++Sec)
+			{
+				Tile->CreateMeshSection_LinearColor(Sec, Verts[Sec], Tris[Sec], Norms[Sec], TArray<FVector2D>(),
+				                                    TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+				if (UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Basic, this))
+				{
+					M->SetVectorParameterValue(TEXT("Color"), Colors[Sec]);
+					Tile->SetMaterial(Sec, M);
+				}
+			}
+			Tile->ComponentTags.Add(FName(TEXT("terrain")));
+			TerrainTiles.Add(Tile);
 		}
 	}
 }
@@ -309,6 +437,13 @@ void AAeroSimWorld::Tick(float DeltaSeconds)
 	if (!Sim) return;
 	if (!bReplay)
 	{
+		if (bFlyMissions)
+		{
+			for (int32 i = 0; i < MissionPilots.Num(); ++i)
+			{
+				if (MissionPilots[i] && (i > 0 || bPlayerOnMission)) MissionPilots[i]->update(*Sim, static_cast<size_t>(i));
+			}
+		}
 		if (Px4) StepWithPx4(DeltaSeconds);
 		else Sim->advance(DeltaSeconds);
 		if (Gcs) Gcs->update(*Sim);
@@ -375,6 +510,7 @@ void AAeroSimWorld::ResetSimulation()
 	Sim->reset();
 	for (auto& T : Trails) T.Reset();
 	bReplay = false;
+	ResetMissionPilots();
 }
 void AAeroSimWorld::SetTimeScale(float Scale) { Sim->clock.set_time_scale(Scale); }
 float AAeroSimWorld::GetTimeScale() const { return Sim ? static_cast<float>(Sim->clock.time_scale()) : 1.0f; }

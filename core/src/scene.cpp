@@ -75,7 +75,17 @@ bool Scene::raycast(const Vec3& origin, const Vec3& dir, double max_t, RayHit& h
     n[axis] = sign;
     best_n = o.q * n;
   }
-  if (has_ground && dir.z() > 1e-9) {
+  Surface surf = Surface::Grass;
+  if (terrain) {
+    TerrainHit th;
+    if (terrain->raycast(origin, dir, best, th) && th.t < best) {
+      best = th.t;
+      best_id = th.surface == Surface::Forest && terrain->canopy(th.point.x(), th.point.y()) > 1.0 ? -3
+                : th.surface == Surface::Water ? -4 : -1;
+      best_n = th.normal;
+      surf = th.surface;
+    }
+  } else if (has_ground && dir.z() > 1e-9) {
     const double tg = -origin.z() / dir.z();
     if (tg >= 0.0 && tg < best) {
       best = tg;
@@ -84,6 +94,7 @@ bool Scene::raycast(const Vec3& origin, const Vec3& dir, double max_t, RayHit& h
     }
   }
   if (best_id == -2) return false;
+  hit.surface = surf;
   hit.t = best;
   hit.object = best_id;
   hit.normal = best_n;
@@ -130,7 +141,17 @@ void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_
       if (scene.raycast(origin, dir, cam.max_depth, h)) {
         Vec3 base;
         double emit = 0.0;
-        if (h.object == -1) {
+        if (h.object <= -1 && scene.terrain) {
+          // terrain: surface colour, a little per-metre variation so fields and forest have texture
+          const int gi = static_cast<int>(std::lround(clamp((h.point.x() + scene.terrain->half_size()) / scene.terrain->resolution(), 0.0, scene.terrain->samples() - 1.0)));
+          const int gj = static_cast<int>(std::lround(clamp((h.point.y() + scene.terrain->half_size()) / scene.terrain->resolution(), 0.0, scene.terrain->samples() - 1.0)));
+          base = Terrain::surface_color(h.surface, scene.terrain->grid_variant(gi, gj));
+          base *= 0.9 + 0.2 * (0.5 + 0.5 * value_noise(17, h.point.x() / 3.0, h.point.y() / 3.0));
+          if (h.object == -4) {       // water: mix in the sky
+            const double el = clamp(-dir.z(), 0.0, 1.0);
+            base = base * (0.55 + 0.45 * el) + sky_hor * 0.35 * (1.0 - el);
+          }
+        } else if (h.object == -1) {
           const long ix = static_cast<long>(std::floor(h.point.x() / scene.ground_tile));
           const long iy = static_cast<long>(std::floor(h.point.y() / scene.ground_tile));
           base = ((ix + iy) & 1) ? scene.ground_color : scene.ground_color2;

@@ -23,7 +23,7 @@ void Vehicle::reset(const RigidBodyState& s, bool airborne) {
   state = s;
   crashed = false;
   crash_reason.clear();
-  on_ground = !airborne && s.pos.z() >= -1e-6;
+  on_ground = !airborne && s.pos.z() >= ground_z - 1e-6;
   accel_world.setZero();
   max_impact_speed = 0.0;
   mass_delta_ = 0.0;
@@ -66,8 +66,16 @@ void Vehicle::step(double dt, const Vec3& wind, double rho, const Vec3& extra_fo
 }
 
 void Vehicle::ground_contact(bool was_on_ground, double dt) {
-  if (state.pos.z() < 0.0) {
+  if (state.pos.z() < ground_z) {
     on_ground = false;
+    return;
+  }
+  if (ground_is_water) {
+    state.pos.z() = ground_z;
+    crash("ditched in water");
+    state.vel.setZero();
+    state.omega.setZero();
+    on_ground = true;
     return;
   }
   const double impact = state.vel.z();
@@ -81,7 +89,7 @@ void Vehicle::ground_contact(bool was_on_ground, double dt) {
       crash("rolled over on ground contact (tilt " + std::to_string(static_cast<int>(tilt)) + " deg)");
     }
   }
-  state.pos.z() = 0.0;
+  state.pos.z() = ground_z;
   if (contact.ground_friction >= 1.0) {
     // skids: the airframe settles level and stops (same as flightsim)
     state.q = quat_from_euler(0.0, 0.0, e.z());

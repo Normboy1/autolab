@@ -29,12 +29,15 @@ pybind11 are used from the system when installed and downloaded otherwise.
 ```bash
 cmake --preset release
 cmake --build --preset release -j
-ctest --preset release                       # 8 suites: 6 C++ unit/integration (incl. MAVLink), headless race, Python
+ctest --preset release                       # 10 suites: 7 C++ (incl. MAVLink, terrain), 2 headless runs, Python
 
 ./build/release/apps/headless/aerosim-headless --scenario scenarios/racing_aigp.json \
     --autopilot gates --out out/race --camera-every 2
 PYTHONPATH=python python -c "import aerosim; print(aerosim.run_race()[1]['lap_times'])"
 PYTHONPATH=python python tools/render_previews.py --out previews     # needs matplotlib
+./build/release/apps/headless/aerosim-headless --scenario scenarios/general_open_world.json \
+    --autopilot mission --duration 900 --out out/open_world
+PYTHONPATH=python python tools/render_open_world.py --out previews
 ```
 
 Windows (Developer PowerShell): the same commands; the binaries land in
@@ -69,6 +72,10 @@ cmake/                dependency resolution
 * Sensors: IMU (noise, bias, random walk, saturation), GPS (latency, correlated
   drift), barometer, magnetometer, RGB / depth / segmentation camera (CPU ray caster
   in the core; GPU scene captures in Unreal).
+* Open world: a 6 x 6 km valley with hills, a peak, lakes, forests, farm fields, roads,
+  an airfield, a town of about 280 buildings, a wind farm and a radio mast. Vehicles land
+  on slopes, crash into trees and water, and fly terrain-following missions. See
+  `docs/open_world.md`.
 * MAVLink v2: a PX4 SITL bridge (PX4's flight stack flies a lab vehicle in lockstep,
   `--px4`) and a ground-station link for QGroundControl, MAVSDK or pymavlink (`--gcs`).
   See `docs/mavlink.md`.

@@ -31,16 +31,34 @@ Slate code.
 | FPV radio | USB joystick through the Raw Input plugin (Windows); set vendor / product id in `Config/DefaultInput.ini` |
 | C | camera: chase -> FPV -> free observer (WASD + mouse, E/Q up/down) |
 | M | flight mode (multirotor alt-hold / angle / rate; fixed wing stabilized / manual / autopilot) |
-| G | reference autopilot on / off (racing) |
+| G | autopilot on / off: gate pilot when racing, your vehicle's mission in the open world |
 | P, R | pause, reset |
 | [ and ] | half / double simulation speed |
 | V | live / replay (scrub with the timeline) |
-| F2 | switch general aerospace / drone racing |
+| F2 | cycle general aerospace -> open world -> drone racing |
 | F5 | depth capture on / off |
 | Tab | hide / show the engineering UI |
 
 Keyboard and gamepad sticks spring back to the centre, so use **alt-hold** with them.
 Angle and rate (acro) modes are meant for an FPV radio with a non-centring throttle.
+
+## Open world
+
+Pick **Open world** in the mode selector (or press F2). The AeroSim World actor
+builds the core's 6 x 6 km terrain as procedural mesh tiles, one section per
+surface (grass, crop fields, forest canopy, water, roads, town), and places the
+town, farms, wind farm, radio tower and power line as boxes like every other
+scene object. Collisions, the altimeter and the cameras use the same terrain
+in the core, so the Unreal view and headless runs agree.
+
+Every vehicle with a mission in the scenario flies it (bFlyMissions). You start
+in the patrol aircraft on its mission; press M to take the sticks, G to hand it
+back. On a slow GPU raise *Terrain Mesh Step* (Rendering section) to 3 or 4: a
+vertex every 30 or 40 m instead of 20 m.
+
+The terrain mesh needs the engine's ProceduralMeshComponent plugin, which the
+project enables. Like the rest of the Unreal app it has not been compiled here,
+so expect small fixes on the first build.
 
 ## Editing the circuit in the Unreal Editor
 

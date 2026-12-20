@@ -110,3 +110,31 @@ def test_weather_and_gate_editing(racing):
     racing.move_gate(0, np.array([-17.0, -4.0, -2.5]), g0["yaw"])
     assert math.isclose(racing.gates()[0]["center"][0], -17.0)
     assert '"gates"' in racing.track_json()
+
+
+def test_open_world_terrain_api():
+    sim = aerosim.Simulation()
+    sim.load_scenario("scenarios/general_open_world.json")
+    assert sim.has_terrain
+    info = sim.terrain_info()
+    assert info["size"] == 6000 and "town" in info["sites"]
+    town = info["sites"]["town"]
+    assert sim.terrain_height(947.5, 947.5, "ground") == pytest.approx(town, abs=1e-3)
+    assert sim.terrain_surface(-1300, 1500) == "water"
+    g = sim.terrain_grid(step=20)
+    assert g["ground"].shape == (31, 31) and g["surface"].max() < len(info["surface_names"])
+    assert sim.height_above_ground(0) == pytest.approx(120.0, abs=1e-6)
+    pilots = [aerosim.WaypointPilot.from_mission(sim, i) for i in range(sim.num_vehicles)]
+    for _ in range(50 * 60):
+        for i, p in enumerate(pilots):
+            p.update(sim, i)
+        sim.step(10)
+    assert not any(sim.state(i)["crashed"] for i in range(sim.num_vehicles))
+    assert sim.state(0)["agl"] > 50
+    cam = sim.camera(0, width=64, height=48)
+    assert (cam["segmentation"] == -1).sum() + (cam["segmentation"] == -3).sum() > 0   # sees the ground
+
+
+def test_flat_world_has_no_terrain(racing):
+    assert not racing.has_terrain
+    assert racing.terrain_info() is None

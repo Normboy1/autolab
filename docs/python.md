@@ -43,6 +43,15 @@ tel = sim.telemetry_arrays(0)                    # numpy arrays: t, position, ve
 sim.save_telemetry("flight.jsonl")               # or .csv; replay with sim.replay_sample(0, t)
 ```
 
+Open world (details in `docs/open_world.md`):
+
+```python
+sim.load_scenario("scenarios/general_open_world.json")
+sim.terrain_height(900, 900)                     # ground / trees / water height at a point
+sim.height_above_ground(0)
+pilot = aerosim.WaypointPilot.from_mission(sim, 0)   # the scenario's terrain-following mission
+```
+
 MAVLink (details in `docs/mavlink.md`):
 
 ```python

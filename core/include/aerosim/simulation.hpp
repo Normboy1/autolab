@@ -35,6 +35,11 @@ struct VehicleSpec {
   bool airborne = false;
   FlightMode mode = FlightMode::Angle;
   Setpoint setpoint;
+  // optional mission (open-world scenarios): NED waypoints flown by WaypointPilot
+  std::vector<Vec3> mission;
+  double mission_speed = 0.0;       // multirotor ground speed / fixed-wing airspeed (0 = default)
+  double mission_min_agl = 0.0;     // terrain following: stay at least this high above ground and trees
+  bool mission_loop = true;
 };
 
 struct VehicleSlot {
@@ -64,6 +69,11 @@ class Simulation {
   void set_track(const TrackSpec& track);
   void set_weather(const Weather& w);
   void set_environment_objects(const std::vector<SceneObject>& objects);   // static world (arena, airfield)
+  /// Open-world ground (nullptr = flat ground plane at z = 0).
+  void set_terrain(std::shared_ptr<const Terrain> terrain);
+  const Terrain* terrain() const { return scene.terrain.get(); }
+  /// Height of a point above the ground / trees / water below it (flat worlds: -z).
+  double height_above_ground(const Vec3& pos_ned) const;
   void set_physics_rate(double hz);
 
   // --------------------------------------------------------------- running

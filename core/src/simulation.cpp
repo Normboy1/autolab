@@ -30,6 +30,16 @@ void Simulation::set_environment_objects(const std::vector<SceneObject>& objects
   rebuild_scene();
 }
 
+void Simulation::set_terrain(std::shared_ptr<const Terrain> t) {
+  scene.terrain = std::move(t);
+  for (size_t i = 0; i < vehicles.size(); ++i) init_slot(vehicles[i], i);
+}
+
+double Simulation::height_above_ground(const Vec3& p) const {
+  if (scene.terrain) return scene.terrain->height_above(p);
+  return -p.z();
+}
+
 void Simulation::set_track(const TrackSpec& t) {
   track = t;
   rebuild_scene();
@@ -58,6 +68,14 @@ void Simulation::init_slot(VehicleSlot& s, size_t index) {
   st.pos = sp.position;
   st.vel = sp.velocity;
   st.q = quat_from_euler(0.0, 0.0, sp.yaw);
+  if (scene.terrain) {
+    s.vehicle->ground_z = -scene.terrain->contact_height(st.pos.x(), st.pos.y());
+    s.vehicle->ground_is_water = scene.terrain->is_water(st.pos.x(), st.pos.y());
+    if (!sp.airborne) st.pos.z() = s.vehicle->ground_z;    // parked vehicles sit on the terrain
+  } else {
+    s.vehicle->ground_z = 0.0;
+    s.vehicle->ground_is_water = false;
+  }
   s.vehicle->reset(st, sp.airborne);
   s.mode = sp.mode;
   s.setpoint = sp.setpoint;
@@ -111,8 +129,18 @@ void Simulation::step() {
     v.set_actuators(u);
     const Vec3 p0 = v.state.pos;
     const double rho = Atmosphere::density(geo.alt_m - p0.z(), weather.temperature_offset);
+    const Terrain* ter = scene.terrain.get();
+    if (ter) {
+      v.ground_z = -ter->contact_height(p0.x(), p0.y());
+      v.ground_is_water = ter->is_water(p0.x(), p0.y());
+    }
     v.step(dt, w, rho);
     int hit = -1;
+    if (ter && !v.crashed) {
+      const Vec3& p = v.state.pos;
+      const double c = ter->canopy(p.x(), p.y());
+      if (c > 1.0 && -p.z() < ter->contact_height(p.x(), p.y()) + c - 0.5) v.crash("flew into the trees");
+    }
     if (!v.crashed) {
       hit = scene.sphere_collision(v.state.pos, v.contact.radius);
       if (hit >= 0) {
@@ -155,6 +183,7 @@ TelemetryFrame Simulation::telemetry(size_t i) const {
   f.battery_soc = v.battery.soc();
   f.battery_a = v.battery.current();
   f.wind = wind.velocity();
+  f.agl = height_above_ground(v.state.pos);
   f.imu_accel = s.sensors.imu.accel;
   f.imu_gyro = s.sensors.imu.gyro;
   f.gps_lat = s.sensors.gps.lat;

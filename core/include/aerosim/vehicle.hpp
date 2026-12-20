@@ -62,6 +62,10 @@ class Vehicle {
   bool use_battery = true;               // false: constant full voltage (validation, unit tests)
   bool crashed = false;
   bool on_ground = true;
+  /// NED z of the ground under the vehicle (0 on flat worlds; the simulation sets it from the terrain).
+  double ground_z = 0.0;
+  /// The ground under the vehicle is water: touching it is a crash.
+  bool ground_is_water = false;
   std::string crash_reason;
   Vec3 accel_world = Vec3::Zero();      // last step's mean acceleration (incl. gravity effect)
   double max_impact_speed = 0.0;

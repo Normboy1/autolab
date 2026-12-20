@@ -4,6 +4,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include <algorithm>
 #include <cstring>
 #include <optional>
 
@@ -42,6 +43,7 @@ py::dict frame_dict(const TelemetryFrame& f) {
   d["imu_gyro"] = f.imu_gyro;
   d["gps"] = py::make_tuple(f.gps_lat, f.gps_lon, f.gps_alt);
   d["baro_alt"] = f.baro_alt;
+  d["agl"] = f.agl;
   d["lap"] = f.lap;
   d["next_gate"] = f.next_gate;
   d["gates_passed"] = f.gates_passed;
@@ -114,6 +116,18 @@ PYBIND11_MODULE(_core, m) {
                     [](Simulation& s, bool v) { s.recording = v; })
       .def_property_readonly("num_vehicles", &Simulation::num_vehicles)
       .def("vehicle_name", [](const Simulation& s, size_t i) { check_index(s, i); return s.slot(i).vehicle->name; })
+      .def("teleport",
+           [](Simulation& s, size_t i, const std::vector<double>& p, double yaw) {
+             check_index(s, i);
+             if (p.size() != 3) throw py::value_error("position is [north, east, down]");
+             Vehicle& v = *s.slot(i).vehicle;
+             v.state.pos = Vec3(p[0], p[1], p[2]);
+             v.state.vel.setZero();
+             v.state.omega.setZero();
+             v.state.q = quat_from_euler(0.0, 0.0, yaw);
+             v.on_ground = false;
+           }, py::arg("vehicle"), py::arg("position"), py::arg("yaw") = 0.0,
+           "Move a vehicle (at rest, level) to an NED position, e.g. for camera shots or episode resets.")
       .def("vehicle_type", [](const Simulation& s, size_t i) { check_index(s, i); return std::string(to_string(s.slot(i).vehicle->type())); })
       // ------------------------------------------------------------- control
       .def("set_input",
@@ -241,12 +255,15 @@ PYBIND11_MODULE(_core, m) {
         return out;
       }, "Race events since the last call.")
       .def("camera",
-           [](const Simulation& s, size_t i, std::optional<int> width, std::optional<int> height, std::optional<double> hfov_deg) {
+           [](const Simulation& s, size_t i, std::optional<int> width, std::optional<int> height, std::optional<double> hfov_deg,
+              std::optional<double> max_depth, std::optional<double> uptilt_deg) {
              check_index(s, i);
              CameraSpec cam = s.slot(i).spec.sensors.camera;
              if (width) cam.width = *width;
              if (height) cam.height = *height;
              if (hfov_deg) cam.hfov_deg = *hfov_deg;
+             if (max_depth) cam.max_depth = *max_depth;
+             if (uptilt_deg) cam.uptilt_deg = *uptilt_deg;
              CameraImage img;
              {
                py::gil_scoped_release r;
@@ -263,7 +280,79 @@ PYBIND11_MODULE(_core, m) {
              d["rgb"] = rgb; d["depth"] = depth; d["segmentation"] = seg;
              return d;
            }, py::arg("vehicle") = 0, py::arg("width") = py::none(), py::arg("height") = py::none(),
-           py::arg("hfov_deg") = py::none(), "Render the onboard RGB / depth / segmentation camera (CPU, headless).")
+           py::arg("hfov_deg") = py::none(), py::arg("max_depth") = py::none(), py::arg("uptilt_deg") = py::none(),
+           "Render the onboard RGB / depth / segmentation camera (CPU, headless). Segmentation: object id, "
+           "-1 ground, -2 sky, -3 trees, -4 water.")
+      // ------------------------------------------------------------- open-world terrain
+      .def_property_readonly("has_terrain", [](const Simulation& s) { return s.terrain() != nullptr; })
+      .def("terrain_info", [](const Simulation& s) -> py::object {
+        const Terrain* t = s.terrain();
+        if (!t) return py::none();
+        py::dict d;
+        d["size"] = t->params().size;
+        d["resolution"] = t->resolution();
+        d["samples"] = t->samples();
+        d["min_height"] = t->min_height();
+        d["max_height"] = t->max_height();
+        d["water_level"] = t->params().water_level;
+        py::dict flats;
+        for (const auto& f : t->params().flats) flats[py::str(f.name)] = t->flat_height(f.name);
+        d["sites"] = flats;
+        py::list names;
+        for (int k = 0; k < static_cast<int>(Surface::Count); ++k) names.append(to_string(static_cast<Surface>(k)));
+        d["surface_names"] = names;
+        return d;
+      }, "Terrain size, height range, site heights and surface names (None on flat worlds).")
+      .def("terrain_height",
+           [](const Simulation& s, double n, double e, const std::string& kind) {
+             const Terrain* t = s.terrain();
+             if (!t) return 0.0;
+             if (kind == "ground") return t->ground_height(n, e);
+             if (kind == "contact") return t->contact_height(n, e);
+             if (kind == "surface") return t->surface_height(n, e);
+             throw py::value_error("kind is 'surface' (incl. trees and water), 'contact' or 'ground'");
+           }, py::arg("north"), py::arg("east"), py::arg("kind") = "surface",
+           "Height above the datum (m) of the terrain at a point.")
+      .def("terrain_surface", [](const Simulation& s, double n, double e) {
+        return s.terrain() ? std::string(to_string(s.terrain()->surface(n, e))) : std::string("grass");
+      }, py::arg("north"), py::arg("east"))
+      .def("terrain_grid", [](const Simulation& s, int step) -> py::object {
+        const Terrain* t = s.terrain();
+        if (!t) return py::none();
+        step = std::max(1, step);
+        const int m = (t->samples() - 1) / step + 1;
+        const std::vector<py::ssize_t> s1{m}, s2{m, m};
+        py::array_t<double> north(s1), east(s1), ground(s2), canopy(s2);
+        py::array_t<int32_t> surf(s2), variant(s2);
+        for (int a = 0; a < m; ++a) {
+          north.mutable_data()[a] = t->grid_point(a * step, 0).x();
+          east.mutable_data()[a] = t->grid_point(0, a * step).y();
+          for (int b = 0; b < m; ++b) {
+            const size_t k = static_cast<size_t>(a) * static_cast<size_t>(m) + static_cast<size_t>(b);
+            ground.mutable_data()[k] = t->grid_ground(a * step, b * step);
+            canopy.mutable_data()[k] = t->grid_canopy(a * step, b * step);
+            surf.mutable_data()[k] = static_cast<int32_t>(t->grid_surface(a * step, b * step));
+            variant.mutable_data()[k] = t->grid_variant(a * step, b * step);
+          }
+        }
+        py::dict d;
+        d["north"] = north; d["east"] = east; d["ground"] = ground; d["canopy"] = canopy;
+        d["surface"] = surf; d["variant"] = variant; d["water_level"] = t->params().water_level;
+        return d;
+      }, py::arg("step") = 1, "Terrain grid as numpy arrays (rows = north, columns = east).")
+      .def("height_above_ground", [](const Simulation& s, size_t i) {
+        check_index(s, i);
+        return s.height_above_ground(s.slot(i).vehicle->state.pos);
+      }, py::arg("vehicle") = 0)
+      .def("mission", [](const Simulation& s, size_t i) {
+        check_index(s, i);
+        const VehicleSpec& sp = s.slot(i).spec;
+        py::dict d;
+        py::list w;
+        for (const auto& p : sp.mission) w.append(py::make_tuple(p.x(), p.y(), p.z()));
+        d["waypoints"] = w; d["speed"] = sp.mission_speed; d["loop"] = sp.mission_loop; d["min_agl"] = sp.mission_min_agl;
+        return d;
+      }, py::arg("vehicle") = 0, "The vehicle's scenario mission (NED waypoints).")
       // ------------------------------------------------------------- recording
       .def("telemetry_arrays", [](const Simulation& s, int vehicle) {
         const auto fr = s.recorder.vehicle(vehicle);
@@ -296,6 +385,12 @@ PYBIND11_MODULE(_core, m) {
       .def("replay_sample",
            [](const Simulation& s, int vehicle, double t) { return frame_dict(s.recorder.sample(vehicle, t)); });
 
+  m.def("surface_color", [](int surface, int variant) {
+    const Vec3 c = Terrain::surface_color(static_cast<Surface>(std::clamp(surface, 0, static_cast<int>(Surface::Count) - 1)),
+                                          static_cast<uint8_t>(variant));
+    return py::make_tuple(c.x(), c.y(), c.z());
+  }, py::arg("surface"), py::arg("variant") = 0, "Display colour (linear RGB) of a terrain surface index.");
+
   py::class_<GatePilot>(m, "GatePilot", "Reference gate-following autopilot (known gate positions).")
       .def(py::init([](double cruise, double gate, double approach) {
              GatePilotParams p;
@@ -304,18 +399,28 @@ PYBIND11_MODULE(_core, m) {
            }), py::arg("cruise_speed") = 6.0, py::arg("gate_speed") = 4.0, py::arg("approach") = 3.0)
       .def("update", &GatePilot::update, py::arg("sim"), py::arg("vehicle") = 0);
 
-  py::class_<WaypointPilot>(m, "WaypointPilot", "Fixed-wing waypoint guidance (course + altitude + airspeed).")
-      .def(py::init([](const std::vector<std::vector<double>>& wps, double airspeed) {
+  py::class_<WaypointPilot>(m, "WaypointPilot",
+                            "Waypoint missions: fixed-wing course/altitude/airspeed guidance or multirotor velocity "
+                            "guidance, with optional terrain following (min_agl).")
+      .def(py::init([](const std::vector<std::vector<double>>& wps, double airspeed, double speed, bool loop, double min_agl) {
              WaypointPilot w;
              for (const auto& p : wps) {
                if (p.size() != 3) throw py::value_error("waypoints are [north, east, down]");
                w.waypoints.emplace_back(p[0], p[1], p[2]);
              }
              w.airspeed = airspeed;
+             w.speed = speed;
+             w.loop = loop;
+             w.min_agl = min_agl;
              return w;
-           }), py::arg("waypoints"), py::arg("airspeed") = 25.0)
+           }), py::arg("waypoints"), py::arg("airspeed") = 25.0, py::arg("speed") = 8.0, py::arg("loop") = true,
+           py::arg("min_agl") = 0.0)
+      .def_static("from_mission", &WaypointPilot::from_mission, py::arg("sim"), py::arg("vehicle") = 0,
+                  "Pilot for the mission written in the vehicle's scenario.")
       .def("update", &WaypointPilot::update, py::arg("sim"), py::arg("vehicle") = 0)
-      .def_readonly("current", &WaypointPilot::current);
+      .def_readonly("current", &WaypointPilot::current)
+      .def_readonly("finished", &WaypointPilot::finished)
+      .def_readonly("commanded_altitude", &WaypointPilot::commanded_altitude);
 
   py::class_<Px4SitlBridge>(m, "Px4Bridge",
                             "PX4 SITL link (simulator_mavlink, lockstep). PX4 connects to this TCP port; "

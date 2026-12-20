@@ -1,5 +1,6 @@
 #include "aerosim/config.hpp"
 
+#include <cmath>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -300,7 +301,7 @@ std::vector<SceneObject> make_indoor_arena(double L, double W, double H, int lig
   return s.objects;
 }
 
-std::vector<SceneObject> make_airfield(double runway_length, int seed) {
+std::vector<SceneObject> make_airfield(double runway_length, int seed, bool trees) {
   Scene s;
   Rng rng(static_cast<uint64_t>(seed));
   s.add_box("runway", "airfield/runway", Vec3(0, 0, -0.01), Vec3(runway_length, 30.0, 0.02), Vec3(0.18, 0.18, 0.19),
@@ -320,7 +321,7 @@ std::vector<SceneObject> make_airfield(double runway_length, int seed) {
   s.add_box("test_area", "airfield/pads", Vec3(-60, -80, -0.01), Vec3(60, 60, 0.02), Vec3(0.30, 0.45, 0.25),
             {.collidable = false, .kind = "marker"});
   // tree line and obstacles around the field
-  for (int i = 0; i < 60; ++i) {
+  for (int i = 0; i < (trees ? 60 : 0); ++i) {
     const double a = rng.uniform(0, 2 * kPi), r = rng.uniform(260, 420);
     const double h = rng.uniform(8, 18);
     s.add_box("tree_" + std::to_string(i), "airfield/trees", Vec3(r * std::cos(a), r * std::sin(a), -h / 2),
@@ -332,9 +333,356 @@ std::vector<SceneObject> make_airfield(double runway_length, int seed) {
   return s.objects;
 }
 
-std::vector<SceneObject> parse_environment_json(const std::string& text, Weather* weather, bool* has_ground) {
+
+// ------------------------------------------------------------------------------- open world
+namespace {
+double base_height(const Terrain* t, double n, double e) { return t ? t->contact_height(n, e) : 0.0; }
+
+/// Rotate a generated group by yaw about its origin, then move it to `at` on the ground (height h).
+void place(std::vector<SceneObject>& objs, const Vec2& at, double yaw, double h) {
+  const Quat qy = quat_from_euler(0.0, 0.0, yaw);
+  for (auto& o : objs) {
+    o.center = qy * o.center + Vec3(at.x(), at.y(), -h);
+    o.q = qy * o.q;
+    o.update_cache();
+  }
+}
+
+/// A box standing on the terrain: sunk 1 m so it never floats on a slope.
+SceneObject standing_box(const std::string& name, const std::string& group, const Vec2& at, const Vec3& size,
+                         const Vec3& color, double yaw, const Terrain* t, bool collidable = true) {
+  SceneObject o;
+  o.name = name;
+  o.group = group;
+  o.half_extents = 0.5 * Vec3(size.x(), size.y(), size.z() + 1.0);
+  o.center = Vec3(at.x(), at.y(), -(base_height(t, at.x(), at.y()) + 0.5 * size.z() - 0.5));
+  o.q = quat_from_euler(0.0, 0.0, yaw);
+  o.color = color;
+  o.collidable = collidable;
+  o.update_cache();
+  return o;
+}
+}  // namespace
+
+std::vector<TerrainRoad> town_streets(const TownParams& p) {
+  std::vector<TerrainRoad> out;
+  const double c = std::cos(p.yaw), s = std::sin(p.yaw);
+  auto world = [&](double ln, double le) { return Vec2(p.center.x() + c * ln - s * le, p.center.y() + s * ln + c * le); };
+  const int nn = static_cast<int>(p.size.x() / p.block), ne = static_cast<int>(p.size.y() / p.block);
+  const double hn = 0.5 * nn * p.block, he = 0.5 * ne * p.block;
+  for (int k = 0; k <= nn; ++k) {
+    TerrainRoad r;
+    r.name = "street_n" + std::to_string(k);
+    r.width = p.street;
+    r.blend = 4.0;
+    r.points = {world(-hn + k * p.block, -he - 20), world(-hn + k * p.block, he + 20)};
+    out.push_back(r);
+  }
+  for (int k = 0; k <= ne; ++k) {
+    TerrainRoad r;
+    r.name = "street_e" + std::to_string(k);
+    r.width = p.street;
+    r.blend = 4.0;
+    r.points = {world(-hn - 20, -he + k * p.block), world(hn + 20, -he + k * p.block)};
+    out.push_back(r);
+  }
+  return out;
+}
+
+std::vector<SceneObject> make_town(const TownParams& p, const Terrain* t) {
+  std::vector<SceneObject> out;
+  Rng rng(p.seed);
+  const double c = std::cos(p.yaw), s = std::sin(p.yaw);
+  auto world = [&](double ln, double le) { return Vec2(p.center.x() + c * ln - s * le, p.center.y() + s * ln + c * le); };
+  const int nn = static_cast<int>(p.size.x() / p.block), ne = static_cast<int>(p.size.y() / p.block);
+  const double hn = 0.5 * nn * p.block, he = 0.5 * ne * p.block;
+  const double R = 0.5 * std::hypot(nn * p.block, ne * p.block);
+  static const Vec3 palette[] = {Vec3(0.78, 0.72, 0.62), Vec3(0.62, 0.36, 0.28), Vec3(0.70, 0.70, 0.68),
+                                 Vec3(0.86, 0.84, 0.80), Vec3(0.55, 0.50, 0.45), Vec3(0.66, 0.58, 0.46)};
+  const int sq_n = nn / 2, sq_e = ne / 2;                // the middle block is the town square
+  int b = 0;
+  for (int bn = 0; bn < nn; ++bn)
+    for (int be = 0; be < ne; ++be) {
+      const double cn = -hn + (bn + 0.5) * p.block, ce = -he + (be + 0.5) * p.block;
+      const double inner = p.block - p.street - 6.0;      // lot area inside the sidewalks
+      if (bn == sq_n && be == sq_e) {
+        const Vec2 at = world(cn, ce);
+        SceneObject pad = standing_box("town_square_helipad", "town/pads", at, Vec3(14, 14, 0.06), Vec3(0.92, 0.82, 0.15),
+                                       p.yaw, t, false);
+        pad.half_extents.z() = 0.03;
+        pad.center.z() = -(base_height(t, at.x(), at.y()) + 0.03);
+        pad.kind = "marker";
+        pad.emissive = 0.15;
+        pad.update_cache();
+        out.push_back(pad);
+        const Vec2 tw = world(cn + 0.35 * inner, ce + 0.35 * inner);
+        out.push_back(standing_box("clock_tower", "town/landmarks", tw, Vec3(7, 7, 42), Vec3(0.72, 0.66, 0.55), p.yaw, t));
+        continue;
+      }
+      const double dc = std::hypot(cn, ce) / R;            // 0 downtown .. 1 edge
+      const int lots_n = rng.uniform() < 0.5 ? 2 : 3, lots_e = 2;
+      for (int ln = 0; ln < lots_n; ++ln)
+        for (int le = 0; le < lots_e; ++le) {
+          if (rng.uniform() < 0.12) continue;              // parking lot / garden
+          const double ln_size = inner / lots_n, le_size = inner / lots_e;
+          const double fn = ln_size * rng.uniform(0.55, 0.9), fe = le_size * rng.uniform(0.55, 0.9);
+          const double on = cn - 0.5 * inner + (ln + 0.5) * ln_size, oe = ce - 0.5 * inner + (le + 0.5) * le_size;
+          const double tall = std::max(0.0, 1.0 - 1.3 * dc);
+          const int floors = std::max(1, static_cast<int>(std::lround(rng.uniform(1.0, 3.0) + tall * tall * rng.uniform(0, p.max_floors))));
+          const double height = floors * 3.3 + 1.0;
+          Vec3 col = palette[rng.next() % 6];
+          if (floors >= 8) col = Vec3(0.35, 0.45, 0.55);   // glass towers downtown
+          out.push_back(standing_box("building_" + std::to_string(b++), "town/buildings", world(on, oe), Vec3(fn, fe, height), col,
+                                     p.yaw, t));
+        }
+    }
+  // water tower at the edge of town
+  const Vec2 wt = world(hn + 60, -he + 40);
+  out.push_back(standing_box("water_tower_leg", "town/landmarks", wt, Vec3(3, 3, 30), Vec3(0.6, 0.6, 0.62), 0.0, t));
+  SceneObject tank = standing_box("water_tower_tank", "town/landmarks", wt, Vec3(11, 11, 9), Vec3(0.82, 0.84, 0.86), 0.0, t);
+  tank.center.z() -= 30.0;
+  tank.update_cache();
+  out.push_back(tank);
+  return out;
+}
+
+std::vector<SceneObject> make_wind_farm(const std::vector<Vec2>& sites, double hub, double rotor, double wind_from_deg,
+                                        const Terrain* t) {
+  std::vector<SceneObject> out;
+  const double yaw = deg2rad(wind_from_deg);       // nacelle faces the wind
+  int k = 0;
+  for (const Vec2& at : sites) {
+    const std::string id = std::to_string(k++);
+    out.push_back(standing_box("turbine_tower_" + id, "landmarks/wind_farm", at, Vec3(4, 4, hub), Vec3(0.92, 0.93, 0.94), yaw, t));
+    const double base = base_height(t, at.x(), at.y());
+    const Quat qy = quat_from_euler(0, 0, yaw);
+    SceneObject nac;
+    nac.name = "turbine_nacelle_" + id;
+    nac.group = "landmarks/wind_farm";
+    nac.center = Vec3(at.x(), at.y(), -(base + hub + 1.5));
+    nac.half_extents = Vec3(6, 2, 2);
+    nac.q = qy;
+    nac.color = Vec3(0.92, 0.93, 0.94);
+    nac.update_cache();
+    out.push_back(nac);
+    const Vec3 hubp = nac.center + qy * Vec3(6.5, 0, 0);
+    for (int b = 0; b < 3; ++b) {
+      const double a = 2.0 * kPi * b / 3.0 + 0.4 * k;
+      SceneObject bl;
+      bl.name = "turbine_blade_" + id + "_" + std::to_string(b);
+      bl.group = "landmarks/wind_farm";
+      bl.q = qy * quat_from_euler(a, 0, 0);
+      bl.half_extents = Vec3(0.3, 0.25 * rotor, 1.1);
+      bl.center = hubp + bl.q * Vec3(0, 0.25 * rotor + 1.0, 0);
+      bl.color = Vec3(0.95, 0.95, 0.96);
+      bl.update_cache();
+      out.push_back(bl);
+    }
+    SceneObject lamp = nac;
+    lamp.name = "turbine_light_" + id;
+    lamp.kind = "light";
+    lamp.half_extents = Vec3(0.4, 0.4, 0.3);
+    lamp.center = nac.center + Vec3(0, 0, -2.3);
+    lamp.color = Vec3(1.0, 0.1, 0.05);
+    lamp.emissive = 2.0;
+    lamp.collidable = false;
+    lamp.update_cache();
+    out.push_back(lamp);
+  }
+  return out;
+}
+
+std::vector<SceneObject> make_radio_tower(const Vec2& at, double height, const Terrain* t) {
+  std::vector<SceneObject> out;
+  out.push_back(standing_box("radio_mast", "landmarks/radio_tower", at, Vec3(2.5, 2.5, height), Vec3(0.85, 0.25, 0.2), 0.0, t));
+  const double base = base_height(t, at.x(), at.y());
+  for (int k = 1; k <= 3; ++k) {
+    SceneObject l;
+    l.name = "radio_light_" + std::to_string(k);
+    l.group = "landmarks/radio_tower";
+    l.kind = "light";
+    l.center = Vec3(at.x(), at.y(), -(base + height * k / 3.0 + 0.4));
+    l.half_extents = Vec3(0.6, 0.6, 0.4);
+    l.color = Vec3(1.0, 0.1, 0.05);
+    l.emissive = 3.0;
+    l.collidable = false;
+    l.update_cache();
+    out.push_back(l);
+  }
+  out.push_back(standing_box("radio_hut", "landmarks/radio_tower", at + Vec2(8, 6), Vec3(6, 4, 3), Vec3(0.6, 0.6, 0.58), 0.0, t));
+  return out;
+}
+
+std::vector<SceneObject> make_power_line(const std::vector<Vec2>& pts, double spacing, double height, const Terrain* t) {
+  std::vector<SceneObject> out;
+  int k = 0;
+  for (size_t i = 1; i < pts.size(); ++i) {
+    const Vec2 a = pts[i - 1], b = pts[i];
+    const double len = (b - a).norm();
+    const double yaw = std::atan2(b.y() - a.y(), b.x() - a.x());
+    for (double d = 0.0; d < len; d += spacing) {
+      const Vec2 p = a + (b - a) * (d / len);
+      const std::string id = std::to_string(k++);
+      out.push_back(standing_box("pole_" + id, "landmarks/power_line", p, Vec3(0.4, 0.4, height), Vec3(0.40, 0.30, 0.22), yaw, t));
+      SceneObject arm = standing_box("crossarm_" + id, "landmarks/power_line", p, Vec3(0.3, 3.0, 0.3), Vec3(0.40, 0.30, 0.22), yaw, t);
+      arm.center.z() -= height - 0.6;
+      arm.update_cache();
+      out.push_back(arm);
+    }
+  }
+  return out;
+}
+
+std::vector<SceneObject> make_farms(const std::vector<Vec2>& centers, double radius, int count, uint64_t seed,
+                                    const Terrain* t) {
+  std::vector<SceneObject> out;
+  Rng rng(seed);
+  int made = 0, tries = 0;
+  while (made < count && tries++ < count * 60 && !centers.empty()) {
+    const Vec2 c = centers[rng.next() % centers.size()];
+    const double a = rng.uniform(0, 2 * kPi), r = rng.uniform(0.35, 1.0) * radius;
+    const Vec2 at = c + r * Vec2(std::cos(a), std::sin(a));
+    if (t) {
+      if (!t->inside(at.x(), at.y())) continue;
+      const Surface s = t->surface(at.x(), at.y());
+      if (s != Surface::Field && s != Surface::Grass) continue;
+      if (t->canopy(at.x(), at.y()) > 0.5 || -t->normal(at.x(), at.y()).z() < 0.985) continue;
+      bool clear = true;
+      for (double dn = -40; dn <= 40 && clear; dn += 20)
+        for (double de = -40; de <= 40; de += 20) {
+          const Surface q = t->surface(at.x() + dn, at.y() + de);
+          if (q == Surface::Road || q == Surface::Town || q == Surface::Paved || q == Surface::Water) { clear = false; break; }
+        }
+      if (!clear) continue;
+    }
+    const double yaw = rng.uniform(0, kPi);
+    const std::string id = std::to_string(made++);
+    const Quat qy = quat_from_euler(0, 0, yaw);
+    auto off = [&](double n, double e) { const Vec3 v = qy * Vec3(n, e, 0); return Vec2(at.x() + v.x(), at.y() + v.y()); };
+    out.push_back(standing_box("farmhouse_" + id, "countryside/farms", off(0, 0), Vec3(12, 9, 7), Vec3(0.88, 0.85, 0.78), yaw, t));
+    out.push_back(standing_box("barn_" + id, "countryside/farms", off(28, 6), Vec3(24, 14, 10), Vec3(0.55, 0.18, 0.14), yaw, t));
+    out.push_back(standing_box("silo_" + id, "countryside/farms", off(28, -14), Vec3(5, 5, 16), Vec3(0.75, 0.76, 0.78), yaw, t));
+  }
+  return out;
+}
+
+namespace {
+Vec2 v2(const json& j, const Vec2& def = Vec2::Zero()) {
+  if (!j.is_array() || j.size() < 2) return def;
+  return Vec2(j[0].get<double>(), j[1].get<double>());
+}
+std::vector<Vec2> v2list(const json& j) {
+  std::vector<Vec2> out;
+  for (const auto& p : j) out.push_back(v2(p));
+  return out;
+}
+Surface surface_from_string(const std::string& s) {
+  for (int k = 0; k < static_cast<int>(Surface::Count); ++k)
+    if (s == to_string(static_cast<Surface>(k))) return static_cast<Surface>(k);
+  throw std::runtime_error("unknown terrain surface '" + s + "'");
+}
+TownParams town_params(const json& g) {
+  TownParams p;
+  p.center = v2(g.value("center", json()), p.center);
+  p.size = v2(g.value("size", json()), p.size);
+  p.yaw = deg2rad(g.value("yaw_deg", 0.0));
+  p.block = g.value("block", p.block);
+  p.street = g.value("street", p.street);
+  p.max_floors = g.value("max_floors", p.max_floors);
+  p.seed = g.value("seed", p.seed);
+  return p;
+}
+TerrainParams terrain_from_json(const json& t) {
+  TerrainParams p;
+  opt(t, "size", p.size);
+  opt(t, "resolution", p.resolution);
+  opt(t, "seed", p.seed);
+  opt(t, "hill_height", p.hill_height);
+  opt(t, "hill_scale", p.hill_scale);
+  opt(t, "octaves", p.octaves);
+  opt(t, "water_level", p.water_level);
+  opt(t, "tree_height", p.tree_height);
+  opt(t, "forest_cover", p.forest_cover);
+  opt(t, "rock_slope", p.rock_slope);
+  opt(t, "snow_line", p.snow_line);
+  for (const auto& f : t.value("flats", json::array())) {
+    TerrainFlat F;
+    F.name = f.value("name", "site");
+    F.center = v2(f.value("center", json()));
+    F.size = v2(f.value("size", json()), F.size);
+    F.yaw = deg2rad(f.value("yaw_deg", 0.0));
+    if (f.contains("height") && f["height"].is_number()) F.height = f["height"].get<double>();
+    F.blend = f.value("blend", F.blend);
+    F.surface = surface_from_string(f.value("surface", "grass"));
+    F.farmland = f.value("farmland", false);
+    p.flats.push_back(F);
+  }
+  for (const auto& l : t.value("lakes", json::array())) {
+    TerrainLake L;
+    L.name = l.value("name", "lake");
+    L.center = v2(l.value("center", json()));
+    L.radius = l.value("radius", L.radius);
+    L.depth = l.value("depth", L.depth);
+    p.lakes.push_back(L);
+  }
+  for (const auto& m : t.value("mountains", json::array())) {
+    TerrainMountain M;
+    M.name = m.value("name", "mountain");
+    M.center = v2(m.value("center", json()));
+    M.radius = m.value("radius", M.radius);
+    M.height = m.value("height", M.height);
+    p.mountains.push_back(M);
+  }
+  for (const auto& r : t.value("roads", json::array())) {
+    TerrainRoad R;
+    R.name = r.value("name", "road");
+    R.points = v2list(r.at("points"));
+    R.width = r.value("width", R.width);
+    R.blend = r.value("blend", R.blend);
+    R.surface = surface_from_string(r.value("surface", "road"));
+    p.roads.push_back(R);
+  }
+  return p;
+}
+}  // namespace
+
+TerrainParams parse_terrain_params(const std::string& text) { return terrain_from_json(json::parse(text)); }
+
+std::vector<SceneObject> parse_environment_json(const std::string& text, Weather* weather, bool* has_ground,
+                                                std::shared_ptr<const Terrain>* terrain_out) {
   const json j = json::parse(text);
   std::vector<SceneObject> out;
+  // terrain first: generators stand their objects on it
+  std::shared_ptr<const Terrain> terrain;
+  if (j.contains("terrain")) {
+    TerrainParams tp = terrain_from_json(j["terrain"]);
+    auto clearing = [&](const std::string& name, const Vec2& at, double size) {
+      TerrainFlat f;
+      f.name = name;
+      f.center = at;
+      f.size = Vec2(size, size);
+      f.blend = 25.0;
+      f.surface = Surface::Grass;
+      tp.flats.push_back(f);
+    };
+    for (const auto& g : j.value("generators", json::array())) {
+      const std::string type = g.value("type", "");
+      if (type == "town") {
+        const auto streets = town_streets(town_params(g));
+        tp.roads.insert(tp.roads.end(), streets.begin(), streets.end());
+      } else if (type == "wind_farm") {       // each turbine stands in a small clearing
+        int k = 0;
+        for (const auto& site : g.at("sites")) clearing("turbine_" + std::to_string(k++), v2(site), 40.0);
+      } else if (type == "radio_tower") {
+        clearing("radio_tower", v2(g.at("position")) + Vec2(4, 3), 40.0);
+      } else if (type == "pads") {
+        for (const auto& pd : g.value("items", json::array()))
+          clearing(pd.value("name", "pad"), v2(pd.at("position")), pd.value("size", 12.0) + 16.0);
+      }
+    }
+    terrain = std::make_shared<const Terrain>(tp);
+  }
+  const Terrain* T = terrain.get();
   if (j.contains("generators")) {
     for (const auto& g : j["generators"]) {
       const std::string type = g.value("type", "");
@@ -343,7 +691,41 @@ std::vector<SceneObject> parse_environment_json(const std::string& text, Weather
         const Vec3 size = v3(g.value("size", json()), Vec3(60, 30, 12));
         o = make_indoor_arena(size.x(), size.y(), size.z(), g.value("light_rows", 3));
       } else if (type == "airfield") {
-        o = make_airfield(g.value("runway_length", 600.0), g.value("seed", 3));
+        o = make_airfield(g.value("runway_length", 600.0), g.value("seed", 3), g.value("trees", true));
+        const Vec2 at = v2(g.value("position", json()));
+        double h = base_height(T, at.x(), at.y());
+        if (T && g.contains("site")) {
+          const double fh = T->flat_height(g["site"].get<std::string>());
+          if (!std::isnan(fh)) h = fh;
+        }
+        place(o, at, deg2rad(g.value("yaw_deg", 0.0)), h);
+      } else if (type == "town") {
+        o = make_town(town_params(g), T);
+      } else if (type == "wind_farm") {
+        o = make_wind_farm(v2list(g.at("sites")), g.value("hub_height", 80.0), g.value("rotor_diameter", 80.0),
+                           g.value("wind_from_deg", 270.0), T);
+      } else if (type == "radio_tower") {
+        o = make_radio_tower(v2(g.at("position")), g.value("height", 120.0), T);
+      } else if (type == "power_line") {
+        o = make_power_line(v2list(g.at("points")), g.value("spacing", 70.0), g.value("height", 12.0), T);
+      } else if (type == "farms") {
+        o = make_farms(v2list(g.at("centers")), g.value("radius", 800.0), g.value("count", 12), g.value("seed", uint64_t{9}), T);
+      } else if (type == "pads") {
+        for (const auto& pd : g.value("items", json::array())) {
+          const Vec2 at = v2(pd.at("position"));
+          const double sz = pd.value("size", 12.0);
+          SceneObject pad;
+          pad.name = pd.value("name", "pad");
+          pad.group = "landmarks/pads";
+          pad.kind = "marker";
+          pad.half_extents = Vec3(0.5 * sz, 0.5 * sz, 0.03);
+          pad.center = Vec3(at.x(), at.y(), -(base_height(T, at.x(), at.y()) + 0.03));
+          pad.color = v3(pd.value("color", json()), Vec3(0.92, 0.82, 0.15));
+          pad.emissive = 0.15;
+          pad.collidable = false;
+          pad.update_cache();
+          o.push_back(pad);
+        }
       } else {
         throw std::runtime_error("unknown environment generator '" + type + "'");
       }
@@ -370,6 +752,7 @@ std::vector<SceneObject> parse_environment_json(const std::string& text, Weather
     *weather = Weather::preset(w.is_string() ? w.get<std::string>() : w.value("preset", "clear"));
   }
   if (has_ground) *has_ground = j.value("ground", true);
+  if (terrain_out) *terrain_out = terrain;
   return out;
 }
 
@@ -405,11 +788,14 @@ bool Simulation::load_scenario_json(const std::string& text, const std::string& 
     Weather w = Weather::preset(mode == SimMode::Racing ? "indoor" : "clear");
     env_objects_.clear();
     bool ground = true;
+    std::shared_ptr<const Terrain> terrain;
     if (j.contains("environment")) {
       const auto& e = j["environment"];
-      if (e.is_string()) env_objects_ = parse_environment_json(read_file(resolve_path(e.get<std::string>(), base)), &w, &ground);
-      else env_objects_ = parse_environment_json(e.dump(), &w, &ground);
+      if (e.is_string())
+        env_objects_ = parse_environment_json(read_file(resolve_path(e.get<std::string>(), base)), &w, &ground, &terrain);
+      else env_objects_ = parse_environment_json(e.dump(), &w, &ground, &terrain);
     }
+    scene.terrain = terrain;
     if (j.contains("weather")) {
       const auto& jw = j["weather"];
       w = Weather::preset(jw.is_string() ? jw.get<std::string>() : jw.value("preset", w.name));
@@ -440,6 +826,8 @@ bool Simulation::load_scenario_json(const std::string& text, const std::string& 
       if (jv.contains("name")) v.name = jv["name"].get<std::string>();
       else v.name = v.name + "_" + std::to_string(k);
       if (jv.contains("position")) v.position = v3(jv["position"]);
+      if (jv.contains("altitude_agl") && terrain)
+        v.position.z() = -(terrain->surface_height(v.position.x(), v.position.y()) + jv["altitude_agl"].get<double>());
       else if (mode == SimMode::Racing && !track.gates.empty()) v.position = track.start_position;
       v.yaw = deg2rad(jv.value("yaw_deg", mode == SimMode::Racing ? rad2deg(track.start_yaw) : 0.0));
       v.velocity = v3(jv.value("velocity", json()), Vec3::Zero());
@@ -452,6 +840,28 @@ bool Simulation::load_scenario_json(const std::string& text, const std::string& 
         v.setpoint.airspeed = s.value("airspeed", v.setpoint.airspeed);
         v.setpoint.heading = deg2rad(s.value("heading_deg", rad2deg(v.setpoint.heading)));
         v.setpoint.position = v3(s.value("position", json()), v.setpoint.position);
+      }
+      if (jv.contains("camera")) {          // per-scenario camera overrides (e.g. a longer range outdoors)
+        const auto& c = jv["camera"];
+        auto& cam = v.sensors.camera;
+        opt(c, "width", cam.width);
+        opt(c, "height", cam.height);
+        opt(c, "hfov_deg", cam.hfov_deg);
+        opt(c, "uptilt_deg", cam.uptilt_deg);
+        opt(c, "max_depth", cam.max_depth);
+      }
+      if (jv.contains("mission")) {
+        const auto& m = jv["mission"];
+        const bool agl = m.value("altitude", std::string("datum")) == "agl";
+        for (const auto& wp : m.at("waypoints")) {
+          Vec3 p = v3(wp);
+          // waypoints are [north, east, altitude]; altitude above the datum or above the ground
+          const double alt = p.z() + (agl && terrain ? terrain->surface_height(p.x(), p.y()) : 0.0);
+          v.mission.push_back(Vec3(p.x(), p.y(), -alt));
+        }
+        v.mission_speed = m.value("speed", 0.0);
+        v.mission_loop = m.value("loop", true);
+        v.mission_min_agl = m.value("min_agl", 0.0);
       }
       add_vehicle(v);
       ++k;

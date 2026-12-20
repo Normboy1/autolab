@@ -18,7 +18,7 @@ json frame_json(const TelemetryFrame& f) {
               {"rotor_rpm", f.rotor_rpm}, {"actuators", f.actuators}, {"battery_v", f.battery_v},
               {"battery_soc", f.battery_soc}, {"battery_a", f.battery_a}, {"wind", vec_to_json(f.wind)},
               {"imu_accel", vec_to_json(f.imu_accel)}, {"imu_gyro", vec_to_json(f.imu_gyro)}, {"gps_lat", f.gps_lat},
-              {"gps_lon", f.gps_lon}, {"gps_alt", f.gps_alt}, {"baro_alt", f.baro_alt}, {"lap", f.lap},
+              {"gps_lon", f.gps_lon}, {"gps_alt", f.gps_alt}, {"baro_alt", f.baro_alt}, {"agl", f.agl}, {"lap", f.lap},
               {"next_gate", f.next_gate}, {"gates_passed", f.gates_passed}, {"lap_time", f.lap_time},
               {"race_time", f.race_time}, {"crashed", f.crashed}, {"on_ground", f.on_ground}, {"mode", f.mode}};
 }
@@ -65,13 +65,13 @@ bool TelemetryRecorder::write_csv(const std::string& path) const {
   std::ofstream f(path);
   if (!f) return false;
   f << "t,vehicle,n,e,d,vn,ve,vd,roll,pitch,yaw,p,q,r,airspeed,alpha,beta,battery_v,battery_soc,lap,next_gate,"
-       "gates_passed,lap_time,crashed\n";
+       "gates_passed,lap_time,crashed,agl\n";
   for (const auto& r : frames_) {
     f << r.t << ',' << r.vehicle << ',' << r.pos.x() << ',' << r.pos.y() << ',' << r.pos.z() << ',' << r.vel.x() << ','
       << r.vel.y() << ',' << r.vel.z() << ',' << r.euler.x() << ',' << r.euler.y() << ',' << r.euler.z() << ','
       << r.omega.x() << ',' << r.omega.y() << ',' << r.omega.z() << ',' << r.airspeed << ',' << r.alpha << ','
       << r.beta << ',' << r.battery_v << ',' << r.battery_soc << ',' << r.lap << ',' << r.next_gate << ','
-      << r.gates_passed << ',' << r.lap_time << ',' << (r.crashed ? 1 : 0) << '\n';
+      << r.gates_passed << ',' << r.lap_time << ',' << (r.crashed ? 1 : 0) << ',' << r.agl << '\n';
   }
   return static_cast<bool>(f);
 }
@@ -109,6 +109,7 @@ bool TelemetryRecorder::load_jsonl(const std::string& path) {
     r.race_time = j.value("race_time", 0.0);
     r.crashed = j.value("crashed", false);
     r.on_ground = j.value("on_ground", false);
+    r.agl = j.value("agl", 0.0);
     r.mode = j.value("mode", "");
     frames_.push_back(r);
   }

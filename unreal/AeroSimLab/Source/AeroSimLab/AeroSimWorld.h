@@ -3,10 +3,11 @@
 #include "GameFramework/Actor.h"
 #include "AeroSimWorld.generated.h"
 
-namespace aerosim { class Simulation; class Px4SitlBridge; class GcsBridge; }
+namespace aerosim { class Simulation; class Px4SitlBridge; class GcsBridge; class WaypointPilot; }
 class AAeroSimVehiclePawn;
 class AAeroSimGate;
 class UStaticMeshComponent;
+class UProceduralMeshComponent;
 class ADirectionalLight;
 class ASkyLight;
 class AExponentialHeightFog;
@@ -30,6 +31,10 @@ public:
 	/** Scenario for each mode, relative to the repository's data/ folder. */
 	UPROPERTY(EditAnywhere, Category = "AeroSim") FString GeneralScenario = TEXT("scenarios/general_airfield.json");
 	UPROPERTY(EditAnywhere, Category = "AeroSim") FString RacingScenario = TEXT("scenarios/racing_aigp.json");
+	/** Miles of terrain, a town, roads, forests and lakes; the vehicles fly long missions. */
+	UPROPERTY(EditAnywhere, Category = "AeroSim") FString OpenWorldScenario = TEXT("scenarios/general_open_world.json");
+	/** Fly the missions written in the scenario (every vehicle but yours, unless you turn your autopilot on). */
+	UPROPERTY(EditAnywhere, Category = "AeroSim") bool bFlyMissions = true;
 	UPROPERTY(EditAnywhere, Category = "AeroSim") bool bStartInRacingMode = true;
 	/** When the level contains AeroSim Gate actors, use them as the track (edit gates in the level editor). */
 	UPROPERTY(EditAnywhere, Category = "AeroSim") bool bUseLevelGates = true;
@@ -48,6 +53,11 @@ public:
 	/** One-line MAVLink status for the UI. */
 	FString GetMavlinkStatus() const;
 
+	/** Open-world terrain mesh: one vertex every N terrain samples (1 = full 10 m grid, 2 = 20 m, lighter). */
+	UPROPERTY(EditAnywhere, Category = "AeroSim|Rendering", meta = (ClampMin = "1", ClampMax = "8")) int32 TerrainMeshStep = 2;
+	/** Draw forest canopy as a raised green surface (the core collides with the same canopy). */
+	UPROPERTY(EditAnywhere, Category = "AeroSim|Rendering") bool bDrawForestCanopy = true;
+
 	/** Gate track file for the editor buttons below. */
 	UPROPERTY(EditAnywhere, Category = "AeroSim|Editor") FString TrackFile = TEXT("tracks/aigp_circuit.json");
 
@@ -60,6 +70,12 @@ public:
 	bool LoadScenario(const FString& RelativePath, FString& OutError);
 	void SetRacingMode(bool bRacing);
 	bool IsRacingMode() const { return bRacingMode; }
+	void SetOpenWorld();
+	bool IsOpenWorld() const { return bOpenWorld; }
+	/** Let the mission pilot fly vehicle 0 too (the one you fly). */
+	void SetPlayerOnMission(bool bOn) { bPlayerOnMission = bOn; }
+	bool IsPlayerOnMission() const { return bPlayerOnMission; }
+	bool HasMission(int32 Index) const;
 	void TogglePause();
 	bool IsPaused() const;
 	void ResetSimulation();
@@ -80,6 +96,7 @@ public:
 private:
 	void BuildSceneVisuals();
 	void ClearSceneVisuals();
+	void BuildTerrainMesh();
 	void SpawnVehiclePawns();
 	void ApplyWeather();
 	void ApplyLevelGates();
@@ -95,11 +112,16 @@ private:
 	aerosim::GcsBridge* Gcs = nullptr;
 	double Px4WallDebt = 0.0;
 	bool bRacingMode = true;
+	bool bOpenWorld = false;
+	bool bPlayerOnMission = true;
+	TArray<aerosim::WaypointPilot*> MissionPilots;
+	void ResetMissionPilots();
 	bool bReplay = false;
 	double ReplayTime = 0.0;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> SceneMeshes;
 	UPROPERTY() TArray<TObjectPtr<AAeroSimVehiclePawn>> VehiclePawns;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Ground;
+	UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> TerrainTiles;
 	UPROPERTY() TObjectPtr<ADirectionalLight> Sun;
 	UPROPERTY() TObjectPtr<ASkyLight> Sky;
 	UPROPERTY() TObjectPtr<AExponentialHeightFog> Fog;
