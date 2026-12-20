@@ -31,6 +31,9 @@ struct TrackSpec {
   std::string name = "track";
   std::vector<GateSpec> gates;
   int laps = 3;
+  /// true: circuit, gate 0 is start/finish and laps count; false: point to point,
+  /// the clock starts at gate 0 and stops at the last gate (laps ignored).
+  bool loop = true;
   Vec3 start_position = Vec3(0, 0, -0.2);
   double start_yaw = 0.0;
   bool crash_on_collision = true;

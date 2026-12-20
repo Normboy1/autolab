@@ -11,7 +11,8 @@ requires-python = ">=3.9"
 dependencies = ["numpy"]
 
 [project.optional-dependencies]
-test = ["pytest", "pymavlink"]
+test = ["pytest", "pymavlink", "opencv-python-headless", "gymnasium"]
+aigp = ["opencv-python-headless", "pymavlink", "gymnasium"]
 previews = ["matplotlib"]
 
 [tool.scikit-build]

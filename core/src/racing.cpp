@@ -146,6 +146,17 @@ std::vector<RaceEvent> RaceManager::update(double t, const Vec3& p0, const Vec3&
     ++s.gates_passed;
     s.splits.push_back(t - s.lap_start);
     ev.push_back({t, RaceEventType::GatePassed, i, s.laps_completed, t - s.lap_start, ""});
+    if (!track_.loop && i == n - 1) {           // point to point: the last gate is the finish
+      const double lap = t - s.lap_start;
+      s.lap_times.push_back(lap);
+      s.best_lap = lap;
+      s.laps_completed = 1;
+      s.finished = true;
+      s.finish_time = t;
+      ev.push_back({t, RaceEventType::LapCompleted, i, 1, lap, ""});
+      ev.push_back({t, RaceEventType::RaceFinished, i, 1, t - s.start_time, ""});
+      return ev;
+    }
     if (i == 0) {
       const double lap = t - s.lap_start;
       s.lap_times.push_back(lap);

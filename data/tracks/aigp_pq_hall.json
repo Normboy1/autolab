@@ -1,0 +1,130 @@
+{
+ "name": "aigp_pq_hall",
+ "description": "AI Grand Prix physical-qualifier style hall course: ten gates, gate 9 a stacked double gate flown twice (lower heading north-east, upper heading back after a split-S), so 11 crossings a lap, two laps, closest separate gates 7.54 m apart, about 104 m a lap. Positions are a guess.",
+ "laps": 2,
+ "loop": true,
+ "crash_on_collision": true,
+ "start": {
+  "position": [
+   -20.0,
+   -6.0,
+   -0.05
+  ],
+  "yaw_deg": -37.1
+ },
+ "gate_defaults": {
+  "width": 1.5,
+  "height": 1.5,
+  "frame": 0.6,
+  "depth": 0.26,
+  "color": [
+   0.9473,
+   0.0467,
+   0.0033
+  ],
+  "illuminated": false
+ },
+ "gates": [
+  {
+   "name": "gate_01_start_finish",
+   "position": [
+    -16,
+    -6,
+    -2.0
+   ],
+   "yaw_deg": -37.1
+  },
+  {
+   "name": "gate_02",
+   "position": [
+    -4,
+    -9,
+    -2.4
+   ],
+   "yaw_deg": -4.6
+  },
+  {
+   "name": "gate_03",
+   "position": [
+    8,
+    -8,
+    -2.0
+   ],
+   "yaw_deg": 19.2
+  },
+  {
+   "name": "gate_04",
+   "position": [
+    15.5,
+    -3,
+    -2.8
+   ],
+   "yaw_deg": 66.6
+  },
+  {
+   "name": "gate_05",
+   "position": [
+    14,
+    6,
+    -2.2
+   ],
+   "yaw_deg": 139.7
+  },
+  {
+   "name": "gate_06",
+   "position": [
+    6.46,
+    6.0,
+    -2.2
+   ],
+   "yaw_deg": 172.0
+  },
+  {
+   "name": "gate_07",
+   "position": [
+    -4,
+    9,
+    -3.0
+   ],
+   "yaw_deg": -176.0
+  },
+  {
+   "name": "gate_08",
+   "position": [
+    -13,
+    5,
+    -2.0
+   ],
+   "yaw_deg": -100.5
+  },
+  {
+   "name": "gate_09_lower",
+   "position": [
+    -7,
+    -1,
+    -1.75
+   ],
+   "yaw_deg": 30.0,
+   "ground_posts": true
+  },
+  {
+   "name": "gate_09_upper",
+   "position": [
+    -7,
+    -1,
+    -4.45
+   ],
+   "yaw_deg": 210.0,
+   "ground_posts": false
+  },
+  {
+   "name": "gate_10",
+   "position": [
+    -20,
+    1,
+    -2.4
+   ],
+   "yaw_deg": -124.5
+  }
+ ]
+}

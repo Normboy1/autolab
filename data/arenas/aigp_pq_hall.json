@@ -1,0 +1,187 @@
+{
+ "name": "AI Grand Prix style physical qualifier hall",
+ "description": "Indoor hall for the physical-qualifier style course: 48 x 26 x 10 m with a few orange distractors and a centre post. Size and layout are a guess.",
+ "weather": "indoor",
+ "ground": true,
+ "generators": [
+  {
+   "type": "indoor_arena",
+   "size": [
+    48,
+    26,
+    10
+   ],
+   "light_rows": 3
+  }
+ ],
+ "objects": [
+  {
+   "name": "orange_wall_panel_0",
+   "group": "arena/distractors",
+   "position": [
+    -20,
+    -12.9,
+    -2.5
+   ],
+   "size": [
+    3.0,
+    0.1,
+    1.8
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_1",
+   "group": "arena/distractors",
+   "position": [
+    -12,
+    -12.9,
+    -2.5
+   ],
+   "size": [
+    3.0,
+    0.1,
+    1.8
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_2",
+   "group": "arena/distractors",
+   "position": [
+    -4,
+    -12.9,
+    -2.5
+   ],
+   "size": [
+    3.0,
+    0.1,
+    1.8
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_3",
+   "group": "arena/distractors",
+   "position": [
+    4,
+    -12.9,
+    -2.5
+   ],
+   "size": [
+    3.0,
+    0.1,
+    1.8
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_4",
+   "group": "arena/distractors",
+   "position": [
+    12,
+    -12.9,
+    -2.5
+   ],
+   "size": [
+    3.0,
+    0.1,
+    1.8
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_5",
+   "group": "arena/distractors",
+   "position": [
+    20,
+    -12.9,
+    -2.5
+   ],
+   "size": [
+    3.0,
+    0.1,
+    1.8
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "safety_net_post_a",
+   "group": "arena/obstacles",
+   "position": [
+    0,
+    0,
+    -4
+   ],
+   "size": [
+    0.3,
+    0.3,
+    8
+   ],
+   "color": [
+    0.3,
+    0.3,
+    0.32
+   ],
+   "collidable": true,
+   "emissive": 0.0
+  },
+  {
+   "name": "pad_start",
+   "group": "arena/floor",
+   "position": [
+    -20,
+    -6,
+    -0.01
+   ],
+   "size": [
+    2.0,
+    2.0,
+    0.02
+   ],
+   "color": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  }
+ ]
+}

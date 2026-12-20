@@ -23,9 +23,15 @@ struct Setpoint {
   double airspeed = 25.0;         // fixed-wing, m/s
   double altitude = 50.0;         // fixed-wing, m above origin
   double heading = 0.0;           // fixed-wing course, rad
+  // direct inner-loop commands (MAVLink SET_ATTITUDE_TARGET, RL policies)
+  Vec3 body_rates = Vec3::Zero();      // rad/s, FRD (ctbr mode)
+  Quat attitude = Quat::Identity();    // body -> NED (attitude_thrust mode)
+  double thrust = 0.0;                 // collective thrust, 0..1 of the maximum (ctbr, attitude_thrust)
 };
 
-enum class FlightMode { Rate, Angle, AltHold, Velocity, Position, Manual, Stabilized, Autopilot };
+enum class FlightMode { Rate, Angle, AltHold, Velocity, Position, Manual, Stabilized, Autopilot,
+                        Ctbr,              // collective thrust + body rates (setpoint.thrust, setpoint.body_rates)
+                        AttitudeThrust };  // attitude quaternion + collective thrust (setpoint.attitude, setpoint.thrust)
 const char* to_string(FlightMode m);
 FlightMode flight_mode_from_string(const std::string& s);
 

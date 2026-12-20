@@ -1,0 +1,21 @@
+{
+  "type": "multirotor",
+  "name": "aigp_archer",
+  "description": "AI Grand Prix race drone, modelled on the organizer-supplied Neros Archer B2 (8-inch props, Betaflight). Published: 280 x 280 x 160 mm chassis (VADR-TS-002), 1745 g race weight (measured by a physical-qualifier team), camera 640x360, 90 deg horizontal FoV, 20 deg up-tilt at the body origin. ESTIMATED (not published): arm length, inertia, thrust-to-weight 3.5, motor lag, drag, battery.",
+  "mass": 1.745,
+  "inertia": [0.011, 0.012, 0.019],
+  "arm_length": 0.165,
+  "motor": {"max_speed": 1300.0, "tau_up": 0.035, "tau_down": 0.05},
+  "prop": {"model": "ideal", "max_thrust": 15.0, "torque_ratio": 0.016, "diameter": 0.2032},
+  "drag_linear": [0.15, 0.15, 0.2],
+  "drag_quadratic": 0.03,
+  "angular_damping": 0.001,
+  "battery": {"cells": 6, "capacity_mah": 4000, "internal_resistance": 0.02, "avionics_power": 15.0},
+  "contact": {"radius": 0.26, "crash_vertical_speed": 4.0, "crash_tilt_deg": 70},
+  "sensors": {
+    "gps": {"enabled": false},
+    "imu": {"rate_hz": 200},
+    "camera": {"width": 640, "height": 360, "hfov_deg": 90, "uptilt_deg": 20, "mount_position": [0, 0, 0], "max_depth": 80}
+  },
+  "gains": {"max_tilt_deg": 60, "max_rate_deg": 670, "max_yaw_rate_deg": 400, "max_speed": 20, "vel_kp": 2.5}
+}

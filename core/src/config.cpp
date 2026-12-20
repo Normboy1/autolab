@@ -189,7 +189,10 @@ GateSpec parse_gate(const json& g, const GateSpec& def) {
   opt(g, "width", s.width);
   opt(g, "height", s.height);
   opt(g, "frame", s.frame);
+  opt(g, "depth", s.depth);
   opt(g, "illuminated", s.illuminated);
+  opt(g, "ground_posts", s.stacked_ground_post);
+  s.color = v3(g.value("color", json()), s.color);
   s.light_color = v3(g.value("light_color", json()), s.light_color);
   return s;
 }
@@ -220,6 +223,7 @@ TrackSpec parse_track_json(const std::string& text) {
   TrackSpec t;
   opt(j, "name", t.name);
   opt(j, "laps", t.laps);
+  opt(j, "loop", t.loop);
   opt(j, "crash_on_collision", t.crash_on_collision);
   if (j.contains("start")) {
     t.start_position = v3(j["start"].value("position", json()), t.start_position);
@@ -231,7 +235,10 @@ TrackSpec parse_track_json(const std::string& text) {
     opt(d, "width", def.width);
     opt(d, "height", def.height);
     opt(d, "frame", def.frame);
+    opt(d, "depth", def.depth);
     opt(d, "illuminated", def.illuminated);
+    opt(d, "ground_posts", def.stacked_ground_post);
+    def.color = v3(d.value("color", json()), def.color);
     def.light_color = v3(d.value("light_color", json()), def.light_color);
   }
   int i = 0;
@@ -250,13 +257,15 @@ std::string track_to_json(const TrackSpec& t) {
   json j;
   j["name"] = t.name;
   j["laps"] = t.laps;
+  j["loop"] = t.loop;
   j["crash_on_collision"] = t.crash_on_collision;
   j["start"] = {{"position", {t.start_position.x(), t.start_position.y(), t.start_position.z()}},
                 {"yaw_deg", rad2deg(t.start_yaw)}};
   for (const auto& g : t.gates)
     j["gates"].push_back({{"name", g.name}, {"position", {g.center.x(), g.center.y(), g.center.z()}},
                           {"yaw_deg", rad2deg(g.yaw)}, {"pitch_deg", rad2deg(g.pitch)}, {"roll_deg", rad2deg(g.roll)},
-                          {"width", g.width}, {"height", g.height}});
+                          {"width", g.width}, {"height", g.height}, {"frame", g.frame}, {"depth", g.depth},
+                          {"color", {g.color.x(), g.color.y(), g.color.z()}}, {"illuminated", g.illuminated}});
   return j.dump(2);
 }
 
@@ -849,6 +858,7 @@ bool Simulation::load_scenario_json(const std::string& text, const std::string& 
         opt(c, "hfov_deg", cam.hfov_deg);
         opt(c, "uptilt_deg", cam.uptilt_deg);
         opt(c, "max_depth", cam.max_depth);
+        cam.mount_position = v3(c.value("mount_position", json()), cam.mount_position);
       }
       if (jv.contains("mission")) {
         const auto& m = jv["mission"];

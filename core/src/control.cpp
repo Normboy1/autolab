@@ -14,13 +14,16 @@ const char* to_string(FlightMode m) {
     case FlightMode::Manual: return "manual";
     case FlightMode::Stabilized: return "stabilized";
     case FlightMode::Autopilot: return "autopilot";
+    case FlightMode::Ctbr: return "ctbr";
+    case FlightMode::AttitudeThrust: return "attitude_thrust";
   }
   return "?";
 }
 
 FlightMode flight_mode_from_string(const std::string& s) {
   for (FlightMode m : {FlightMode::Rate, FlightMode::Angle, FlightMode::AltHold, FlightMode::Velocity,
-                       FlightMode::Position, FlightMode::Manual, FlightMode::Stabilized, FlightMode::Autopilot})
+                       FlightMode::Position, FlightMode::Manual, FlightMode::Stabilized, FlightMode::Autopilot,
+                       FlightMode::Ctbr, FlightMode::AttitudeThrust})
     if (s == to_string(m)) return m;
   return FlightMode::Angle;
 }
@@ -138,6 +141,18 @@ std::vector<double> MultirotorController::update(const Multirotor& v, FlightMode
       rates = Vec3(expo(in.roll) * deg2rad(g.max_rate_deg), expo(in.pitch) * deg2rad(g.max_rate_deg),
                    expo(in.yaw) * deg2rad(g.max_yaw_rate_deg));
       thrust = clamp(in.throttle, 0.0, 1.0) * total_max;
+      break;
+    }
+    case FlightMode::Ctbr: {
+      const double mr = deg2rad(g.max_rate_deg), my = deg2rad(g.max_yaw_rate_deg);
+      rates = Vec3(clamp(sp.body_rates.x(), -mr, mr), clamp(sp.body_rates.y(), -mr, mr), clamp(sp.body_rates.z(), -my, my));
+      thrust = clamp(sp.thrust, 0.0, 1.0) * total_max;
+      break;
+    }
+    case FlightMode::AttitudeThrust: {
+      att_sp = sp.attitude.normalized();
+      rates = attitude_to_rates(s.q, att_sp);
+      thrust = clamp(sp.thrust, 0.0, 1.0) * total_max;
       break;
     }
     case FlightMode::Angle:

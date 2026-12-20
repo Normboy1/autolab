@@ -142,10 +142,10 @@ PYBIND11_MODULE(_core, m) {
              s.slot(i).mode = flight_mode_from_string(mode);
              s.slot(i).external_actuators = false;
            }, py::arg("vehicle"), py::arg("mode"),
-           "rate | angle | althold | velocity | position (multirotor); manual | stabilized | autopilot (fixed wing)")
+           "rate | angle | althold | velocity | position | ctbr | attitude_thrust (multirotor); manual | stabilized | autopilot (fixed wing)")
       .def("set_setpoint",
            [](Simulation& s, size_t i, py::object position, py::object velocity, py::object yaw, py::object altitude,
-              py::object airspeed, py::object heading) {
+              py::object airspeed, py::object heading, py::object body_rates, py::object thrust, py::object attitude) {
              check_index(s, i);
              Setpoint& sp = s.slot(i).setpoint;
              auto vec = [](py::object o) {
@@ -159,10 +159,19 @@ PYBIND11_MODULE(_core, m) {
              if (!altitude.is_none()) sp.altitude = altitude.cast<double>();
              if (!airspeed.is_none()) sp.airspeed = airspeed.cast<double>();
              if (!heading.is_none()) sp.heading = heading.cast<double>();
+             if (!body_rates.is_none()) sp.body_rates = vec(body_rates);
+             if (!thrust.is_none()) sp.thrust = thrust.cast<double>();
+             if (!attitude.is_none()) {
+               const auto q = attitude.cast<std::vector<double>>();
+               if (q.size() != 4) throw py::value_error("attitude is a quaternion [w, x, y, z]");
+               sp.attitude = Quat(q[0], q[1], q[2], q[3]).normalized();
+             }
            }, py::arg("vehicle"), py::arg("position") = py::none(), py::arg("velocity") = py::none(),
            py::arg("yaw") = py::none(), py::arg("altitude") = py::none(), py::arg("airspeed") = py::none(),
-           py::arg("heading") = py::none(),
-           "Velocity/position mode targets (NED) and fixed-wing autopilot targets (altitude m, airspeed m/s, heading rad).")
+           py::arg("heading") = py::none(), py::arg("body_rates") = py::none(), py::arg("thrust") = py::none(),
+           py::arg("attitude") = py::none(),
+           "Setpoints for the current mode. ctbr: body_rates (rad/s, FRD) + thrust (0..1 of max); "
+           "attitude_thrust: attitude [w, x, y, z] + thrust.")
       .def("set_actuators",
            [](Simulation& s, size_t i, const std::vector<double>& u) {
              check_index(s, i);
@@ -229,6 +238,18 @@ PYBIND11_MODULE(_core, m) {
       })
       .def("load_track",
            [](Simulation& s, const std::string& path) { s.set_track(load_track_file(resolve_path(path, ""))); s.reset(); })
+      .def("load_track_json",
+           [](Simulation& s, const std::string& text, bool move_start) {
+             s.set_track(parse_track_json(text));
+             if (move_start)
+               for (auto& v : s.vehicles) {
+                 v.spec.position = s.track.start_position;
+                 v.spec.yaw = s.track.start_yaw;
+                 v.spec.airborne = false;
+               }
+             s.reset();
+           }, py::arg("track_json"), py::arg("move_start") = true,
+           "Replace the track with one given as JSON text (e.g. a generated course); vehicles move to its start.")
       .def("move_gate",
            [](Simulation& s, size_t g, const std::vector<double>& c, double yaw) {
              if (c.size() != 3) throw py::value_error("center needs 3 values");

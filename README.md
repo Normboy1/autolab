@@ -19,7 +19,8 @@ contains no proprietary code and no combat features.
 | Core engine, vehicles, sensors, racing, telemetry (C++20) | built and tested (Linux, GCC 13, `-Werror`) |
 | Python bindings (pybind11) and headless runner | built and tested |
 | Unreal Engine 5.4 app (engineering UI, cameras, input, editor gate tools) | **source written, not compiled yet** |
-| CI for Windows, Linux, macOS ARM64 | workflow written, not run yet |
+| CI for Windows, Linux, macOS ARM64 | green on GitHub Actions |
+| AI Grand Prix match-up: published camera, gates, MAVLink + video protocol, Gymnasium training envs (race + open world), reference camera-only flyer | built and tested in the lab; not tried against the official sim ([docs/aigp.md](docs/aigp.md)) |
 
 ## Quick start (core, tests, Python)
 
@@ -48,11 +49,11 @@ Windows (Developer PowerShell): the same commands; the binaries land in
 ```
 core/                 libaerosim: include/aerosim/*.hpp, src/*.cpp, tests/
 apps/headless/        aerosim-headless command-line runner
-python/               pybind11 module + aerosim package + pytest suite
+python/               pybind11 module + aerosim package (aerosim.aigp: AI Grand Prix stack) + pytest suite
 unreal/AeroSimLab/    UE 5.4 project: AeroSimCore plugin (compiles core/src) + AeroSimLab game module
 data/                 vehicles/ tracks/ arenas/ scenarios/ props/ validation/
-docs/                 architecture.md  python.md  unreal.md
-tools/                render_previews.py
+docs/                 architecture.md  python.md  unreal.md  mavlink.md  open_world.md  aigp.md
+tools/                render_previews.py  render_open_world.py  aigp_tracks.py  aigp_eval.py  render_aigp_previews.py
 cmake/                dependency resolution
 ```
 

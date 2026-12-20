@@ -1,0 +1,649 @@
+{
+ "name": "AI Grand Prix style qualifier hall",
+ "description": "Indoor hall for the VQ2-style course: 100 x 54 x 12 m, with orange wall panels, floor markings and a banner that share the gate colour (VQ2 teams reported orange walls and markings that fool colour-only detectors), two pillars and a beam. Layout is a guess; the official VQ2 venue is a 3D-scanned environment.",
+ "weather": "indoor",
+ "ground": true,
+ "generators": [
+  {
+   "type": "indoor_arena",
+   "size": [
+    100,
+    54,
+    12
+   ],
+   "light_rows": 4
+  }
+ ],
+ "objects": [
+  {
+   "name": "orange_wall_panel_n0",
+   "group": "arena/distractors",
+   "position": [
+    -45,
+    -26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_s0",
+   "group": "arena/distractors",
+   "position": [
+    -40,
+    26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_n1",
+   "group": "arena/distractors",
+   "position": [
+    -35,
+    -26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_s1",
+   "group": "arena/distractors",
+   "position": [
+    -30,
+    26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_n2",
+   "group": "arena/distractors",
+   "position": [
+    -25,
+    -26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_s2",
+   "group": "arena/distractors",
+   "position": [
+    -20,
+    26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_n3",
+   "group": "arena/distractors",
+   "position": [
+    -15,
+    -26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_s3",
+   "group": "arena/distractors",
+   "position": [
+    -10,
+    26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_n4",
+   "group": "arena/distractors",
+   "position": [
+    -5,
+    -26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_s4",
+   "group": "arena/distractors",
+   "position": [
+    0,
+    26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_n5",
+   "group": "arena/distractors",
+   "position": [
+    5,
+    -26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_s5",
+   "group": "arena/distractors",
+   "position": [
+    10,
+    26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_n6",
+   "group": "arena/distractors",
+   "position": [
+    15,
+    -26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_s6",
+   "group": "arena/distractors",
+   "position": [
+    20,
+    26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_n7",
+   "group": "arena/distractors",
+   "position": [
+    25,
+    -26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_s7",
+   "group": "arena/distractors",
+   "position": [
+    30,
+    26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_n8",
+   "group": "arena/distractors",
+   "position": [
+    35,
+    -26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_s8",
+   "group": "arena/distractors",
+   "position": [
+    40,
+    26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_n9",
+   "group": "arena/distractors",
+   "position": [
+    45,
+    -26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_wall_panel_s9",
+   "group": "arena/distractors",
+   "position": [
+    50,
+    26.9,
+    -3.0
+   ],
+   "size": [
+    4.0,
+    0.1,
+    2.4
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "floor_marking_0",
+   "group": "arena/floor",
+   "position": [
+    -40,
+    0.5,
+    -0.01
+   ],
+   "size": [
+    6.0,
+    0.8,
+    0.02
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "floor_marking_1",
+   "group": "arena/floor",
+   "position": [
+    -24,
+    0.5,
+    -0.01
+   ],
+   "size": [
+    6.0,
+    0.8,
+    0.02
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "floor_marking_2",
+   "group": "arena/floor",
+   "position": [
+    -8,
+    0.5,
+    -0.01
+   ],
+   "size": [
+    6.0,
+    0.8,
+    0.02
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "floor_marking_3",
+   "group": "arena/floor",
+   "position": [
+    8,
+    0.5,
+    -0.01
+   ],
+   "size": [
+    6.0,
+    0.8,
+    0.02
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "floor_marking_4",
+   "group": "arena/floor",
+   "position": [
+    24,
+    0.5,
+    -0.01
+   ],
+   "size": [
+    6.0,
+    0.8,
+    0.02
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "floor_marking_5",
+   "group": "arena/floor",
+   "position": [
+    40,
+    0.5,
+    -0.01
+   ],
+   "size": [
+    6.0,
+    0.8,
+    0.02
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  },
+  {
+   "name": "pillar_a",
+   "group": "arena/obstacles",
+   "position": [
+    -8,
+    -6,
+    -6
+   ],
+   "size": [
+    1.0,
+    1.0,
+    12
+   ],
+   "color": [
+    0.35,
+    0.35,
+    0.38
+   ],
+   "collidable": true,
+   "emissive": 0.0
+  },
+  {
+   "name": "pillar_b",
+   "group": "arena/obstacles",
+   "position": [
+    20,
+    6,
+    -6
+   ],
+   "size": [
+    1.0,
+    1.0,
+    12
+   ],
+   "color": [
+    0.35,
+    0.35,
+    0.38
+   ],
+   "collidable": true,
+   "emissive": 0.0
+  },
+  {
+   "name": "beam_low",
+   "group": "arena/obstacles",
+   "position": [
+    -30,
+    13,
+    -6.2
+   ],
+   "size": [
+    0.4,
+    10,
+    0.4
+   ],
+   "color": [
+    0.35,
+    0.35,
+    0.38
+   ],
+   "collidable": true,
+   "emissive": 0.0
+  },
+  {
+   "name": "orange_banner",
+   "group": "arena/distractors",
+   "position": [
+    44,
+    0,
+    -5
+   ],
+   "size": [
+    0.1,
+    12,
+    3
+   ],
+   "color": [
+    0.9473,
+    0.0467,
+    0.0033
+   ],
+   "collidable": false,
+   "emissive": 0.0
+  }
+ ]
+}
