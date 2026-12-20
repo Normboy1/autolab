@@ -3,7 +3,7 @@
 #include "GameFramework/Actor.h"
 #include "AeroSimWorld.generated.h"
 
-namespace aerosim { class Simulation; }
+namespace aerosim { class Simulation; class Px4SitlBridge; class GcsBridge; }
 class AAeroSimVehiclePawn;
 class AAeroSimGate;
 class UStaticMeshComponent;
@@ -37,6 +37,17 @@ public:
 	UPROPERTY(EditAnywhere, Category = "AeroSim", meta = (ClampMin = "100")) int32 TrajectoryPoints = 3000;
 	/** Optional material with "Color" and "Emissive" parameters (glowing gate LEDs and arena lights). */
 	UPROPERTY(EditAnywhere, Category = "AeroSim|Rendering") TObjectPtr<UMaterialInterface> EmissiveMaterial;
+	/** MAVLink ground-station link: telemetry to QGroundControl (or MAVSDK, pymavlink) and its commands back. */
+	UPROPERTY(EditAnywhere, Category = "AeroSim|MAVLink") bool bGroundStationLink = false;
+	UPROPERTY(EditAnywhere, Category = "AeroSim|MAVLink", meta = (EditCondition = "bGroundStationLink")) FString GroundStationAddress = TEXT("127.0.0.1:14550");
+	UPROPERTY(EditAnywhere, Category = "AeroSim|MAVLink", meta = (EditCondition = "bGroundStationLink")) int32 GroundStationLocalPort = 14555;
+	/** PX4 SITL flies one vehicle (simulator_mavlink over TCP, lockstep). Start PX4 after pressing Play. */
+	UPROPERTY(EditAnywhere, Category = "AeroSim|MAVLink") bool bPx4Sitl = false;
+	UPROPERTY(EditAnywhere, Category = "AeroSim|MAVLink", meta = (EditCondition = "bPx4Sitl")) int32 Px4Port = 4560;
+	UPROPERTY(EditAnywhere, Category = "AeroSim|MAVLink", meta = (EditCondition = "bPx4Sitl")) int32 Px4Vehicle = 0;
+	/** One-line MAVLink status for the UI. */
+	FString GetMavlinkStatus() const;
+
 	/** Gate track file for the editor buttons below. */
 	UPROPERTY(EditAnywhere, Category = "AeroSim|Editor") FString TrackFile = TEXT("tracks/aigp_circuit.json");
 
@@ -75,7 +86,14 @@ private:
 	void SyncVehicles(float DeltaSeconds);
 	void DrawTrajectories() const;
 
+	void StartMavlink();
+	void StopMavlink();
+	void StepWithPx4(float DeltaSeconds);
+
 	aerosim::Simulation* Sim = nullptr;
+	aerosim::Px4SitlBridge* Px4 = nullptr;
+	aerosim::GcsBridge* Gcs = nullptr;
+	double Px4WallDebt = 0.0;
 	bool bRacingMode = true;
 	bool bReplay = false;
 	double ReplayTime = 0.0;

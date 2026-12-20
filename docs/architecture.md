@@ -20,6 +20,7 @@
  |  Racing ------ gates, ordered checkpoints, direction, laps, splits, collisions, DNF, stats        |
  |  Telemetry --- frames, JSONL / CSV writer + loader, interpolated replay                          |
  |  Simulation -- ties it together; both modes (General, Racing) are one class                      |
+ |  MAVLink ----- v2 codec, PX4 SITL lockstep bridge (TCP), ground-station link (UDP)                |
  +-------+---------------------------+-------------------------------+-----------------------------+
          |                           |                               |
   apps/headless               python/ (pybind11)            unreal/AeroSimLab (UE 5.4)
@@ -58,3 +59,6 @@ Validation
   airspeed / course hold, runway take-off.
 * Sensors, scene ray casting, camera depth and segmentation, racing rules, scenario
   loading, determinism and reset, telemetry round trip, a full 3-lap race.
+* `test_mavlink`: every MAVLink message byte for byte against pymavlink, the parser on
+  damaged streams, PX4 lockstep in closed loop over TCP, and a ground station that takes
+  off, flies to a point and lands the X500 over UDP (see `docs/mavlink.md`).

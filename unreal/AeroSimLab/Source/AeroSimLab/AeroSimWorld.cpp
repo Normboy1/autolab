@@ -1,6 +1,7 @@
 #include "AeroSimWorld.h"
 
 #include "AeroSimConversions.h"
+#include "AeroSimCoreIncludes.h"
 #include "AeroSimGate.h"
 #include "AeroSimVehiclePawn.h"
 #include "Components/DirectionalLightComponent.h"
@@ -37,10 +38,83 @@ void AAeroSimWorld::BeginPlay()
 	Super::BeginPlay();
 	Sim = new aerosim::Simulation();
 	SetRacingMode(bStartInRacingMode);
+	StartMavlink();
+}
+
+void AAeroSimWorld::StartMavlink()
+{
+	if (bGroundStationLink)
+	{
+		aerosim::GcsConfig C;
+		const FString Addr = GroundStationAddress;
+		FString Host = Addr, Port;
+		if (Addr.Split(TEXT(":"), &Host, &Port, ESearchCase::IgnoreCase, ESearchDir::FromEnd)) C.remote_port = static_cast<uint16_t>(FCString::Atoi(*Port));
+		C.remote_host = Std(Host);
+		C.local_port = static_cast<uint16_t>(GroundStationLocalPort);
+		Gcs = new aerosim::GcsBridge();
+		if (!Gcs->start(C))
+		{
+			UE_LOG(LogTemp, Error, TEXT("AeroSim: cannot open UDP port %d for the ground station"), GroundStationLocalPort);
+			delete Gcs;
+			Gcs = nullptr;
+		}
+	}
+	if (bPx4Sitl)
+	{
+		aerosim::Px4BridgeConfig C;
+		C.port = static_cast<uint16_t>(Px4Port);
+		C.vehicle = static_cast<size_t>(FMath::Max(0, Px4Vehicle));
+		C.timeout_ms = 250;   // never freeze the editor for long if PX4 stalls
+		Px4 = new aerosim::Px4SitlBridge();
+		if (!Px4->start(C))
+		{
+			UE_LOG(LogTemp, Error, TEXT("AeroSim: cannot listen on TCP port %d for PX4"), Px4Port);
+			delete Px4;
+			Px4 = nullptr;
+		}
+	}
+}
+
+void AAeroSimWorld::StopMavlink()
+{
+	delete Px4;
+	Px4 = nullptr;
+	delete Gcs;
+	Gcs = nullptr;
+}
+
+void AAeroSimWorld::StepWithPx4(float DeltaSeconds)
+{
+	if (!Px4->connected())
+	{
+		Px4->wait_for_px4(0);   // non-blocking accept; the simulation waits for PX4
+		return;
+	}
+	if (Sim->clock.paused()) return;
+	// Lockstep: each bridge step is one PX4 sensor period. Keep up with wall time,
+	// but cap the work per frame so a slow PX4 cannot stall the game thread.
+	Px4WallDebt = FMath::Min(Px4WallDebt + DeltaSeconds * Sim->clock.time_scale(), 0.1);
+	const double Period = 1.0 / 250.0;
+	while (Px4WallDebt >= Period)
+	{
+		Px4WallDebt -= Period;
+		if (!Px4->step(*Sim)) break;
+	}
+}
+
+FString AAeroSimWorld::GetMavlinkStatus() const
+{
+	FString S;
+	if (Px4) S += Px4->connected() ? FString::Printf(TEXT("PX4 connected (%s)  "), Px4->armed ? TEXT("armed") : TEXT("disarmed"))
+	                               : FString::Printf(TEXT("PX4: waiting on TCP %d  "), Px4Port);
+	if (Gcs) S += FString::Printf(TEXT("GCS: %llu out / %llu in"), static_cast<unsigned long long>(Gcs->messages_sent),
+	                              static_cast<unsigned long long>(Gcs->messages_received));
+	return S.IsEmpty() ? FString(TEXT("MAVLink off (enable it on the AeroSim World actor)")) : S;
 }
 
 void AAeroSimWorld::EndPlay(const EEndPlayReason::Type Reason)
 {
+	StopMavlink();
 	delete Sim;
 	Sim = nullptr;
 	Super::EndPlay(Reason);
@@ -235,7 +309,9 @@ void AAeroSimWorld::Tick(float DeltaSeconds)
 	if (!Sim) return;
 	if (!bReplay)
 	{
-		Sim->advance(DeltaSeconds);
+		if (Px4) StepWithPx4(DeltaSeconds);
+		else Sim->advance(DeltaSeconds);
+		if (Gcs) Gcs->update(*Sim);
 	}
 	SyncVehicles(DeltaSeconds);
 	if (bDrawTrajectories) DrawTrajectories();

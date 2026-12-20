@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "aerosim/autopilot.hpp"
+#include "aerosim/mavlink_bridge.hpp"
 #include "aerosim/config.hpp"
 #include "aerosim/simulation.hpp"
 
@@ -315,4 +316,59 @@ PYBIND11_MODULE(_core, m) {
            }), py::arg("waypoints"), py::arg("airspeed") = 25.0)
       .def("update", &WaypointPilot::update, py::arg("sim"), py::arg("vehicle") = 0)
       .def_readonly("current", &WaypointPilot::current);
+
+  py::class_<Px4SitlBridge>(m, "Px4Bridge",
+                            "PX4 SITL link (simulator_mavlink, lockstep). PX4 connects to this TCP port; "
+                            "each step() sends HIL_SENSOR/HIL_GPS/HIL_STATE_QUATERNION, waits for "
+                            "HIL_ACTUATOR_CONTROLS and advances the physics one lockstep period.")
+      .def(py::init([](uint16_t port, size_t vehicle, bool lockstep, double sensor_rate_hz, int timeout_ms,
+                       std::vector<int> channel_map) {
+             Px4BridgeConfig c;
+             c.channel_map = std::move(channel_map);
+             c.port = port;
+             c.vehicle = vehicle;
+             c.lockstep = lockstep;
+             c.sensor_rate_hz = sensor_rate_hz;
+             c.timeout_ms = timeout_ms;
+             auto b = std::make_unique<Px4SitlBridge>();
+             if (!b->start(c)) throw std::runtime_error("cannot listen on TCP port " + std::to_string(port));
+             return b;
+           }),
+           py::arg("port") = 4560, py::arg("vehicle") = 0, py::arg("lockstep") = true, py::arg("sensor_rate_hz") = 250.0,
+           py::arg("timeout_ms") = 1000, py::arg("channel_map") = std::vector<int>{})
+      .def("wait", &Px4SitlBridge::wait_for_px4, py::arg("timeout_ms") = -1, py::call_guard<py::gil_scoped_release>(),
+           "Wait for PX4 to connect; returns True once it has.")
+      .def("step", &Px4SitlBridge::step, py::arg("sim"), py::call_guard<py::gil_scoped_release>(),
+           "One lockstep period; returns False if PX4 disconnected.")
+      .def("stop", &Px4SitlBridge::stop)
+      .def_property_readonly("port", &Px4SitlBridge::port)
+      .def_property_readonly("connected", &Px4SitlBridge::connected)
+      .def_readonly("armed", &Px4SitlBridge::armed)
+      .def_readonly("sensors_sent", &Px4SitlBridge::sensors_sent)
+      .def_readonly("controls_received", &Px4SitlBridge::controls_received)
+      .def_readonly("lockstep_timeouts", &Px4SitlBridge::lockstep_timeouts)
+      .def_property_readonly("last_controls", [](const Px4SitlBridge& b) {
+        return std::vector<float>(std::begin(b.last_controls), std::end(b.last_controls));
+      });
+
+  py::class_<GcsBridge>(m, "GcsLink",
+                        "Ground-station link over UDP (QGroundControl, MAVSDK, pymavlink). System id = vehicle index + 1.")
+      .def(py::init([](const std::string& remote, uint16_t local_port, double rate_hz) {
+             GcsConfig c;
+             const auto colon = remote.rfind(':');
+             c.remote_host = colon == std::string::npos ? remote : remote.substr(0, colon);
+             if (colon != std::string::npos) c.remote_port = static_cast<uint16_t>(std::stoi(remote.substr(colon + 1)));
+             c.local_port = local_port;
+             c.telemetry_rate_hz = rate_hz;
+             auto b = std::make_unique<GcsBridge>();
+             if (!b->start(c)) throw std::runtime_error("cannot open UDP port " + std::to_string(local_port));
+             return b;
+           }),
+           py::arg("remote") = "127.0.0.1:14550", py::arg("local_port") = 14555, py::arg("rate_hz") = 10.0)
+      .def("update", &GcsBridge::update, py::arg("sim"), "Send due telemetry and apply incoming commands.")
+      .def("stop", &GcsBridge::stop)
+      .def_property_readonly("local_port", &GcsBridge::local_port)
+      .def_readonly("messages_sent", &GcsBridge::messages_sent)
+      .def_readonly("messages_received", &GcsBridge::messages_received)
+      .def_readonly("last_command", &GcsBridge::last_command);
 }

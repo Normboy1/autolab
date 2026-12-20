@@ -11,6 +11,9 @@ add_library(aerosim STATIC
   src/simulation.cpp
   src/config.cpp
   src/autopilot.cpp
+  src/mavlink.cpp
+  src/net.cpp
+  src/mavlink_bridge.cpp
 )
 add_library(aerosim::aerosim ALIAS aerosim)
 target_include_directories(aerosim PUBLIC
@@ -26,3 +29,6 @@ endif()
 
 install(TARGETS aerosim ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
+if(WIN32)
+  target_link_libraries(aerosim PUBLIC ws2_32)
+endif()

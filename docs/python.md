@@ -43,5 +43,15 @@ tel = sim.telemetry_arrays(0)                    # numpy arrays: t, position, ve
 sim.save_telemetry("flight.jsonl")               # or .csv; replay with sim.replay_sample(0, t)
 ```
 
+MAVLink (details in `docs/mavlink.md`):
+
+```python
+px4 = aerosim.Px4Bridge(port=4560, vehicle=1)     # PX4 SITL connects here
+px4.wait()
+while px4.step(sim): pass                        # lockstep: PX4 sets the motors
+gcs = aerosim.GcsLink(remote="127.0.0.1:14550")  # QGroundControl
+gcs.update(sim)                                  # after each step: telemetry out, commands in
+```
+
 `aerosim.run_race()` flies a racing scenario with the reference gate-following pilot.
 `tools/render_previews.py` shows larger examples (3D track, FPV strip, telemetry).

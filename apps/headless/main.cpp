@@ -2,6 +2,7 @@
 // servers without a GPU).  Writes telemetry, race events, a summary and
 // optional onboard-camera frames.
 #include <chrono>
+#include <csignal>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -11,9 +12,13 @@
 
 #include "aerosim/autopilot.hpp"
 #include "aerosim/config.hpp"
+#include "aerosim/mavlink_bridge.hpp"
 
 using namespace aerosim;
 namespace fs = std::filesystem;
+
+static volatile std::sig_atomic_t g_stop = 0;
+static void on_sigint(int) { g_stop = 1; }
 
 static void usage() {
   std::puts(
@@ -25,7 +30,16 @@ static void usage() {
       "  --realtime          pace the simulation to wall-clock time\n"
       "  --time-scale X      with --realtime: run X times faster than real time\n"
       "  --seed N            override the scenario seed\n"
-      "  --expect-finish     exit 1 unless every racing vehicle finishes (CI)\n");
+      "  --expect-finish     exit 1 unless every racing vehicle finishes (CI)\n"
+      "MAVLink (see docs/mavlink.md):\n"
+      "  --px4 [PORT]        PX4 SITL flies a vehicle: listen on TCP PORT (default 4560), lockstep HIL_* messages\n"
+      "  --px4-vehicle N     which vehicle PX4 controls (default 0)\n"
+      "  --px4-map A,B,..    actuator i <- HIL_ACTUATOR_CONTROLS.controls[map[i]] (default: motors 0..N-1;\n"
+      "                      fixed wing throttle,aileron,elevator,rudder <- 3,0,1,2)\n"
+      "  --gcs [HOST:PORT]   stream telemetry to a ground station and accept its commands\n"
+      "                      (default 127.0.0.1:14550 = QGroundControl; implies --realtime)\n"
+      "  --gcs-port N        local UDP port for the ground-station link (default 14555)\n"
+      "  With --px4 or --gcs and no --duration, the run continues until Ctrl+C.\n");
 }
 
 static void write_ppm(const std::string& path, const CameraImage& img) {
@@ -43,8 +57,12 @@ static void write_depth_pgm(const std::string& path, const CameraImage& img, dou
 int main(int argc, char** argv) {
   std::string scenario, out, autopilot = "none";
   double duration = 60.0, camera_every = 0.0, time_scale = 1.0;
-  bool realtime = false, expect_finish = false;
+  bool realtime = false, expect_finish = false, duration_given = false;
   long seed = -1;
+  bool use_px4 = false, use_gcs = false;
+  Px4BridgeConfig px4_cfg;
+  GcsConfig gcs_cfg;
+  auto is_number = [](const char* s) { return s && *s && std::string(s).find_first_not_of("0123456789") == std::string::npos; };
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     auto next = [&]() -> std::string {
@@ -52,7 +70,33 @@ int main(int argc, char** argv) {
       return argv[++i];
     };
     if (a == "--scenario") scenario = next();
-    else if (a == "--duration") duration = std::stod(next());
+    else if (a == "--duration") { duration = std::stod(next()); duration_given = true; }
+    else if (a == "--px4") {
+      use_px4 = true;
+      if (i + 1 < argc && is_number(argv[i + 1])) px4_cfg.port = static_cast<uint16_t>(std::stoi(argv[++i]));
+    }
+    else if (a == "--px4-map") {
+      const std::string m = next();
+      px4_cfg.channel_map.clear();
+      size_t p0 = 0;
+      while (p0 <= m.size()) {
+        const size_t c = m.find(',', p0);
+        px4_cfg.channel_map.push_back(std::stoi(m.substr(p0, c == std::string::npos ? std::string::npos : c - p0)));
+        if (c == std::string::npos) break;
+        p0 = c + 1;
+      }
+    }
+    else if (a == "--px4-vehicle") px4_cfg.vehicle = static_cast<size_t>(std::stoul(next()));
+    else if (a == "--gcs") {
+      use_gcs = true;
+      if (i + 1 < argc && argv[i + 1][0] != '-') {
+        const std::string hp = argv[++i];
+        const auto c = hp.rfind(':');
+        gcs_cfg.remote_host = c == std::string::npos ? hp : hp.substr(0, c);
+        if (c != std::string::npos) gcs_cfg.remote_port = static_cast<uint16_t>(std::stoi(hp.substr(c + 1)));
+      }
+    }
+    else if (a == "--gcs-port") gcs_cfg.local_port = static_cast<uint16_t>(std::stoi(next()));
     else if (a == "--autopilot") autopilot = next();
     else if (a == "--out") out = next();
     else if (a == "--camera-every") camera_every = std::stod(next());
@@ -88,12 +132,41 @@ int main(int argc, char** argv) {
     wp_pilots[i].airspeed = sp.airspeed;
   }
 
+  if ((use_px4 || use_gcs) && !duration_given) duration = 1e9;
+  Px4SitlBridge px4;
+  GcsBridge gcs;
+  if (use_px4) {
+    if (px4_cfg.vehicle >= sim.num_vehicles()) {
+      std::fprintf(stderr, "error: --px4-vehicle %zu but the scenario has %zu vehicle(s)\n", px4_cfg.vehicle, sim.num_vehicles());
+      return 2;
+    }
+    if (!px4.start(px4_cfg)) {
+      std::fprintf(stderr, "error: cannot listen on TCP port %u for PX4\n", px4_cfg.port);
+      return 2;
+    }
+    std::printf("waiting for PX4 SITL on TCP %u (vehicle %zu, %s) ...\n", px4.port(), px4_cfg.vehicle,
+                sim.slot(px4_cfg.vehicle).vehicle->name.c_str());
+    std::fflush(stdout);
+    while (!px4.wait_for_px4(1000)) {
+    }
+    std::printf("PX4 connected; lockstep at %.0f Hz\n", px4_cfg.sensor_rate_hz);
+  }
+  if (use_gcs) {
+    if (!gcs.start(gcs_cfg)) {
+      std::fprintf(stderr, "error: cannot open UDP port %u for the ground station\n", gcs_cfg.local_port);
+      return 2;
+    }
+    if (!use_px4) realtime = true;
+    std::printf("ground station link: sending to %s:%u, listening on UDP %u (system id = vehicle index + 1)\n",
+                gcs_cfg.remote_host.c_str(), gcs_cfg.remote_port, gcs.local_port());
+  }
+
+  std::signal(SIGINT, on_sigint);
   const auto t0 = std::chrono::steady_clock::now();
   const int guidance_every = std::max(1, static_cast<int>(std::lround(1.0 / (50.0 * sim.clock.dt()))));
-  const int cam_every = camera_every > 0 ? static_cast<int>(std::lround(camera_every / sim.clock.dt())) : 0;
-  const long total = static_cast<long>(std::lround(duration / sim.clock.dt()));
+  double next_cam = 0.0;
   int frame = 0;
-  for (long k = 0; k < total; ++k) {
+  for (long k = 0; !g_stop && sim.time() < duration - 0.5 * sim.clock.dt(); ++k) {
     if (k % guidance_every == 0) {
       for (size_t i = 0; i < sim.num_vehicles(); ++i) {
         const VehicleType ty = sim.slot(i).vehicle->type();
@@ -101,12 +174,21 @@ int main(int argc, char** argv) {
         if (autopilot == "waypoints" && ty == VehicleType::FixedWing) wp_pilots[i].update(sim, i);
       }
     }
-    sim.step();
+    if (use_px4) {
+      if (!px4.step(sim)) {
+        std::printf("PX4 disconnected at t=%.2f s\n", sim.time());
+        break;
+      }
+    } else {
+      sim.step();
+    }
+    if (use_gcs) gcs.update(sim);
     for (const auto& e : sim.drain_events())
       if (e.type != RaceEventType::GatePassed)
         std::printf("  t=%7.2f  %-14s gate %d  lap %d  %s%s\n", e.t, to_string(e.type), e.gate, e.lap,
                     e.value > 0 ? (std::to_string(e.value).substr(0, 6) + " s ").c_str() : "", e.text.c_str());
-    if (cam_every && !out.empty() && k % cam_every == 0) {
+    if (camera_every > 0 && !out.empty() && sim.time() >= next_cam) {
+      next_cam += camera_every;
       CameraImage img;
       sim.render_camera(0, img);
       char name[64];
@@ -135,6 +217,18 @@ int main(int argc, char** argv) {
   summary["sim_time"] = sim.time();
   summary["wall_time"] = wall;
   summary["realtime_factor"] = wall > 0 ? sim.time() / wall : 0.0;
+  if (use_px4) {
+    summary["px4"] = {{"sensor_messages", px4.sensors_sent}, {"actuator_messages", px4.controls_received},
+                      {"lockstep_timeouts", px4.lockstep_timeouts}, {"armed", px4.armed}};
+    std::printf("PX4: %llu sensor samples sent, %llu actuator replies, %llu lockstep timeouts\n",
+                static_cast<unsigned long long>(px4.sensors_sent), static_cast<unsigned long long>(px4.controls_received),
+                static_cast<unsigned long long>(px4.lockstep_timeouts));
+  }
+  if (use_gcs) {
+    summary["gcs"] = {{"sent", gcs.messages_sent}, {"received", gcs.messages_received}};
+    std::printf("ground station: %llu messages sent, %llu received\n", static_cast<unsigned long long>(gcs.messages_sent),
+                static_cast<unsigned long long>(gcs.messages_received));
+  }
   bool ok = true;
   for (size_t i = 0; i < sim.num_vehicles(); ++i) {
     const auto& v = *sim.slot(i).vehicle;

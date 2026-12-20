@@ -13,6 +13,7 @@ THIRD_PARTY_INCLUDES_START
 #undef PI
 #include "aerosim/autopilot.hpp"
 #include "aerosim/config.hpp"
+#include "aerosim/mavlink_bridge.hpp"
 #include "aerosim/simulation.hpp"
 #pragma pop_macro("PI")
 #pragma pop_macro("verify")

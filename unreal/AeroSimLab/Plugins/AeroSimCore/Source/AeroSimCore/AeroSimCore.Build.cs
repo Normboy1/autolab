@@ -32,6 +32,12 @@ public class AeroSimCore : ModuleRules
 		AddEngineThirdPartyPrivateStaticDependencies(Target, "Eigen");
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "Eigen" });
 
+		// Sockets for the MAVLink bridges (Private/AeroSimCoreNet.cpp)
+		if (Target.Platform == UnrealTargetPlatform.Win64)
+		{
+			PublicSystemLibraries.Add("ws2_32.lib");
+		}
+
 		// nlohmann/json (header-only): NLOHMANN_JSON_INCLUDE, a CMake build's _deps, or the system
 		string[] Candidates = {
 			Environment.GetEnvironmentVariable("NLOHMANN_JSON_INCLUDE") ?? "",

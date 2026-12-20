@@ -22,6 +22,9 @@
 #include "../../../../../../../core/src/simulation.cpp"
 #include "../../../../../../../core/src/config.cpp"
 #include "../../../../../../../core/src/autopilot.cpp"
+#include "../../../../../../../core/src/mavlink.cpp"
+#include "../../../../../../../core/src/mavlink_bridge.cpp"
+// net.cpp (sockets) is compiled in AeroSimCoreNet.cpp, which wraps the Windows headers.
 
 #if defined(__clang__)
 #pragma clang diagnostic pop

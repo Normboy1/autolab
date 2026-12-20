@@ -29,7 +29,7 @@ pybind11 are used from the system when installed and downloaded otherwise.
 ```bash
 cmake --preset release
 cmake --build --preset release -j
-ctest --preset release                       # 7 suites: 5 C++ unit/integration, headless race, Python
+ctest --preset release                       # 8 suites: 6 C++ unit/integration (incl. MAVLink), headless race, Python
 
 ./build/release/apps/headless/aerosim-headless --scenario scenarios/racing_aigp.json \
     --autopilot gates --out out/race --camera-every 2
@@ -69,6 +69,9 @@ cmake/                dependency resolution
 * Sensors: IMU (noise, bias, random walk, saturation), GPS (latency, correlated
   drift), barometer, magnetometer, RGB / depth / segmentation camera (CPU ray caster
   in the core; GPU scene captures in Unreal).
+* MAVLink v2: a PX4 SITL bridge (PX4's flight stack flies a lab vehicle in lockstep,
+  `--px4`) and a ground-station link for QGroundControl, MAVSDK or pymavlink (`--gcs`).
+  See `docs/mavlink.md`.
 * Vehicles, tracks, arenas and scenarios are JSON in `data/`.
 
 See `docs/` for details, the Python API and the Unreal build and controls.

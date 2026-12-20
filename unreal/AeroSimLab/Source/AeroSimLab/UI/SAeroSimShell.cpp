@@ -148,6 +148,9 @@ TSharedRef<SWidget> SAeroSimShell::MakeLeftPanel()
 			+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([this]() { return FText::FromString(FString::Printf(TEXT("Time of day %.1f h"), TimeOfDay)); }).Font(Mono(8)).ColorAndOpacity(TextDim)]
 			+ SVerticalBox::Slot().AutoHeight()[SNew(SSlider).MinValue(5.0f).MaxValue(20.0f).Value_Lambda([this]() { return TimeOfDay; })
 				.OnValueChanged_Lambda([this, W](float V) { TimeOfDay = V; if (W.IsValid()) W->SetTimeOfDay(V); })]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)[SNew(STextBlock).Text(FText::FromString(TEXT("MAVLink"))).Font(Bold(8)).ColorAndOpacity(TextDim)]
+			+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).AutoWrapText(true).Text_Lambda([W]() {
+				return FText::FromString(W.IsValid() ? W->GetMavlinkStatus() : FString()); }).Font(Mono(8)).ColorAndOpacity(FLinearColor::White)]
 		)]
 	];
 }
