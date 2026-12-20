@@ -84,5 +84,7 @@ struct CameraImage {
 /// properly in the GUI; this is the reference used by tests and Python.
 void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_pos, const Quat& body_q,
                    const CameraSpec& cam, CameraImage& out);
+/// Threads the renderer uses for an image this many rows tall (env AEROSIM_RENDER_THREADS, default: cores, max 8).
+int render_threads(int rows);
 
 }  // namespace aerosim

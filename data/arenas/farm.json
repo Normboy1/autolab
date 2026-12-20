@@ -1,0 +1,15066 @@
+{
+"name": "Farm: row crops, orchard and farmstead",
+"description": "600 x 600 m farm for agricultural robots and drones. Typical row spacings and crop heights; invented layout; boxes stand in for plants.",
+"weather": "clear",
+"terrain": {
+"size": 600,
+"resolution": 1.0,
+"seed": 11,
+"hill_height": 6.0,
+"hill_scale": 350.0,
+"octaves": 4,
+"water_level": -50.0,
+"tree_height": 14.0,
+"forest_cover": 0.22,
+"rock_slope": 2.0,
+"flats": [
+{
+"name": "corn",
+"center": [
+-70.0,
+-60.0
+],
+"size": [
+96.0,
+56.0
+],
+"height": 12.0,
+"blend": 25,
+"surface": "soil"
+},
+{
+"name": "soy",
+"center": [
+-70.0,
+30.0
+],
+"size": [
+76.0,
+46.0
+],
+"height": 12.0,
+"blend": 25,
+"surface": "soil"
+},
+{
+"name": "orchard",
+"center": [
+60.0,
+-60.0
+],
+"size": [
+106.0,
+68.0
+],
+"height": 14.0,
+"blend": 25,
+"surface": "grass"
+},
+{
+"name": "farmstead",
+"center": [
+70.0,
+50.0
+],
+"size": [
+86.0,
+76.0
+],
+"height": 13.0,
+"blend": 25,
+"surface": "paved"
+}
+],
+"roads": [
+{
+"name": "farm_road",
+"points": [
+[
+-160,
+-4
+],
+[
+-30,
+-4
+],
+[
+30,
+0
+],
+[
+60,
+20
+],
+[
+70,
+30
+]
+],
+"width": 5,
+"blend": 6
+}
+]
+},
+"objects": [
+{
+"name": "corn_row00_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-104.523,
+-79.38,
+-13.1
+],
+"size": [
+10.955,
+0.22,
+2.2
+],
+"color": [
+0.1915,
+0.4022,
+0.1149
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row00_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-93.809,
+-79.38,
+-13.1
+],
+"size": [
+9.338,
+0.22,
+2.2
+],
+"color": [
+0.1832,
+0.3848,
+0.1099
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row00_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-70.693,
+-79.38,
+-13.1
+],
+"size": [
+35.847,
+0.22,
+2.2
+],
+"color": [
+0.2072,
+0.4352,
+0.1243
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row00_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-40.74,
+-79.38,
+-13.1
+],
+"size": [
+21.481,
+0.22,
+2.2
+],
+"color": [
+0.1795,
+0.3769,
+0.1077
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves00",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-79.38,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2421,
+0.5043,
+0.1513
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row01_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-107.563,
+-78.62,
+-13.1
+],
+"size": [
+4.874,
+0.22,
+2.2
+],
+"color": [
+0.1936,
+0.4065,
+0.1161
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row01_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-102.767,
+-78.62,
+-13.1
+],
+"size": [
+3.394,
+0.22,
+2.2
+],
+"color": [
+0.1788,
+0.3754,
+0.1073
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row01_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-88.029,
+-78.62,
+-13.1
+],
+"size": [
+24.07,
+0.22,
+2.2
+],
+"color": [
+0.2004,
+0.4207,
+0.1202
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row01_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-52.781,
+-78.62,
+-13.1
+],
+"size": [
+45.562,
+0.22,
+2.2
+],
+"color": [
+0.1778,
+0.3734,
+0.1067
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves01",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-78.62,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2362,
+0.492,
+0.1476
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row02_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-82.318,
+-77.86,
+-13.1
+],
+"size": [
+55.365,
+0.22,
+2.2
+],
+"color": [
+0.1794,
+0.3766,
+0.1076
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row02_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-41.697,
+-77.86,
+-13.1
+],
+"size": [
+23.394,
+0.22,
+2.2
+],
+"color": [
+0.1804,
+0.3787,
+0.1082
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves02",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-77.86,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2357,
+0.4909,
+0.1473
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row03_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-100.687,
+-77.1,
+-13.1
+],
+"size": [
+18.627,
+0.22,
+2.2
+],
+"color": [
+0.2157,
+0.4529,
+0.1294
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row03_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-76.8,
+-77.1,
+-13.1
+],
+"size": [
+26.403,
+0.22,
+2.2
+],
+"color": [
+0.1819,
+0.3821,
+0.1092
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row03_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-46.595,
+-77.1,
+-13.1
+],
+"size": [
+33.19,
+0.22,
+2.2
+],
+"color": [
+0.1867,
+0.3921,
+0.112
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves03",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-77.1,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2473,
+0.5153,
+0.1546
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row04_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-82.871,
+-76.34,
+-13.1
+],
+"size": [
+54.258,
+0.22,
+2.2
+],
+"color": [
+0.2215,
+0.4651,
+0.1329
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row04_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-42.467,
+-76.34,
+-13.1
+],
+"size": [
+24.934,
+0.22,
+2.2
+],
+"color": [
+0.2037,
+0.4278,
+0.1222
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves04",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-76.34,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.234,
+0.4876,
+0.1463
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row05_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-100.862,
+-75.58,
+-13.1
+],
+"size": [
+18.275,
+0.22,
+2.2
+],
+"color": [
+0.2229,
+0.468,
+0.1337
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row05_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-60.204,
+-75.58,
+-13.1
+],
+"size": [
+60.409,
+0.22,
+2.2
+],
+"color": [
+0.1782,
+0.3743,
+0.1069
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves05",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-75.58,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2606,
+0.543,
+0.1629
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row06_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-105.197,
+-74.82,
+-13.1
+],
+"size": [
+9.605,
+0.22,
+2.2
+],
+"color": [
+0.1899,
+0.3988,
+0.1139
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row06_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-64.939,
+-74.82,
+-13.1
+],
+"size": [
+69.879,
+0.22,
+2.2
+],
+"color": [
+0.1829,
+0.3841,
+0.1098
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves06",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-74.82,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.218,
+0.4541,
+0.1362
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row07_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-86.481,
+-74.06,
+-13.1
+],
+"size": [
+47.038,
+0.22,
+2.2
+],
+"color": [
+0.1908,
+0.4007,
+0.1145
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row07_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-54.74,
+-74.06,
+-13.1
+],
+"size": [
+13.892,
+0.22,
+2.2
+],
+"color": [
+0.2152,
+0.4519,
+0.1291
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row07_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-38.375,
+-74.06,
+-13.1
+],
+"size": [
+16.751,
+0.22,
+2.2
+],
+"color": [
+0.1847,
+0.3878,
+0.1108
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves07",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-74.06,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2447,
+0.5098,
+0.1529
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row08_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-105.873,
+-73.3,
+-13.1
+],
+"size": [
+8.254,
+0.22,
+2.2
+],
+"color": [
+0.2067,
+0.434,
+0.124
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row08_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-93.314,
+-73.3,
+-13.1
+],
+"size": [
+14.556,
+0.22,
+2.2
+],
+"color": [
+0.1939,
+0.4071,
+0.1163
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row08_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-57.287,
+-73.3,
+-13.1
+],
+"size": [
+54.574,
+0.22,
+2.2
+],
+"color": [
+0.2023,
+0.4248,
+0.1214
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves08",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-73.3,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2148,
+0.4475,
+0.1343
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row09_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-87.252,
+-72.54,
+-13.1
+],
+"size": [
+45.497,
+0.22,
+2.2
+],
+"color": [
+0.1789,
+0.3756,
+0.1073
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row09_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-59.623,
+-72.54,
+-13.1
+],
+"size": [
+8.85,
+0.22,
+2.2
+],
+"color": [
+0.1859,
+0.3904,
+0.1115
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row09_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-42.262,
+-72.54,
+-13.1
+],
+"size": [
+24.525,
+0.22,
+2.2
+],
+"color": [
+0.2087,
+0.4382,
+0.1252
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves09",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-72.54,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2358,
+0.4913,
+0.1474
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row10_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-77.213,
+-71.78,
+-13.1
+],
+"size": [
+65.574,
+0.22,
+2.2
+],
+"color": [
+0.1911,
+0.4013,
+0.1146
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row10_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-38.754,
+-71.78,
+-13.1
+],
+"size": [
+8.465,
+0.22,
+2.2
+],
+"color": [
+0.2041,
+0.4286,
+0.1225
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row10_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-31.833,
+-71.78,
+-13.1
+],
+"size": [
+3.666,
+0.22,
+2.2
+],
+"color": [
+0.1978,
+0.4153,
+0.1187
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves10",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-71.78,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2285,
+0.476,
+0.1428
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row11_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-95.212,
+-71.02,
+-13.1
+],
+"size": [
+29.575,
+0.22,
+2.2
+],
+"color": [
+0.2141,
+0.4497,
+0.1285
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row11_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-69.933,
+-71.02,
+-13.1
+],
+"size": [
+19.295,
+0.22,
+2.2
+],
+"color": [
+0.2096,
+0.4401,
+0.1257
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row11_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-44.817,
+-71.02,
+-13.1
+],
+"size": [
+29.634,
+0.22,
+2.2
+],
+"color": [
+0.1877,
+0.3942,
+0.1126
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves11",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-71.02,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2443,
+0.5089,
+0.1527
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row12_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-83.33,
+-70.26,
+-13.1
+],
+"size": [
+53.34,
+0.22,
+2.2
+],
+"color": [
+0.2012,
+0.4225,
+0.1207
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row12_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-55.91,
+-70.26,
+-13.1
+],
+"size": [
+0.528,
+0.22,
+2.2
+],
+"color": [
+0.218,
+0.4578,
+0.1308
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row12_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-42.242,
+-70.26,
+-13.1
+],
+"size": [
+24.484,
+0.22,
+2.2
+],
+"color": [
+0.211,
+0.4431,
+0.1266
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves12",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-70.26,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2278,
+0.4746,
+0.1424
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row13_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-102.851,
+-69.5,
+-13.1
+],
+"size": [
+14.298,
+0.22,
+2.2
+],
+"color": [
+0.223,
+0.4684,
+0.1338
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row13_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-86.809,
+-69.5,
+-13.1
+],
+"size": [
+14.61,
+0.22,
+2.2
+],
+"color": [
+0.1817,
+0.3815,
+0.109
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row13_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-65.958,
+-69.5,
+-13.1
+],
+"size": [
+24.758,
+0.22,
+2.2
+],
+"color": [
+0.1961,
+0.4117,
+0.1176
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row13_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-41.255,
+-69.5,
+-13.1
+],
+"size": [
+22.51,
+0.22,
+2.2
+],
+"color": [
+0.2123,
+0.4459,
+0.1274
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves13",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-69.5,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.22,
+0.4582,
+0.1375
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row14_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-106.777,
+-68.74,
+-13.1
+],
+"size": [
+6.446,
+0.22,
+2.2
+],
+"color": [
+0.1995,
+0.4189,
+0.1197
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row14_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-92.927,
+-68.74,
+-13.1
+],
+"size": [
+18.481,
+0.22,
+2.2
+],
+"color": [
+0.1779,
+0.3736,
+0.1067
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row14_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-66.453,
+-68.74,
+-13.1
+],
+"size": [
+31.735,
+0.22,
+2.2
+],
+"color": [
+0.2081,
+0.437,
+0.1248
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row14_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-39.852,
+-68.74,
+-13.1
+],
+"size": [
+19.704,
+0.22,
+2.2
+],
+"color": [
+0.2127,
+0.4467,
+0.1276
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves14",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-68.74,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2442,
+0.5088,
+0.1526
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row15_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-101.077,
+-67.98,
+-13.1
+],
+"size": [
+17.847,
+0.22,
+2.2
+],
+"color": [
+0.218,
+0.4578,
+0.1308
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row15_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-60.311,
+-67.98,
+-13.1
+],
+"size": [
+60.622,
+0.22,
+2.2
+],
+"color": [
+0.1911,
+0.4012,
+0.1146
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves15",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-67.98,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2512,
+0.5234,
+0.157
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row16_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-97.231,
+-67.22,
+-13.1
+],
+"size": [
+25.537,
+0.22,
+2.2
+],
+"color": [
+0.2045,
+0.4295,
+0.1227
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row16_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-80.582,
+-67.22,
+-13.1
+],
+"size": [
+4.767,
+0.22,
+2.2
+],
+"color": [
+0.2038,
+0.4281,
+0.1223
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row16_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-68.052,
+-67.22,
+-13.1
+],
+"size": [
+18.391,
+0.22,
+2.2
+],
+"color": [
+0.1979,
+0.4156,
+0.1187
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row16_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-44.069,
+-67.22,
+-13.1
+],
+"size": [
+28.139,
+0.22,
+2.2
+],
+"color": [
+0.2163,
+0.4543,
+0.1298
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves16",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-67.22,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2656,
+0.5534,
+0.166
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row17_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-81.197,
+-66.46,
+-13.1
+],
+"size": [
+57.606,
+0.22,
+2.2
+],
+"color": [
+0.1988,
+0.4174,
+0.1193
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row17_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-40.674,
+-66.46,
+-13.1
+],
+"size": [
+21.347,
+0.22,
+2.2
+],
+"color": [
+0.2079,
+0.4365,
+0.1247
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves17",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-66.46,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2147,
+0.4473,
+0.1342
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row18_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-93.888,
+-65.7,
+-13.1
+],
+"size": [
+32.224,
+0.22,
+2.2
+],
+"color": [
+0.2097,
+0.4403,
+0.1258
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row18_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-70.826,
+-65.7,
+-13.1
+],
+"size": [
+12.574,
+0.22,
+2.2
+],
+"color": [
+0.2071,
+0.4348,
+0.1242
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row18_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-52.004,
+-65.7,
+-13.1
+],
+"size": [
+21.875,
+0.22,
+2.2
+],
+"color": [
+0.2237,
+0.4697,
+0.1342
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row18_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-35.028,
+-65.7,
+-13.1
+],
+"size": [
+10.055,
+0.22,
+2.2
+],
+"color": [
+0.2155,
+0.4525,
+0.1293
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves18",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-65.7,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2276,
+0.4742,
+0.1422
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row19_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-80.894,
+-64.94,
+-13.1
+],
+"size": [
+58.211,
+0.22,
+2.2
+],
+"color": [
+0.1945,
+0.4085,
+0.1167
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row19_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-40.178,
+-64.94,
+-13.1
+],
+"size": [
+20.355,
+0.22,
+2.2
+],
+"color": [
+0.2081,
+0.437,
+0.1249
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves19",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-64.94,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2125,
+0.4427,
+0.1328
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row20_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-85.622,
+-64.18,
+-13.1
+],
+"size": [
+48.756,
+0.22,
+2.2
+],
+"color": [
+0.1982,
+0.4161,
+0.1189
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row20_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-44.947,
+-64.18,
+-13.1
+],
+"size": [
+29.894,
+0.22,
+2.2
+],
+"color": [
+0.1841,
+0.3865,
+0.1104
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves20",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-64.18,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2179,
+0.4541,
+0.1362
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row21_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-94.542,
+-63.42,
+-13.1
+],
+"size": [
+30.915,
+0.22,
+2.2
+],
+"color": [
+0.1788,
+0.3755,
+0.1073
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row21_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-70.658,
+-63.42,
+-13.1
+],
+"size": [
+14.623,
+0.22,
+2.2
+],
+"color": [
+0.2129,
+0.447,
+0.1277
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row21_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-46.192,
+-63.42,
+-13.1
+],
+"size": [
+32.385,
+0.22,
+2.2
+],
+"color": [
+0.1822,
+0.3826,
+0.1093
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves21",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-63.42,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2255,
+0.4697,
+0.1409
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row22_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-76.755,
+-62.66,
+-13.1
+],
+"size": [
+66.491,
+0.22,
+2.2
+],
+"color": [
+0.1948,
+0.409,
+0.1169
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row22_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-39.434,
+-62.66,
+-13.1
+],
+"size": [
+7.323,
+0.22,
+2.2
+],
+"color": [
+0.2178,
+0.4574,
+0.1307
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row22_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-32.254,
+-62.66,
+-13.1
+],
+"size": [
+4.508,
+0.22,
+2.2
+],
+"color": [
+0.1799,
+0.3777,
+0.1079
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves22",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-62.66,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2371,
+0.4939,
+0.1482
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row23_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-80.92,
+-61.9,
+-13.1
+],
+"size": [
+58.161,
+0.22,
+2.2
+],
+"color": [
+0.2024,
+0.425,
+0.1214
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row23_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-50.765,
+-61.9,
+-13.1
+],
+"size": [
+0.531,
+0.22,
+2.2
+],
+"color": [
+0.2184,
+0.4586,
+0.131
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row23_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-45.784,
+-61.9,
+-13.1
+],
+"size": [
+7.927,
+0.22,
+2.2
+],
+"color": [
+0.2153,
+0.4522,
+0.1292
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row23_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-35.615,
+-61.9,
+-13.1
+],
+"size": [
+11.231,
+0.22,
+2.2
+],
+"color": [
+0.2175,
+0.4567,
+0.1305
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves23",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-61.9,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2272,
+0.4734,
+0.142
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row24_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-73.572,
+-61.14,
+-13.1
+],
+"size": [
+72.857,
+0.22,
+2.2
+],
+"color": [
+0.1959,
+0.4115,
+0.1176
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row24_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-32.846,
+-61.14,
+-13.1
+],
+"size": [
+5.692,
+0.22,
+2.2
+],
+"color": [
+0.1932,
+0.4058,
+0.1159
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves24",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-61.14,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2621,
+0.5461,
+0.1638
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row25_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-80.56,
+-60.38,
+-13.1
+],
+"size": [
+58.881,
+0.22,
+2.2
+],
+"color": [
+0.222,
+0.4661,
+0.1332
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row25_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-42.727,
+-60.38,
+-13.1
+],
+"size": [
+14.766,
+0.22,
+2.2
+],
+"color": [
+0.1832,
+0.3848,
+0.1099
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row25_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-32.408,
+-60.38,
+-13.1
+],
+"size": [
+4.816,
+0.22,
+2.2
+],
+"color": [
+0.1845,
+0.3874,
+0.1107
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves25",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-60.38,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2246,
+0.4678,
+0.1404
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row26_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-97.603,
+-59.62,
+-13.1
+],
+"size": [
+24.793,
+0.22,
+2.2
+],
+"color": [
+0.1872,
+0.3931,
+0.1123
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row26_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-73.609,
+-59.62,
+-13.1
+],
+"size": [
+22.03,
+0.22,
+2.2
+],
+"color": [
+0.1993,
+0.4185,
+0.1196
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row26_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-60.76,
+-59.62,
+-13.1
+],
+"size": [
+1.037,
+0.22,
+2.2
+],
+"color": [
+0.2043,
+0.429,
+0.1226
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row26_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-44.597,
+-59.62,
+-13.1
+],
+"size": [
+29.194,
+0.22,
+2.2
+],
+"color": [
+0.1886,
+0.3961,
+0.1132
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves26",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-59.62,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2114,
+0.4405,
+0.1321
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row27_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-90.555,
+-58.86,
+-13.1
+],
+"size": [
+38.89,
+0.22,
+2.2
+],
+"color": [
+0.1961,
+0.4118,
+0.1177
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row27_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-66.836,
+-58.86,
+-13.1
+],
+"size": [
+7.48,
+0.22,
+2.2
+],
+"color": [
+0.1937,
+0.4068,
+0.1162
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row27_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-51.041,
+-58.86,
+-13.1
+],
+"size": [
+22.438,
+0.22,
+2.2
+],
+"color": [
+0.2032,
+0.4267,
+0.1219
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row27_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-34.12,
+-58.86,
+-13.1
+],
+"size": [
+8.24,
+0.22,
+2.2
+],
+"color": [
+0.2217,
+0.4657,
+0.133
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves27",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-58.86,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.251,
+0.5229,
+0.1569
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row28_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-99.91,
+-58.1,
+-13.1
+],
+"size": [
+20.179,
+0.22,
+2.2
+],
+"color": [
+0.2007,
+0.4216,
+0.1204
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row28_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-59.464,
+-58.1,
+-13.1
+],
+"size": [
+58.928,
+0.22,
+2.2
+],
+"color": [
+0.2056,
+0.4319,
+0.1234
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves28",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-58.1,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2501,
+0.5211,
+0.1563
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row29_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-106.269,
+-57.34,
+-13.1
+],
+"size": [
+7.462,
+0.22,
+2.2
+],
+"color": [
+0.1786,
+0.375,
+0.1072
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row29_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-86.266,
+-57.34,
+-13.1
+],
+"size": [
+29.905,
+0.22,
+2.2
+],
+"color": [
+0.2192,
+0.4603,
+0.1315
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row29_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-60.98,
+-57.34,
+-13.1
+],
+"size": [
+19.559,
+0.22,
+2.2
+],
+"color": [
+0.2134,
+0.4482,
+0.1281
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row29_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-40.115,
+-57.34,
+-13.1
+],
+"size": [
+20.23,
+0.22,
+2.2
+],
+"color": [
+0.218,
+0.4578,
+0.1308
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves29",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-57.34,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2572,
+0.5357,
+0.1607
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row30_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-102.78,
+-56.58,
+-13.1
+],
+"size": [
+14.441,
+0.22,
+2.2
+],
+"color": [
+0.1948,
+0.4092,
+0.1169
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row30_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-81.356,
+-56.58,
+-13.1
+],
+"size": [
+25.292,
+0.22,
+2.2
+],
+"color": [
+0.1952,
+0.4098,
+0.1171
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row30_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-64.98,
+-56.58,
+-13.1
+],
+"size": [
+4.43,
+0.22,
+2.2
+],
+"color": [
+0.181,
+0.38,
+0.1086
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row30_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-45.729,
+-56.58,
+-13.1
+],
+"size": [
+31.459,
+0.22,
+2.2
+],
+"color": [
+0.2064,
+0.4335,
+0.1239
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves30",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-56.58,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2148,
+0.4475,
+0.1342
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row31_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-101.352,
+-55.82,
+-13.1
+],
+"size": [
+17.295,
+0.22,
+2.2
+],
+"color": [
+0.1792,
+0.3764,
+0.1075
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row31_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-87.96,
+-55.82,
+-13.1
+],
+"size": [
+7.129,
+0.22,
+2.2
+],
+"color": [
+0.186,
+0.3906,
+0.1116
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row31_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-58.67,
+-55.82,
+-13.1
+],
+"size": [
+49.601,
+0.22,
+2.2
+],
+"color": [
+0.1838,
+0.386,
+0.1103
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row31_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-31.424,
+-55.82,
+-13.1
+],
+"size": [
+2.848,
+0.22,
+2.2
+],
+"color": [
+0.1923,
+0.4039,
+0.1154
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves31",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-55.82,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2142,
+0.4463,
+0.1339
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row32_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-99.447,
+-55.06,
+-13.1
+],
+"size": [
+21.107,
+0.22,
+2.2
+],
+"color": [
+0.176,
+0.3696,
+0.1056
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row32_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-59.208,
+-55.06,
+-13.1
+],
+"size": [
+58.417,
+0.22,
+2.2
+],
+"color": [
+0.1833,
+0.3848,
+0.11
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves32",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-55.06,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.217,
+0.4522,
+0.1357
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row33_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-86.902,
+-54.3,
+-13.1
+],
+"size": [
+46.197,
+0.22,
+2.2
+],
+"color": [
+0.1935,
+0.4063,
+0.1161
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row33_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-46.564,
+-54.3,
+-13.1
+],
+"size": [
+33.127,
+0.22,
+2.2
+],
+"color": [
+0.1772,
+0.3722,
+0.1063
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves33",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-54.3,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2616,
+0.5449,
+0.1635
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row34_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-108.546,
+-53.54,
+-13.1
+],
+"size": [
+2.907,
+0.22,
+2.2
+],
+"color": [
+0.2055,
+0.4315,
+0.1233
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row34_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-67.922,
+-53.54,
+-13.1
+],
+"size": [
+75.843,
+0.22,
+2.2
+],
+"color": [
+0.1831,
+0.3846,
+0.1099
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves34",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-53.54,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2257,
+0.4703,
+0.1411
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row35_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-100.401,
+-52.78,
+-13.1
+],
+"size": [
+19.198,
+0.22,
+2.2
+],
+"color": [
+0.1927,
+0.4046,
+0.1156
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row35_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-59.658,
+-52.78,
+-13.1
+],
+"size": [
+59.315,
+0.22,
+2.2
+],
+"color": [
+0.1935,
+0.4063,
+0.1161
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves35",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-52.78,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2183,
+0.4547,
+0.1364
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row36_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-106.179,
+-52.02,
+-13.1
+],
+"size": [
+7.642,
+0.22,
+2.2
+],
+"color": [
+0.2167,
+0.4552,
+0.13
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row36_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-95.436,
+-52.02,
+-13.1
+],
+"size": [
+11.439,
+0.22,
+2.2
+],
+"color": [
+0.2237,
+0.4697,
+0.1342
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row36_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-59.53,
+-52.02,
+-13.1
+],
+"size": [
+59.059,
+0.22,
+2.2
+],
+"color": [
+0.1984,
+0.4166,
+0.119
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves36",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-52.02,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2391,
+0.4981,
+0.1494
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row37_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-82.101,
+-51.26,
+-13.1
+],
+"size": [
+55.799,
+0.22,
+2.2
+],
+"color": [
+0.1801,
+0.3783,
+0.1081
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row37_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-41.371,
+-51.26,
+-13.1
+],
+"size": [
+22.742,
+0.22,
+2.2
+],
+"color": [
+0.1809,
+0.3799,
+0.1085
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves37",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-51.26,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2309,
+0.4811,
+0.1443
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row38_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-91.168,
+-50.5,
+-13.1
+],
+"size": [
+37.663,
+0.22,
+2.2
+],
+"color": [
+0.1887,
+0.3963,
+0.1132
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row38_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-60.452,
+-50.5,
+-13.1
+],
+"size": [
+22.512,
+0.22,
+2.2
+],
+"color": [
+0.2158,
+0.4531,
+0.1295
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row38_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-48.192,
+-50.5,
+-13.1
+],
+"size": [
+0.976,
+0.22,
+2.2
+],
+"color": [
+0.1837,
+0.3859,
+0.1102
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row38_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-38.393,
+-50.5,
+-13.1
+],
+"size": [
+16.787,
+0.22,
+2.2
+],
+"color": [
+0.1771,
+0.3719,
+0.1063
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves38",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-50.5,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.266,
+0.5541,
+0.1662
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row39_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-93.405,
+-49.74,
+-13.1
+],
+"size": [
+33.189,
+0.22,
+2.2
+],
+"color": [
+0.2014,
+0.4228,
+0.1208
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row39_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-60.007,
+-49.74,
+-13.1
+],
+"size": [
+32.678,
+0.22,
+2.2
+],
+"color": [
+0.183,
+0.3844,
+0.1098
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row39_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-36.242,
+-49.74,
+-13.1
+],
+"size": [
+12.484,
+0.22,
+2.2
+],
+"color": [
+0.2021,
+0.4244,
+0.1212
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves39",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-49.74,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2128,
+0.4432,
+0.133
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row40_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-105.217,
+-48.98,
+-13.1
+],
+"size": [
+9.566,
+0.22,
+2.2
+],
+"color": [
+0.2013,
+0.4228,
+0.1208
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row40_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-90.62,
+-48.98,
+-13.1
+],
+"size": [
+16.759,
+0.22,
+2.2
+],
+"color": [
+0.223,
+0.4682,
+0.1338
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row40_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-79.531,
+-48.98,
+-13.1
+],
+"size": [
+4.022,
+0.22,
+2.2
+],
+"color": [
+0.2174,
+0.4566,
+0.1305
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row40_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-53.446,
+-48.98,
+-13.1
+],
+"size": [
+46.892,
+0.22,
+2.2
+],
+"color": [
+0.2094,
+0.4398,
+0.1257
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves40",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-48.98,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2262,
+0.4713,
+0.1414
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row41_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-103.552,
+-48.22,
+-13.1
+],
+"size": [
+12.896,
+0.22,
+2.2
+],
+"color": [
+0.1936,
+0.4066,
+0.1162
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row41_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-95.148,
+-48.22,
+-13.1
+],
+"size": [
+2.002,
+0.22,
+2.2
+],
+"color": [
+0.184,
+0.3864,
+0.1104
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row41_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-61.349,
+-48.22,
+-13.1
+],
+"size": [
+62.697,
+0.22,
+2.2
+],
+"color": [
+0.2131,
+0.4474,
+0.1278
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves41",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-48.22,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2419,
+0.5039,
+0.1512
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row42_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-92.463,
+-47.46,
+-13.1
+],
+"size": [
+35.075,
+0.22,
+2.2
+],
+"color": [
+0.2134,
+0.4481,
+0.128
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row42_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-51.746,
+-47.46,
+-13.1
+],
+"size": [
+43.492,
+0.22,
+2.2
+],
+"color": [
+0.1918,
+0.4028,
+0.1151
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves42",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-47.46,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.224,
+0.4668,
+0.14
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row43_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-104.982,
+-46.7,
+-13.1
+],
+"size": [
+10.036,
+0.22,
+2.2
+],
+"color": [
+0.215,
+0.4514,
+0.129
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row43_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-83.399,
+-46.7,
+-13.1
+],
+"size": [
+32.293,
+0.22,
+2.2
+],
+"color": [
+0.2233,
+0.4689,
+0.134
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row43_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-63.067,
+-46.7,
+-13.1
+],
+"size": [
+7.347,
+0.22,
+2.2
+],
+"color": [
+0.2169,
+0.4555,
+0.1302
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row43_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-44.045,
+-46.7,
+-13.1
+],
+"size": [
+28.089,
+0.22,
+2.2
+],
+"color": [
+0.2147,
+0.4509,
+0.1288
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves43",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-46.7,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2583,
+0.5382,
+0.1615
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row44_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-102.592,
+-45.94,
+-13.1
+],
+"size": [
+14.816,
+0.22,
+2.2
+],
+"color": [
+0.2115,
+0.4442,
+0.1269
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row44_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-62.101,
+-45.94,
+-13.1
+],
+"size": [
+64.202,
+0.22,
+2.2
+],
+"color": [
+0.1869,
+0.3925,
+0.1121
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves44",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-45.94,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.241,
+0.5021,
+0.1506
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row45_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-76.879,
+-45.18,
+-13.1
+],
+"size": [
+66.243,
+0.22,
+2.2
+],
+"color": [
+0.1931,
+0.4054,
+0.1158
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row45_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-36.137,
+-45.18,
+-13.1
+],
+"size": [
+12.274,
+0.22,
+2.2
+],
+"color": [
+0.1774,
+0.3725,
+0.1064
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves45",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-45.18,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2128,
+0.4434,
+0.133
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row46_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-94.874,
+-44.42,
+-13.1
+],
+"size": [
+30.253,
+0.22,
+2.2
+],
+"color": [
+0.1894,
+0.3978,
+0.1136
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row46_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-54.082,
+-44.42,
+-13.1
+],
+"size": [
+48.165,
+0.22,
+2.2
+],
+"color": [
+0.1884,
+0.3957,
+0.1131
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves46",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-44.42,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2511,
+0.5231,
+0.1569
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row47_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-79.636,
+-43.66,
+-13.1
+],
+"size": [
+60.728,
+0.22,
+2.2
+],
+"color": [
+0.2219,
+0.466,
+0.1331
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row47_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-43.792,
+-43.66,
+-13.1
+],
+"size": [
+9.474,
+0.22,
+2.2
+],
+"color": [
+0.1975,
+0.4147,
+0.1185
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row47_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-33.91,
+-43.66,
+-13.1
+],
+"size": [
+7.82,
+0.22,
+2.2
+],
+"color": [
+0.221,
+0.4641,
+0.1326
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves47",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-43.66,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2681,
+0.5586,
+0.1676
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row48_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-88.083,
+-42.9,
+-13.1
+],
+"size": [
+43.834,
+0.22,
+2.2
+],
+"color": [
+0.2218,
+0.4659,
+0.1331
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row48_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-59.898,
+-42.9,
+-13.1
+],
+"size": [
+11.364,
+0.22,
+2.2
+],
+"color": [
+0.1935,
+0.4064,
+0.1161
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row48_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-43.79,
+-42.9,
+-13.1
+],
+"size": [
+19.34,
+0.22,
+2.2
+],
+"color": [
+0.1866,
+0.3918,
+0.1119
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row48_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-31.279,
+-42.9,
+-13.1
+],
+"size": [
+2.557,
+0.22,
+2.2
+],
+"color": [
+0.1869,
+0.3925,
+0.1121
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves48",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-42.9,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2225,
+0.4636,
+0.1391
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row49_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-106.36,
+-42.14,
+-13.1
+],
+"size": [
+7.281,
+0.22,
+2.2
+],
+"color": [
+0.1858,
+0.3902,
+0.1115
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row49_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-93.269,
+-42.14,
+-13.1
+],
+"size": [
+17.98,
+0.22,
+2.2
+],
+"color": [
+0.206,
+0.4325,
+0.1236
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row49_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-68.307,
+-42.14,
+-13.1
+],
+"size": [
+30.0,
+0.22,
+2.2
+],
+"color": [
+0.2192,
+0.4604,
+0.1315
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row49_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-40.902,
+-42.14,
+-13.1
+],
+"size": [
+21.804,
+0.22,
+2.2
+],
+"color": [
+0.2163,
+0.4543,
+0.1298
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves49",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-42.14,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2388,
+0.4975,
+0.1493
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row50_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-105.692,
+-41.38,
+-13.1
+],
+"size": [
+8.617,
+0.22,
+2.2
+],
+"color": [
+0.2073,
+0.4354,
+0.1244
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row50_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-98.334,
+-41.38,
+-13.1
+],
+"size": [
+4.853,
+0.22,
+2.2
+],
+"color": [
+0.2144,
+0.4502,
+0.1286
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row50_2",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-65.65,
+-41.38,
+-13.1
+],
+"size": [
+58.285,
+0.22,
+2.2
+],
+"color": [
+0.1801,
+0.3781,
+0.108
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row50_3",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-32.649,
+-41.38,
+-13.1
+],
+"size": [
+5.297,
+0.22,
+2.2
+],
+"color": [
+0.2077,
+0.4362,
+0.1246
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves50",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-41.38,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2636,
+0.5492,
+0.1648
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row51_0",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-93.943,
+-40.62,
+-13.1
+],
+"size": [
+32.114,
+0.22,
+2.2
+],
+"color": [
+0.2136,
+0.4485,
+0.1281
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_row51_1",
+"group": "farm/corn/rows",
+"kind": "crop",
+"position": [
+-53.178,
+-40.62,
+-13.1
+],
+"size": [
+46.356,
+0.22,
+2.2
+],
+"color": [
+0.212,
+0.4452,
+0.1272
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "corn_leaves51",
+"group": "farm/corn/canopy",
+"kind": "crop_canopy",
+"position": [
+-70.0,
+-40.62,
+-13.55
+],
+"size": [
+80.0,
+0.62,
+1.3
+],
+"color": [
+0.2387,
+0.4974,
+0.1492
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row00_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-92.138,
+15.56,
+-12.35
+],
+"size": [
+15.724,
+0.36,
+0.7
+],
+"color": [
+0.2492,
+0.4799,
+0.1477
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row00_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-74.24,
+15.56,
+-12.35
+],
+"size": [
+17.785,
+0.36,
+0.7
+],
+"color": [
+0.2887,
+0.5561,
+0.1711
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row00_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-52.222,
+15.56,
+-12.35
+],
+"size": [
+24.444,
+0.36,
+0.7
+],
+"color": [
+0.2591,
+0.4991,
+0.1536
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row01_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-90.136,
+16.32,
+-12.35
+],
+"size": [
+19.728,
+0.36,
+0.7
+],
+"color": [
+0.2895,
+0.5575,
+0.1716
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row01_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-73.32,
+16.32,
+-12.35
+],
+"size": [
+12.48,
+0.36,
+0.7
+],
+"color": [
+0.3006,
+0.5789,
+0.1781
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row01_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-52.938,
+16.32,
+-12.35
+],
+"size": [
+25.876,
+0.36,
+0.7
+],
+"color": [
+0.2633,
+0.507,
+0.156
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row02_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-92.274,
+17.08,
+-12.35
+],
+"size": [
+15.452,
+0.36,
+0.7
+],
+"color": [
+0.2636,
+0.5077,
+0.1562
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row02_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-61.837,
+17.08,
+-12.35
+],
+"size": [
+43.673,
+0.36,
+0.7
+],
+"color": [
+0.299,
+0.5758,
+0.1772
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row03_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-86.534,
+17.84,
+-12.35
+],
+"size": [
+26.933,
+0.36,
+0.7
+],
+"color": [
+0.2846,
+0.5481,
+0.1686
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row03_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-67.228,
+17.84,
+-12.35
+],
+"size": [
+8.648,
+0.36,
+0.7
+],
+"color": [
+0.2486,
+0.4788,
+0.1473
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row03_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-50.691,
+17.84,
+-12.35
+],
+"size": [
+21.382,
+0.36,
+0.7
+],
+"color": [
+0.2458,
+0.4735,
+0.1457
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row04_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+18.6,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2474,
+0.4765,
+0.1466
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row05_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-81.998,
+19.36,
+-12.35
+],
+"size": [
+36.005,
+0.36,
+0.7
+],
+"color": [
+0.2962,
+0.5705,
+0.1755
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row05_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-51.46,
+19.36,
+-12.35
+],
+"size": [
+22.92,
+0.36,
+0.7
+],
+"color": [
+0.2899,
+0.5583,
+0.1718
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row06_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+20.12,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2471,
+0.4758,
+0.1464
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row07_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+20.88,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2912,
+0.5607,
+0.1725
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row08_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-93.125,
+21.64,
+-12.35
+],
+"size": [
+13.75,
+0.36,
+0.7
+],
+"color": [
+0.3011,
+0.5799,
+0.1784
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row08_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-84.069,
+21.64,
+-12.35
+],
+"size": [
+1.322,
+0.36,
+0.7
+],
+"color": [
+0.2802,
+0.5396,
+0.166
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row08_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-60.975,
+21.64,
+-12.35
+],
+"size": [
+41.951,
+0.36,
+0.7
+],
+"color": [
+0.2603,
+0.5013,
+0.1543
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row09_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+22.4,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2732,
+0.5261,
+0.1619
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row10_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-91.037,
+23.16,
+-12.35
+],
+"size": [
+17.926,
+0.36,
+0.7
+],
+"color": [
+0.2461,
+0.4739,
+0.1458
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row10_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-60.574,
+23.16,
+-12.35
+],
+"size": [
+41.148,
+0.36,
+0.7
+],
+"color": [
+0.2385,
+0.4594,
+0.1413
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row11_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-82.381,
+23.92,
+-12.35
+],
+"size": [
+35.238,
+0.36,
+0.7
+],
+"color": [
+0.3005,
+0.5788,
+0.1781
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row11_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-61.389,
+23.92,
+-12.35
+],
+"size": [
+3.576,
+0.36,
+0.7
+],
+"color": [
+0.2797,
+0.5387,
+0.1657
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row11_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-49.208,
+23.92,
+-12.35
+],
+"size": [
+18.416,
+0.36,
+0.7
+],
+"color": [
+0.2717,
+0.5233,
+0.161
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row12_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+24.68,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2981,
+0.5741,
+0.1767
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row13_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-90.716,
+25.44,
+-12.35
+],
+"size": [
+18.568,
+0.36,
+0.7
+],
+"color": [
+0.2657,
+0.5117,
+0.1575
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row13_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-66.938,
+25.44,
+-12.35
+],
+"size": [
+26.596,
+0.36,
+0.7
+],
+"color": [
+0.2941,
+0.5664,
+0.1743
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row13_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-46.057,
+25.44,
+-12.35
+],
+"size": [
+12.113,
+0.36,
+0.7
+],
+"color": [
+0.2911,
+0.5607,
+0.1725
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row14_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+26.2,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2513,
+0.4839,
+0.1489
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row15_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-95.516,
+26.96,
+-12.35
+],
+"size": [
+8.969,
+0.36,
+0.7
+],
+"color": [
+0.2539,
+0.489,
+0.1505
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row15_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-65.251,
+26.96,
+-12.35
+],
+"size": [
+50.503,
+0.36,
+0.7
+],
+"color": [
+0.2566,
+0.4942,
+0.152
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row16_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-94.466,
+27.72,
+-12.35
+],
+"size": [
+11.068,
+0.36,
+0.7
+],
+"color": [
+0.2532,
+0.4876,
+0.15
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row16_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-85.235,
+27.72,
+-12.35
+],
+"size": [
+6.089,
+0.36,
+0.7
+],
+"color": [
+0.2756,
+0.5308,
+0.1633
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row16_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-60.69,
+27.72,
+-12.35
+],
+"size": [
+41.379,
+0.36,
+0.7
+],
+"color": [
+0.2544,
+0.49,
+0.1508
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row17_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-91.619,
+28.48,
+-12.35
+],
+"size": [
+16.762,
+0.36,
+0.7
+],
+"color": [
+0.2648,
+0.5099,
+0.1569
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row17_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-72.873,
+28.48,
+-12.35
+],
+"size": [
+18.757,
+0.36,
+0.7
+],
+"color": [
+0.2461,
+0.474,
+0.1458
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row17_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-51.004,
+28.48,
+-12.35
+],
+"size": [
+22.008,
+0.36,
+0.7
+],
+"color": [
+0.2966,
+0.5712,
+0.1757
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row18_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+29.24,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2605,
+0.5018,
+0.1544
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row19_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+30.0,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2673,
+0.5148,
+0.1584
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row20_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-91.131,
+30.76,
+-12.35
+],
+"size": [
+17.739,
+0.36,
+0.7
+],
+"color": [
+0.2754,
+0.5304,
+0.1632
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row20_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-78.323,
+30.76,
+-12.35
+],
+"size": [
+7.068,
+0.36,
+0.7
+],
+"color": [
+0.2962,
+0.5705,
+0.1755
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row20_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-56.732,
+30.76,
+-12.35
+],
+"size": [
+33.464,
+0.36,
+0.7
+],
+"color": [
+0.2649,
+0.5101,
+0.157
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row21_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-94.37,
+31.52,
+-12.35
+],
+"size": [
+11.26,
+0.36,
+0.7
+],
+"color": [
+0.2971,
+0.5721,
+0.176
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row21_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-66.262,
+31.52,
+-12.35
+],
+"size": [
+43.095,
+0.36,
+0.7
+],
+"color": [
+0.2701,
+0.5202,
+0.1601
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row21_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-41.734,
+31.52,
+-12.35
+],
+"size": [
+3.468,
+0.36,
+0.7
+],
+"color": [
+0.2721,
+0.524,
+0.1612
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row22_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-98.604,
+32.28,
+-12.35
+],
+"size": [
+2.792,
+0.36,
+0.7
+],
+"color": [
+0.2715,
+0.5229,
+0.1609
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row22_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-94.714,
+32.28,
+-12.35
+],
+"size": [
+2.069,
+0.36,
+0.7
+],
+"color": [
+0.2388,
+0.4599,
+0.1415
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row22_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-66.097,
+32.28,
+-12.35
+],
+"size": [
+52.194,
+0.36,
+0.7
+],
+"color": [
+0.2661,
+0.5125,
+0.1577
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row23_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-97.793,
+33.04,
+-12.35
+],
+"size": [
+4.414,
+0.36,
+0.7
+],
+"color": [
+0.2495,
+0.4805,
+0.1478
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row23_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-86.022,
+33.04,
+-12.35
+],
+"size": [
+17.003,
+0.36,
+0.7
+],
+"color": [
+0.2379,
+0.4581,
+0.141
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row23_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-58.302,
+33.04,
+-12.35
+],
+"size": [
+36.604,
+0.36,
+0.7
+],
+"color": [
+0.2894,
+0.5573,
+0.1715
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row24_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+33.8,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2488,
+0.4791,
+0.1474
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row25_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-89.034,
+34.56,
+-12.35
+],
+"size": [
+21.931,
+0.36,
+0.7
+],
+"color": [
+0.2683,
+0.5167,
+0.159
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row25_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-58.274,
+34.56,
+-12.35
+],
+"size": [
+36.549,
+0.36,
+0.7
+],
+"color": [
+0.2846,
+0.5481,
+0.1686
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row26_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+35.32,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2737,
+0.527,
+0.1622
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row27_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-93.003,
+36.08,
+-12.35
+],
+"size": [
+13.994,
+0.36,
+0.7
+],
+"color": [
+0.2587,
+0.4983,
+0.1533
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row27_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-62.653,
+36.08,
+-12.35
+],
+"size": [
+45.306,
+0.36,
+0.7
+],
+"color": [
+0.2712,
+0.5223,
+0.1607
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row28_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+36.84,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2736,
+0.5269,
+0.1621
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row29_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-77.802,
+37.6,
+-12.35
+],
+"size": [
+44.396,
+0.36,
+0.7
+],
+"color": [
+0.2884,
+0.5555,
+0.1709
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row29_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-47.072,
+37.6,
+-12.35
+],
+"size": [
+14.143,
+0.36,
+0.7
+],
+"color": [
+0.2445,
+0.4708,
+0.1449
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row30_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-72.531,
+38.36,
+-12.35
+],
+"size": [
+54.938,
+0.36,
+0.7
+],
+"color": [
+0.2739,
+0.5275,
+0.1623
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row30_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-41.882,
+38.36,
+-12.35
+],
+"size": [
+3.763,
+0.36,
+0.7
+],
+"color": [
+0.2537,
+0.4886,
+0.1503
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row31_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+39.12,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2555,
+0.4922,
+0.1514
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row32_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+39.88,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2876,
+0.554,
+0.1705
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row33_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+40.64,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2705,
+0.521,
+0.1603
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row34_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-98.152,
+41.4,
+-12.35
+],
+"size": [
+3.697,
+0.36,
+0.7
+],
+"color": [
+0.274,
+0.5277,
+0.1624
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row34_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-67.51,
+41.4,
+-12.35
+],
+"size": [
+55.02,
+0.36,
+0.7
+],
+"color": [
+0.2868,
+0.5524,
+0.17
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row35_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-77.599,
+42.16,
+-12.35
+],
+"size": [
+44.802,
+0.36,
+0.7
+],
+"color": [
+0.2967,
+0.5715,
+0.1758
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row35_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-47.152,
+42.16,
+-12.35
+],
+"size": [
+14.304,
+0.36,
+0.7
+],
+"color": [
+0.2663,
+0.5129,
+0.1578
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row36_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-76.79,
+42.92,
+-12.35
+],
+"size": [
+46.42,
+0.36,
+0.7
+],
+"color": [
+0.2773,
+0.534,
+0.1643
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row36_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-51.936,
+42.92,
+-12.35
+],
+"size": [
+1.846,
+0.36,
+0.7
+],
+"color": [
+0.2704,
+0.5207,
+0.1602
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row36_2",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-44.834,
+42.92,
+-12.35
+],
+"size": [
+9.668,
+0.36,
+0.7
+],
+"color": [
+0.2708,
+0.5215,
+0.1605
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row37_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-70.0,
+43.68,
+-12.35
+],
+"size": [
+60.0,
+0.36,
+0.7
+],
+"color": [
+0.2825,
+0.5441,
+0.1674
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row38_0",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-75.309,
+44.44,
+-12.35
+],
+"size": [
+49.382,
+0.36,
+0.7
+],
+"color": [
+0.2669,
+0.5141,
+0.1582
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "soy_row38_1",
+"group": "farm/soy/rows",
+"kind": "crop",
+"position": [
+-44.594,
+44.44,
+-12.35
+],
+"size": [
+9.188,
+0.36,
+0.7
+],
+"color": [
+0.2722,
+0.5242,
+0.1613
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_000",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-87.425,
+26.68,
+-12.073
+],
+"size": [
+0.122,
+0.122,
+0.146
+],
+"color": [
+0.4178,
+0.6167,
+0.1989
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_001",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-86.07,
+26.618,
+-12.077
+],
+"size": [
+0.128,
+0.128,
+0.153
+],
+"color": [
+0.4645,
+0.6857,
+0.2212
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_002",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-48.868,
+28.972,
+-12.068
+],
+"size": [
+0.113,
+0.113,
+0.136
+],
+"color": [
+0.4401,
+0.6496,
+0.2096
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_003",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-75.819,
+40.375,
+-12.087
+],
+"size": [
+0.144,
+0.144,
+0.173
+],
+"color": [
+0.458,
+0.676,
+0.2181
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_004",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-92.31,
+16.813,
+-12.061
+],
+"size": [
+0.101,
+0.101,
+0.122
+],
+"color": [
+0.4646,
+0.6858,
+0.2212
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_005",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-96.781,
+28.123,
+-12.073
+],
+"size": [
+0.121,
+0.121,
+0.146
+],
+"color": [
+0.3958,
+0.5842,
+0.1885
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_006",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-73.689,
+31.256,
+-12.056
+],
+"size": [
+0.094,
+0.094,
+0.113
+],
+"color": [
+0.426,
+0.6289,
+0.2029
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_007",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-87.975,
+43.191,
+-12.079
+],
+"size": [
+0.132,
+0.132,
+0.159
+],
+"color": [
+0.4647,
+0.686,
+0.2213
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_008",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-45.317,
+41.029,
+-12.1
+],
+"size": [
+0.166,
+0.166,
+0.2
+],
+"color": [
+0.4543,
+0.6706,
+0.2163
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_009",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-77.875,
+24.957,
+-12.096
+],
+"size": [
+0.16,
+0.16,
+0.192
+],
+"color": [
+0.3834,
+0.566,
+0.1826
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_010",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-62.857,
+31.939,
+-12.057
+],
+"size": [
+0.095,
+0.095,
+0.114
+],
+"color": [
+0.3819,
+0.5637,
+0.1818
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_011",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-69.587,
+30.42,
+-12.071
+],
+"size": [
+0.119,
+0.119,
+0.143
+],
+"color": [
+0.4142,
+0.6114,
+0.1972
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_012",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-66.844,
+29.546,
+-12.096
+],
+"size": [
+0.16,
+0.16,
+0.192
+],
+"color": [
+0.3769,
+0.5564,
+0.1795
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_013",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-59.716,
+34.277,
+-12.092
+],
+"size": [
+0.154,
+0.154,
+0.185
+],
+"color": [
+0.3939,
+0.5814,
+0.1876
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_014",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-75.448,
+30.46,
+-12.07
+],
+"size": [
+0.116,
+0.116,
+0.14
+],
+"color": [
+0.377,
+0.5565,
+0.1795
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_015",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-74.066,
+25.839,
+-12.095
+],
+"size": [
+0.159,
+0.159,
+0.19
+],
+"color": [
+0.4371,
+0.6452,
+0.2081
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_016",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-73.376,
+38.022,
+-12.085
+],
+"size": [
+0.141,
+0.141,
+0.17
+],
+"color": [
+0.4486,
+0.6622,
+0.2136
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_017",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-60.787,
+23.488,
+-12.096
+],
+"size": [
+0.16,
+0.16,
+0.192
+],
+"color": [
+0.46,
+0.6791,
+0.2191
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_018",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-93.584,
+32.008,
+-12.065
+],
+"size": [
+0.108,
+0.108,
+0.13
+],
+"color": [
+0.3852,
+0.5686,
+0.1834
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_019",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-85.971,
+30.308,
+-12.05
+],
+"size": [
+0.083,
+0.083,
+0.1
+],
+"color": [
+0.4418,
+0.6522,
+0.2104
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_020",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-41.932,
+27.367,
+-12.103
+],
+"size": [
+0.172,
+0.172,
+0.207
+],
+"color": [
+0.4362,
+0.6438,
+0.2077
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_021",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-74.962,
+38.011,
+-12.062
+],
+"size": [
+0.103,
+0.103,
+0.124
+],
+"color": [
+0.384,
+0.5669,
+0.1829
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_022",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-70.326,
+34.119,
+-12.095
+],
+"size": [
+0.159,
+0.159,
+0.19
+],
+"color": [
+0.4586,
+0.677,
+0.2184
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_023",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-47.226,
+16.027,
+-12.112
+],
+"size": [
+0.186,
+0.186,
+0.224
+],
+"color": [
+0.4671,
+0.6896,
+0.2224
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_024",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-86.307,
+36.533,
+-12.098
+],
+"size": [
+0.164,
+0.164,
+0.196
+],
+"color": [
+0.3917,
+0.5783,
+0.1865
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_025",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-96.087,
+37.92,
+-12.109
+],
+"size": [
+0.182,
+0.182,
+0.218
+],
+"color": [
+0.4656,
+0.6873,
+0.2217
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_026",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-91.266,
+37.972,
+-12.086
+],
+"size": [
+0.144,
+0.144,
+0.172
+],
+"color": [
+0.4097,
+0.6049,
+0.1951
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_027",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-64.464,
+42.648,
+-12.112
+],
+"size": [
+0.187,
+0.187,
+0.224
+],
+"color": [
+0.4187,
+0.6181,
+0.1994
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_028",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-74.249,
+40.358,
+-12.08
+],
+"size": [
+0.134,
+0.134,
+0.16
+],
+"color": [
+0.4694,
+0.6929,
+0.2235
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_029",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-55.868,
+23.534,
+-12.067
+],
+"size": [
+0.111,
+0.111,
+0.133
+],
+"color": [
+0.4535,
+0.6695,
+0.216
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_030",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-50.288,
+27.287,
+-12.104
+],
+"size": [
+0.173,
+0.173,
+0.208
+],
+"color": [
+0.3859,
+0.5696,
+0.1838
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_031",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-62.649,
+39.446,
+-12.054
+],
+"size": [
+0.089,
+0.089,
+0.107
+],
+"color": [
+0.4131,
+0.6098,
+0.1967
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_032",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-85.399,
+29.581,
+-12.112
+],
+"size": [
+0.187,
+0.187,
+0.225
+],
+"color": [
+0.4216,
+0.6223,
+0.2007
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_033",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-90.974,
+19.676,
+-12.098
+],
+"size": [
+0.163,
+0.163,
+0.196
+],
+"color": [
+0.4038,
+0.5961,
+0.1923
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_034",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-95.275,
+25.798,
+-12.087
+],
+"size": [
+0.145,
+0.145,
+0.174
+],
+"color": [
+0.3893,
+0.5747,
+0.1854
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_035",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-95.389,
+35.78,
+-12.076
+],
+"size": [
+0.127,
+0.127,
+0.152
+],
+"color": [
+0.4017,
+0.593,
+0.1913
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_036",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-44.128,
+43.945,
+-12.111
+],
+"size": [
+0.186,
+0.186,
+0.223
+],
+"color": [
+0.4424,
+0.6531,
+0.2107
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_037",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-76.938,
+43.181,
+-12.073
+],
+"size": [
+0.122,
+0.122,
+0.147
+],
+"color": [
+0.3716,
+0.5485,
+0.1769
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_038",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-49.5,
+34.289,
+-12.078
+],
+"size": [
+0.13,
+0.13,
+0.156
+],
+"color": [
+0.4254,
+0.628,
+0.2026
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_039",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-52.608,
+41.875,
+-12.083
+],
+"size": [
+0.139,
+0.139,
+0.166
+],
+"color": [
+0.414,
+0.6111,
+0.1971
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_040",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-73.722,
+28.747,
+-12.072
+],
+"size": [
+0.12,
+0.12,
+0.144
+],
+"color": [
+0.3714,
+0.5483,
+0.1769
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_041",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-56.997,
+35.022,
+-12.114
+],
+"size": [
+0.19,
+0.19,
+0.228
+],
+"color": [
+0.403,
+0.5949,
+0.1919
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_042",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-97.436,
+41.755,
+-12.089
+],
+"size": [
+0.148,
+0.148,
+0.177
+],
+"color": [
+0.4325,
+0.6384,
+0.2059
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_043",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-94.131,
+16.683,
+-12.11
+],
+"size": [
+0.184,
+0.184,
+0.221
+],
+"color": [
+0.4212,
+0.6218,
+0.2006
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_044",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-96.083,
+24.271,
+-12.063
+],
+"size": [
+0.105,
+0.105,
+0.126
+],
+"color": [
+0.3761,
+0.5552,
+0.1791
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_045",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-79.425,
+31.231,
+-12.068
+],
+"size": [
+0.113,
+0.113,
+0.136
+],
+"color": [
+0.4689,
+0.6922,
+0.2233
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_046",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-84.368,
+35.6,
+-12.049
+],
+"size": [
+0.082,
+0.082,
+0.099
+],
+"color": [
+0.4491,
+0.6629,
+0.2138
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_047",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-95.979,
+41.888,
+-12.064
+],
+"size": [
+0.107,
+0.107,
+0.128
+],
+"color": [
+0.4675,
+0.6902,
+0.2226
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_048",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-53.688,
+19.016,
+-12.102
+],
+"size": [
+0.171,
+0.171,
+0.205
+],
+"color": [
+0.3802,
+0.5612,
+0.181
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_049",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-87.437,
+27.225,
+-12.059
+],
+"size": [
+0.098,
+0.098,
+0.118
+],
+"color": [
+0.3964,
+0.5851,
+0.1887
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_050",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-71.533,
+21.927,
+-12.116
+],
+"size": [
+0.194,
+0.194,
+0.232
+],
+"color": [
+0.3736,
+0.5515,
+0.1779
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_051",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-58.431,
+38.044,
+-12.06
+],
+"size": [
+0.1,
+0.1,
+0.12
+],
+"color": [
+0.4481,
+0.6615,
+0.2134
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_052",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-53.888,
+21.179,
+-12.07
+],
+"size": [
+0.117,
+0.117,
+0.141
+],
+"color": [
+0.3969,
+0.5858,
+0.189
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_053",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-97.511,
+44.015,
+-12.097
+],
+"size": [
+0.161,
+0.161,
+0.194
+],
+"color": [
+0.3827,
+0.5649,
+0.1822
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_054",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-75.994,
+34.232,
+-12.053
+],
+"size": [
+0.089,
+0.089,
+0.107
+],
+"color": [
+0.4122,
+0.6084,
+0.1963
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_055",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-93.09,
+27.405,
+-12.109
+],
+"size": [
+0.182,
+0.182,
+0.218
+],
+"color": [
+0.4615,
+0.6812,
+0.2197
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_056",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-52.819,
+21.276,
+-12.051
+],
+"size": [
+0.085,
+0.085,
+0.102
+],
+"color": [
+0.4522,
+0.6675,
+0.2153
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_057",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-74.154,
+41.749,
+-12.084
+],
+"size": [
+0.141,
+0.141,
+0.169
+],
+"color": [
+0.3957,
+0.5841,
+0.1884
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_058",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-98.266,
+31.881,
+-12.083
+],
+"size": [
+0.139,
+0.139,
+0.167
+],
+"color": [
+0.3847,
+0.5678,
+0.1832
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_059",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-43.274,
+36.493,
+-12.108
+],
+"size": [
+0.179,
+0.179,
+0.215
+],
+"color": [
+0.4623,
+0.6824,
+0.2201
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_060",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-73.742,
+22.836,
+-12.118
+],
+"size": [
+0.196,
+0.196,
+0.235
+],
+"color": [
+0.4271,
+0.6305,
+0.2034
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_061",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-63.277,
+28.961,
+-12.104
+],
+"size": [
+0.173,
+0.173,
+0.208
+],
+"color": [
+0.4402,
+0.6498,
+0.2096
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_062",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-73.737,
+38.035,
+-12.067
+],
+"size": [
+0.112,
+0.112,
+0.135
+],
+"color": [
+0.3786,
+0.5589,
+0.1803
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_063",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-50.818,
+27.241,
+-12.111
+],
+"size": [
+0.186,
+0.186,
+0.223
+],
+"color": [
+0.3754,
+0.5542,
+0.1788
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_064",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-55.472,
+27.357,
+-12.096
+],
+"size": [
+0.16,
+0.16,
+0.192
+],
+"color": [
+0.439,
+0.648,
+0.209
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_065",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-97.335,
+31.984,
+-12.061
+],
+"size": [
+0.102,
+0.102,
+0.122
+],
+"color": [
+0.4125,
+0.6089,
+0.1964
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_066",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-78.42,
+25.762,
+-12.068
+],
+"size": [
+0.114,
+0.114,
+0.136
+],
+"color": [
+0.3769,
+0.5564,
+0.1795
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_067",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-66.764,
+28.864,
+-12.062
+],
+"size": [
+0.103,
+0.103,
+0.124
+],
+"color": [
+0.4642,
+0.6852,
+0.221
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_068",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-57.236,
+27.337,
+-12.103
+],
+"size": [
+0.171,
+0.171,
+0.205
+],
+"color": [
+0.4336,
+0.64,
+0.2065
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_069",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-61.538,
+38.738,
+-12.105
+],
+"size": [
+0.175,
+0.175,
+0.21
+],
+"color": [
+0.4504,
+0.6649,
+0.2145
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_070",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-81.934,
+19.717,
+-12.066
+],
+"size": [
+0.109,
+0.109,
+0.131
+],
+"color": [
+0.378,
+0.5581,
+0.18
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_071",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-77.597,
+44.073,
+-12.073
+],
+"size": [
+0.121,
+0.121,
+0.146
+],
+"color": [
+0.4559,
+0.673,
+0.2171
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_072",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-79.814,
+42.589,
+-12.068
+],
+"size": [
+0.113,
+0.113,
+0.135
+],
+"color": [
+0.3763,
+0.5555,
+0.1792
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_073",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-85.629,
+28.153,
+-12.071
+],
+"size": [
+0.118,
+0.118,
+0.141
+],
+"color": [
+0.4566,
+0.674,
+0.2174
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_074",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-43.849,
+41.826,
+-12.062
+],
+"size": [
+0.103,
+0.103,
+0.124
+],
+"color": [
+0.4153,
+0.6131,
+0.1978
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_075",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-82.963,
+38.762,
+-12.103
+],
+"size": [
+0.171,
+0.171,
+0.205
+],
+"color": [
+0.4038,
+0.5961,
+0.1923
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_076",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-42.13,
+29.7,
+-12.069
+],
+"size": [
+0.116,
+0.116,
+0.139
+],
+"color": [
+0.4253,
+0.6279,
+0.2025
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_077",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-88.592,
+33.303,
+-12.086
+],
+"size": [
+0.144,
+0.144,
+0.173
+],
+"color": [
+0.463,
+0.6835,
+0.2205
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_078",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-96.36,
+28.753,
+-12.069
+],
+"size": [
+0.115,
+0.115,
+0.138
+],
+"color": [
+0.3966,
+0.5855,
+0.1889
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_079",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-62.004,
+22.081,
+-12.055
+],
+"size": [
+0.092,
+0.092,
+0.111
+],
+"color": [
+0.3826,
+0.5648,
+0.1822
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_080",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-65.704,
+15.933,
+-12.08
+],
+"size": [
+0.133,
+0.133,
+0.159
+],
+"color": [
+0.4227,
+0.624,
+0.2013
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_081",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-43.001,
+24.241,
+-12.11
+],
+"size": [
+0.183,
+0.183,
+0.22
+],
+"color": [
+0.3936,
+0.5811,
+0.1874
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_082",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-51.317,
+21.236,
+-12.053
+],
+"size": [
+0.089,
+0.089,
+0.107
+],
+"color": [
+0.3806,
+0.5619,
+0.1813
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_083",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-90.2,
+18.295,
+-12.116
+],
+"size": [
+0.194,
+0.194,
+0.233
+],
+"color": [
+0.3859,
+0.5696,
+0.1837
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_084",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-41.353,
+19.648,
+-12.103
+],
+"size": [
+0.172,
+0.172,
+0.206
+],
+"color": [
+0.3747,
+0.5531,
+0.1784
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_085",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-54.01,
+26.551,
+-12.113
+],
+"size": [
+0.189,
+0.189,
+0.227
+],
+"color": [
+0.3899,
+0.5756,
+0.1857
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_086",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-49.11,
+30.498,
+-12.07
+],
+"size": [
+0.117,
+0.117,
+0.14
+],
+"color": [
+0.401,
+0.592,
+0.191
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_087",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-63.641,
+18.278,
+-12.116
+],
+"size": [
+0.194,
+0.194,
+0.232
+],
+"color": [
+0.4003,
+0.591,
+0.1906
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_088",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-62.72,
+25.764,
+-12.054
+],
+"size": [
+0.09,
+0.09,
+0.108
+],
+"color": [
+0.4462,
+0.6586,
+0.2125
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "weed_089",
+"group": "farm/soy/weeds",
+"kind": "weed",
+"position": [
+-88.919,
+27.238,
+-12.048
+],
+"size": [
+0.08,
+0.08,
+0.096
+],
+"color": [
+0.3988,
+0.5887,
+0.1899
+],
+"collidable": false,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t00_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+37.269,
+-79.292,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3,
+0.22,
+0.14
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t00_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+37.269,
+-79.292,
+-16.2
+],
+"size": [
+2.185,
+2.185,
+2.6
+],
+"color": [
+0.1661,
+0.3691,
+0.1292
+],
+"collidable": true,
+"yaw_deg": 63.63
+},
+{
+"name": "tree_r0_t01_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+40.741,
+-79.213,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.289,
+0.2119,
+0.1349
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t01_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+40.741,
+-79.213,
+-16.2
+],
+"size": [
+2.739,
+2.739,
+2.6
+],
+"color": [
+0.1592,
+0.3537,
+0.1238
+],
+"collidable": true,
+"yaw_deg": 70.9
+},
+{
+"name": "tree_r0_t02_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+44.282,
+-79.163,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.282,
+0.2068,
+0.1316
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t02_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+44.282,
+-79.163,
+-16.2
+],
+"size": [
+2.34,
+2.34,
+2.6
+],
+"color": [
+0.1591,
+0.3535,
+0.1237
+],
+"collidable": true,
+"yaw_deg": 49.01
+},
+{
+"name": "tree_r0_t03_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+47.832,
+-79.185,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3168,
+0.2323,
+0.1478
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t03_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+47.832,
+-79.185,
+-16.2
+],
+"size": [
+2.057,
+2.057,
+2.6
+],
+"color": [
+0.1822,
+0.4049,
+0.1417
+],
+"collidable": true,
+"yaw_deg": 14.93
+},
+{
+"name": "tree_r0_t04_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+51.3,
+-79.236,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2776,
+0.2036,
+0.1296
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t04_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+51.3,
+-79.236,
+-16.2
+],
+"size": [
+2.231,
+2.231,
+2.6
+],
+"color": [
+0.1789,
+0.3976,
+0.1392
+],
+"collidable": true,
+"yaw_deg": 11.19
+},
+{
+"name": "tree_r0_t05_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+54.79,
+-79.161,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3313,
+0.2429,
+0.1546
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t05_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+54.79,
+-79.161,
+-16.2
+],
+"size": [
+2.4,
+2.4,
+2.6
+],
+"color": [
+0.163,
+0.3622,
+0.1268
+],
+"collidable": true,
+"yaw_deg": 44.44
+},
+{
+"name": "tree_r0_t06_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+58.158,
+-79.264,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.323,
+0.2368,
+0.1507
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t06_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+58.158,
+-79.264,
+-16.2
+],
+"size": [
+2.258,
+2.258,
+2.6
+],
+"color": [
+0.1771,
+0.3935,
+0.1377
+],
+"collidable": true,
+"yaw_deg": 22.53
+},
+{
+"name": "tree_r0_t07_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+61.842,
+-79.183,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2996,
+0.2197,
+0.1398
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t07_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+61.842,
+-79.183,
+-16.2
+],
+"size": [
+2.46,
+2.46,
+2.6
+],
+"color": [
+0.1945,
+0.4321,
+0.1512
+],
+"collidable": true,
+"yaw_deg": 85.57
+},
+{
+"name": "tree_r0_t08_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+65.284,
+-79.296,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2923,
+0.2144,
+0.1364
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t08_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+65.284,
+-79.296,
+-16.2
+],
+"size": [
+2.032,
+2.032,
+2.6
+],
+"color": [
+0.1803,
+0.4006,
+0.1402
+],
+"collidable": true,
+"yaw_deg": 68.06
+},
+{
+"name": "tree_r0_t09_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+68.78,
+-79.167,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3135,
+0.2299,
+0.1463
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t09_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+68.78,
+-79.167,
+-16.2
+],
+"size": [
+2.145,
+2.145,
+2.6
+],
+"color": [
+0.2008,
+0.4463,
+0.1562
+],
+"collidable": true,
+"yaw_deg": 52.68
+},
+{
+"name": "tree_r0_t10_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+72.248,
+-79.332,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2887,
+0.2117,
+0.1347
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t10_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+72.248,
+-79.332,
+-16.2
+],
+"size": [
+2.278,
+2.278,
+2.6
+],
+"color": [
+0.1944,
+0.4319,
+0.1512
+],
+"collidable": true,
+"yaw_deg": 30.0
+},
+{
+"name": "tree_r0_t11_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+75.822,
+-79.284,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3149,
+0.2309,
+0.1469
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t11_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+75.822,
+-79.284,
+-16.2
+],
+"size": [
+2.555,
+2.555,
+2.6
+],
+"color": [
+0.1859,
+0.4131,
+0.1446
+],
+"collidable": true,
+"yaw_deg": 25.94
+},
+{
+"name": "tree_r0_t12_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+79.313,
+-79.24,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2931,
+0.215,
+0.1368
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t12_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+79.313,
+-79.24,
+-16.2
+],
+"size": [
+2.364,
+2.364,
+2.6
+],
+"color": [
+0.1734,
+0.3854,
+0.1349
+],
+"collidable": true,
+"yaw_deg": 28.31
+},
+{
+"name": "tree_r0_t13_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+82.844,
+-79.269,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2679,
+0.1965,
+0.125
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r0_t13_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+82.844,
+-79.269,
+-16.2
+],
+"size": [
+2.412,
+2.412,
+2.6
+],
+"color": [
+0.164,
+0.3645,
+0.1276
+],
+"collidable": true,
+"yaw_deg": 88.93
+},
+{
+"name": "tree_r1_t00_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+37.259,
+-73.767,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2691,
+0.1973,
+0.1256
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t00_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+37.259,
+-73.767,
+-16.2
+],
+"size": [
+2.15,
+2.15,
+2.6
+],
+"color": [
+0.1904,
+0.4231,
+0.1481
+],
+"collidable": true,
+"yaw_deg": 32.56
+},
+{
+"name": "tree_r1_t01_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+40.775,
+-73.698,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2824,
+0.2071,
+0.1318
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t01_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+40.775,
+-73.698,
+-16.2
+],
+"size": [
+2.163,
+2.163,
+2.6
+],
+"color": [
+0.1655,
+0.3677,
+0.1287
+],
+"collidable": true,
+"yaw_deg": 49.43
+},
+{
+"name": "tree_r1_t02_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+44.238,
+-73.71,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2701,
+0.1981,
+0.126
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t02_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+44.238,
+-73.71,
+-16.2
+],
+"size": [
+2.097,
+2.097,
+2.6
+],
+"color": [
+0.1947,
+0.4328,
+0.1515
+],
+"collidable": true,
+"yaw_deg": 87.58
+},
+{
+"name": "tree_r1_t03_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+47.698,
+-73.818,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3267,
+0.2396,
+0.1525
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t03_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+47.698,
+-73.818,
+-16.2
+],
+"size": [
+2.441,
+2.441,
+2.6
+],
+"color": [
+0.1874,
+0.4164,
+0.1457
+],
+"collidable": true,
+"yaw_deg": 49.7
+},
+{
+"name": "tree_r1_t04_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+51.348,
+-73.667,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2843,
+0.2085,
+0.1327
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t04_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+51.348,
+-73.667,
+-16.2
+],
+"size": [
+2.369,
+2.369,
+2.6
+],
+"color": [
+0.1689,
+0.3753,
+0.1313
+],
+"collidable": true,
+"yaw_deg": 10.57
+},
+{
+"name": "tree_r1_t05_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+54.75,
+-73.707,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2851,
+0.2091,
+0.133
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t05_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+54.75,
+-73.707,
+-16.2
+],
+"size": [
+2.407,
+2.407,
+2.6
+],
+"color": [
+0.1782,
+0.3961,
+0.1386
+],
+"collidable": true,
+"yaw_deg": 24.61
+},
+{
+"name": "tree_r1_t06_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+58.346,
+-73.801,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2753,
+0.2019,
+0.1285
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t06_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+58.346,
+-73.801,
+-16.2
+],
+"size": [
+2.441,
+2.441,
+2.6
+],
+"color": [
+0.1777,
+0.3948,
+0.1382
+],
+"collidable": true,
+"yaw_deg": 34.52
+},
+{
+"name": "tree_r1_t07_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+61.752,
+-73.674,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.283,
+0.2075,
+0.132
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t07_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+61.752,
+-73.674,
+-16.2
+],
+"size": [
+2.691,
+2.691,
+2.6
+],
+"color": [
+0.1999,
+0.4443,
+0.1555
+],
+"collidable": true,
+"yaw_deg": 24.86
+},
+{
+"name": "tree_r1_t08_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+65.233,
+-73.663,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.334,
+0.245,
+0.1559
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t08_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+65.233,
+-73.663,
+-16.2
+],
+"size": [
+2.406,
+2.406,
+2.6
+],
+"color": [
+0.182,
+0.4045,
+0.1416
+],
+"collidable": true,
+"yaw_deg": 73.85
+},
+{
+"name": "tree_r1_t09_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+68.71,
+-73.733,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2816,
+0.2065,
+0.1314
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t09_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+68.71,
+-73.733,
+-16.2
+],
+"size": [
+2.799,
+2.799,
+2.6
+],
+"color": [
+0.2001,
+0.4447,
+0.1556
+],
+"collidable": true,
+"yaw_deg": 44.07
+},
+{
+"name": "tree_r1_t10_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+72.258,
+-73.781,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2863,
+0.2099,
+0.1336
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t10_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+72.258,
+-73.781,
+-16.2
+],
+"size": [
+2.442,
+2.442,
+2.6
+],
+"color": [
+0.1738,
+0.3862,
+0.1352
+],
+"collidable": true,
+"yaw_deg": 48.91
+},
+{
+"name": "tree_r1_t11_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+75.714,
+-73.812,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2641,
+0.1937,
+0.1232
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t11_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+75.714,
+-73.812,
+-16.2
+],
+"size": [
+2.558,
+2.558,
+2.6
+],
+"color": [
+0.1749,
+0.3886,
+0.136
+],
+"collidable": true,
+"yaw_deg": 51.46
+},
+{
+"name": "tree_r1_t12_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+79.305,
+-73.841,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2982,
+0.2187,
+0.1391
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t12_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+79.305,
+-73.841,
+-16.2
+],
+"size": [
+2.596,
+2.596,
+2.6
+],
+"color": [
+0.1801,
+0.4003,
+0.1401
+],
+"collidable": true,
+"yaw_deg": 63.47
+},
+{
+"name": "tree_r1_t13_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+82.727,
+-73.717,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2785,
+0.2042,
+0.13
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r1_t13_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+82.727,
+-73.717,
+-16.2
+],
+"size": [
+2.657,
+2.657,
+2.6
+],
+"color": [
+0.1802,
+0.4005,
+0.1402
+],
+"collidable": true,
+"yaw_deg": 88.27
+},
+{
+"name": "tree_r2_t00_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+37.157,
+-68.25,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2644,
+0.1939,
+0.1234
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t00_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+37.157,
+-68.25,
+-16.2
+],
+"size": [
+2.472,
+2.472,
+2.6
+],
+"color": [
+0.1698,
+0.3774,
+0.1321
+],
+"collidable": true,
+"yaw_deg": 78.27
+},
+{
+"name": "tree_r2_t01_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+40.738,
+-68.245,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2705,
+0.1983,
+0.1262
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t01_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+40.738,
+-68.245,
+-16.2
+],
+"size": [
+2.366,
+2.366,
+2.6
+],
+"color": [
+0.1757,
+0.3904,
+0.1366
+],
+"collidable": true,
+"yaw_deg": 65.02
+},
+{
+"name": "tree_r2_t02_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+44.281,
+-68.319,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.267,
+0.1958,
+0.1246
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t02_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+44.281,
+-68.319,
+-16.2
+],
+"size": [
+2.376,
+2.376,
+2.6
+],
+"color": [
+0.1594,
+0.3542,
+0.124
+],
+"collidable": true,
+"yaw_deg": 87.23
+},
+{
+"name": "tree_r2_t03_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+47.789,
+-68.22,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2859,
+0.2097,
+0.1334
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t03_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+47.789,
+-68.22,
+-16.2
+],
+"size": [
+2.681,
+2.681,
+2.6
+],
+"color": [
+0.1685,
+0.3743,
+0.131
+],
+"collidable": true,
+"yaw_deg": 76.71
+},
+{
+"name": "tree_r2_t04_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+51.226,
+-68.287,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3062,
+0.2245,
+0.1429
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t04_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+51.226,
+-68.287,
+-16.2
+],
+"size": [
+2.575,
+2.575,
+2.6
+],
+"color": [
+0.1813,
+0.4028,
+0.141
+],
+"collidable": true,
+"yaw_deg": 68.35
+},
+{
+"name": "tree_r2_t05_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+54.657,
+-68.336,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.318,
+0.2332,
+0.1484
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t05_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+54.657,
+-68.336,
+-16.2
+],
+"size": [
+2.505,
+2.505,
+2.6
+],
+"color": [
+0.1868,
+0.4151,
+0.1453
+],
+"collidable": true,
+"yaw_deg": 82.88
+},
+{
+"name": "tree_r2_t06_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+58.299,
+-68.263,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3156,
+0.2314,
+0.1473
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t06_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+58.299,
+-68.263,
+-16.2
+],
+"size": [
+2.079,
+2.079,
+2.6
+],
+"color": [
+0.1964,
+0.4364,
+0.1527
+],
+"collidable": true,
+"yaw_deg": 57.04
+},
+{
+"name": "tree_r2_t07_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+61.739,
+-68.211,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.292,
+0.2142,
+0.1363
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t07_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+61.739,
+-68.211,
+-16.2
+],
+"size": [
+2.723,
+2.723,
+2.6
+],
+"color": [
+0.1725,
+0.3833,
+0.1342
+],
+"collidable": true,
+"yaw_deg": 4.14
+},
+{
+"name": "tree_r2_t08_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+65.209,
+-68.275,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3349,
+0.2456,
+0.1563
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t08_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+65.209,
+-68.275,
+-16.2
+],
+"size": [
+2.116,
+2.116,
+2.6
+],
+"color": [
+0.1649,
+0.3663,
+0.1282
+],
+"collidable": true,
+"yaw_deg": 47.8
+},
+{
+"name": "tree_r2_t09_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+68.809,
+-68.316,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3161,
+0.2318,
+0.1475
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t09_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+68.809,
+-68.316,
+-16.2
+],
+"size": [
+2.063,
+2.063,
+2.6
+],
+"color": [
+0.1862,
+0.4137,
+0.1448
+],
+"collidable": true,
+"yaw_deg": 78.38
+},
+{
+"name": "tree_r2_t10_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+72.198,
+-68.167,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2672,
+0.1959,
+0.1247
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t10_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+72.198,
+-68.167,
+-16.2
+],
+"size": [
+2.114,
+2.114,
+2.6
+],
+"color": [
+0.1945,
+0.4322,
+0.1513
+],
+"collidable": true,
+"yaw_deg": 41.5
+},
+{
+"name": "tree_r2_t11_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+75.701,
+-68.348,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3282,
+0.2407,
+0.1532
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t11_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+75.701,
+-68.348,
+-16.2
+],
+"size": [
+2.644,
+2.644,
+2.6
+],
+"color": [
+0.1855,
+0.4122,
+0.1443
+],
+"collidable": true,
+"yaw_deg": 81.11
+},
+{
+"name": "tree_r2_t12_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+79.182,
+-68.262,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3168,
+0.2323,
+0.1479
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t12_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+79.182,
+-68.262,
+-16.2
+],
+"size": [
+2.276,
+2.276,
+2.6
+],
+"color": [
+0.1935,
+0.43,
+0.1505
+],
+"collidable": true,
+"yaw_deg": 52.88
+},
+{
+"name": "tree_r2_t13_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+82.735,
+-68.3,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.274,
+0.201,
+0.1279
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r2_t13_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+82.735,
+-68.3,
+-16.2
+],
+"size": [
+2.676,
+2.676,
+2.6
+],
+"color": [
+0.181,
+0.4023,
+0.1408
+],
+"collidable": true,
+"yaw_deg": 17.93
+},
+{
+"name": "tree_r3_t00_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+37.247,
+-62.803,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3003,
+0.2202,
+0.1401
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t00_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+37.247,
+-62.803,
+-16.2
+],
+"size": [
+2.458,
+2.458,
+2.6
+],
+"color": [
+0.1945,
+0.4322,
+0.1513
+],
+"collidable": true,
+"yaw_deg": 51.73
+},
+{
+"name": "tree_r3_t01_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+40.709,
+-62.654,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3219,
+0.2361,
+0.1502
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t01_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+40.709,
+-62.654,
+-16.2
+],
+"size": [
+2.527,
+2.527,
+2.6
+],
+"color": [
+0.1941,
+0.4313,
+0.151
+],
+"collidable": true,
+"yaw_deg": 24.7
+},
+{
+"name": "tree_r3_t02_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+44.287,
+-62.701,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3061,
+0.2244,
+0.1428
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t02_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+44.287,
+-62.701,
+-16.2
+],
+"size": [
+2.039,
+2.039,
+2.6
+],
+"color": [
+0.197,
+0.4377,
+0.1532
+],
+"collidable": true,
+"yaw_deg": 54.58
+},
+{
+"name": "tree_r3_t03_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+47.831,
+-62.793,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3132,
+0.2297,
+0.1461
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t03_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+47.831,
+-62.793,
+-16.2
+],
+"size": [
+2.639,
+2.639,
+2.6
+],
+"color": [
+0.1884,
+0.4186,
+0.1465
+],
+"collidable": true,
+"yaw_deg": 54.64
+},
+{
+"name": "tree_r3_t04_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+51.277,
+-62.726,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2806,
+0.2057,
+0.1309
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t04_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+51.277,
+-62.726,
+-16.2
+],
+"size": [
+2.542,
+2.542,
+2.6
+],
+"color": [
+0.1597,
+0.355,
+0.1242
+],
+"collidable": true,
+"yaw_deg": 64.88
+},
+{
+"name": "tree_r3_t05_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+54.818,
+-62.724,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2736,
+0.2006,
+0.1277
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t05_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+54.818,
+-62.724,
+-16.2
+],
+"size": [
+2.723,
+2.723,
+2.6
+],
+"color": [
+0.174,
+0.3866,
+0.1353
+],
+"collidable": true,
+"yaw_deg": 58.17
+},
+{
+"name": "tree_r3_t06_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+58.238,
+-62.734,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2716,
+0.1991,
+0.1267
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t06_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+58.238,
+-62.734,
+-16.2
+],
+"size": [
+2.586,
+2.586,
+2.6
+],
+"color": [
+0.1945,
+0.4322,
+0.1513
+],
+"collidable": true,
+"yaw_deg": 8.11
+},
+{
+"name": "tree_r3_t07_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+61.799,
+-62.815,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3042,
+0.2231,
+0.142
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t07_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+61.799,
+-62.815,
+-16.2
+],
+"size": [
+2.106,
+2.106,
+2.6
+],
+"color": [
+0.1855,
+0.4123,
+0.1443
+],
+"collidable": true,
+"yaw_deg": 48.55
+},
+{
+"name": "tree_r3_t08_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+65.256,
+-62.667,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3091,
+0.2267,
+0.1442
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t08_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+65.256,
+-62.667,
+-16.2
+],
+"size": [
+2.664,
+2.664,
+2.6
+],
+"color": [
+0.1878,
+0.4173,
+0.1461
+],
+"collidable": true,
+"yaw_deg": 23.13
+},
+{
+"name": "tree_r3_t09_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+68.746,
+-62.689,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2992,
+0.2194,
+0.1396
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t09_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+68.746,
+-62.689,
+-16.2
+],
+"size": [
+2.597,
+2.597,
+2.6
+],
+"color": [
+0.1585,
+0.3523,
+0.1233
+],
+"collidable": true,
+"yaw_deg": 30.48
+},
+{
+"name": "tree_r3_t10_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+72.343,
+-62.822,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3214,
+0.2357,
+0.15
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t10_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+72.343,
+-62.822,
+-16.2
+],
+"size": [
+2.773,
+2.773,
+2.6
+],
+"color": [
+0.1907,
+0.4238,
+0.1483
+],
+"collidable": true,
+"yaw_deg": 77.41
+},
+{
+"name": "tree_r3_t11_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+75.846,
+-62.657,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3002,
+0.2202,
+0.1401
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t11_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+75.846,
+-62.657,
+-16.2
+],
+"size": [
+2.644,
+2.644,
+2.6
+],
+"color": [
+0.1815,
+0.4034,
+0.1412
+],
+"collidable": true,
+"yaw_deg": 32.92
+},
+{
+"name": "tree_r3_t12_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+79.153,
+-62.743,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3115,
+0.2284,
+0.1454
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t12_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+79.153,
+-62.743,
+-16.2
+],
+"size": [
+2.364,
+2.364,
+2.6
+],
+"color": [
+0.1613,
+0.3583,
+0.1254
+],
+"collidable": true,
+"yaw_deg": 60.55
+},
+{
+"name": "tree_r3_t13_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+82.767,
+-62.686,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.317,
+0.2325,
+0.148
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r3_t13_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+82.767,
+-62.686,
+-16.2
+],
+"size": [
+2.752,
+2.752,
+2.6
+],
+"color": [
+0.1693,
+0.3762,
+0.1317
+],
+"collidable": true,
+"yaw_deg": 9.75
+},
+{
+"name": "tree_r4_t00_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+37.155,
+-57.173,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2694,
+0.1975,
+0.1257
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t00_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+37.155,
+-57.173,
+-16.2
+],
+"size": [
+2.449,
+2.449,
+2.6
+],
+"color": [
+0.1699,
+0.3775,
+0.1321
+],
+"collidable": true,
+"yaw_deg": 82.37
+},
+{
+"name": "tree_r4_t01_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+40.663,
+-57.185,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3165,
+0.2321,
+0.1477
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t01_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+40.663,
+-57.185,
+-16.2
+],
+"size": [
+2.728,
+2.728,
+2.6
+],
+"color": [
+0.1673,
+0.3717,
+0.1301
+],
+"collidable": true,
+"yaw_deg": 27.2
+},
+{
+"name": "tree_r4_t02_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+44.178,
+-57.161,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3173,
+0.2327,
+0.1481
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t02_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+44.178,
+-57.161,
+-16.2
+],
+"size": [
+2.243,
+2.243,
+2.6
+],
+"color": [
+0.2006,
+0.4457,
+0.156
+],
+"collidable": true,
+"yaw_deg": 44.34
+},
+{
+"name": "tree_r4_t03_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+47.827,
+-57.323,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2996,
+0.2197,
+0.1398
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t03_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+47.827,
+-57.323,
+-16.2
+],
+"size": [
+2.363,
+2.363,
+2.6
+],
+"color": [
+0.1749,
+0.3887,
+0.1361
+],
+"collidable": true,
+"yaw_deg": 60.34
+},
+{
+"name": "tree_r4_t04_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+51.339,
+-57.266,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2985,
+0.2189,
+0.1393
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t04_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+51.339,
+-57.266,
+-16.2
+],
+"size": [
+2.594,
+2.594,
+2.6
+],
+"color": [
+0.1879,
+0.4176,
+0.1462
+],
+"collidable": true,
+"yaw_deg": 13.91
+},
+{
+"name": "tree_r4_t05_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+54.67,
+-57.252,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3192,
+0.2341,
+0.149
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t05_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+54.67,
+-57.252,
+-16.2
+],
+"size": [
+2.326,
+2.326,
+2.6
+],
+"color": [
+0.1851,
+0.4112,
+0.1439
+],
+"collidable": true,
+"yaw_deg": 85.64
+},
+{
+"name": "tree_r4_t07_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+61.739,
+-57.16,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3103,
+0.2275,
+0.1448
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t07_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+61.739,
+-57.16,
+-16.2
+],
+"size": [
+2.684,
+2.684,
+2.6
+],
+"color": [
+0.1617,
+0.3594,
+0.1258
+],
+"collidable": true,
+"yaw_deg": 8.94
+},
+{
+"name": "tree_r4_t08_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+65.259,
+-57.154,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2746,
+0.2014,
+0.1282
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t08_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+65.259,
+-57.154,
+-16.2
+],
+"size": [
+2.287,
+2.287,
+2.6
+],
+"color": [
+0.1694,
+0.3764,
+0.1317
+],
+"collidable": true,
+"yaw_deg": 35.83
+},
+{
+"name": "tree_r4_t09_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+68.674,
+-57.18,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3175,
+0.2328,
+0.1482
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t09_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+68.674,
+-57.18,
+-16.2
+],
+"size": [
+2.364,
+2.364,
+2.6
+],
+"color": [
+0.1716,
+0.3812,
+0.1334
+],
+"collidable": true,
+"yaw_deg": 59.65
+},
+{
+"name": "tree_r4_t10_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+72.269,
+-57.346,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3049,
+0.2236,
+0.1423
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t10_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+72.269,
+-57.346,
+-16.2
+],
+"size": [
+2.629,
+2.629,
+2.6
+],
+"color": [
+0.1589,
+0.3532,
+0.1236
+],
+"collidable": true,
+"yaw_deg": 21.92
+},
+{
+"name": "tree_r4_t11_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+75.763,
+-57.336,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2684,
+0.1968,
+0.1252
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t11_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+75.763,
+-57.336,
+-16.2
+],
+"size": [
+2.612,
+2.612,
+2.6
+],
+"color": [
+0.17,
+0.3778,
+0.1322
+],
+"collidable": true,
+"yaw_deg": 18.64
+},
+{
+"name": "tree_r4_t12_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+79.324,
+-57.284,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3124,
+0.2291,
+0.1458
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r4_t12_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+79.324,
+-57.284,
+-16.2
+],
+"size": [
+2.118,
+2.118,
+2.6
+],
+"color": [
+0.1883,
+0.4184,
+0.1465
+],
+"collidable": true,
+"yaw_deg": 81.05
+},
+{
+"name": "tree_r5_t00_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+37.179,
+-51.824,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3127,
+0.2293,
+0.1459
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t00_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+37.179,
+-51.824,
+-16.2
+],
+"size": [
+2.201,
+2.201,
+2.6
+],
+"color": [
+0.171,
+0.3799,
+0.133
+],
+"collidable": true,
+"yaw_deg": 15.7
+},
+{
+"name": "tree_r5_t01_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+40.655,
+-51.847,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3012,
+0.2209,
+0.1406
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t01_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+40.655,
+-51.847,
+-16.2
+],
+"size": [
+2.632,
+2.632,
+2.6
+],
+"color": [
+0.1785,
+0.3966,
+0.1388
+],
+"collidable": true,
+"yaw_deg": 21.41
+},
+{
+"name": "tree_r5_t02_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+44.185,
+-51.84,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2976,
+0.2182,
+0.1389
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t02_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+44.185,
+-51.84,
+-16.2
+],
+"size": [
+2.593,
+2.593,
+2.6
+],
+"color": [
+0.1635,
+0.3634,
+0.1272
+],
+"collidable": true,
+"yaw_deg": 47.35
+},
+{
+"name": "tree_r5_t03_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+47.745,
+-51.694,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3283,
+0.2408,
+0.1532
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t03_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+47.745,
+-51.694,
+-16.2
+],
+"size": [
+2.411,
+2.411,
+2.6
+],
+"color": [
+0.167,
+0.3711,
+0.1299
+],
+"collidable": true,
+"yaw_deg": 9.81
+},
+{
+"name": "tree_r5_t04_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+51.339,
+-51.841,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3344,
+0.2452,
+0.1561
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t04_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+51.339,
+-51.841,
+-16.2
+],
+"size": [
+2.627,
+2.627,
+2.6
+],
+"color": [
+0.1988,
+0.4419,
+0.1547
+],
+"collidable": true,
+"yaw_deg": 78.03
+},
+{
+"name": "tree_r5_t05_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+54.742,
+-51.657,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2653,
+0.1945,
+0.1238
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t05_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+54.742,
+-51.657,
+-16.2
+],
+"size": [
+2.049,
+2.049,
+2.6
+],
+"color": [
+0.1782,
+0.3961,
+0.1386
+],
+"collidable": true,
+"yaw_deg": 43.11
+},
+{
+"name": "tree_r5_t06_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+58.287,
+-51.752,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.323,
+0.2369,
+0.1507
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t06_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+58.287,
+-51.752,
+-16.2
+],
+"size": [
+2.728,
+2.728,
+2.6
+],
+"color": [
+0.2002,
+0.4449,
+0.1557
+],
+"collidable": true,
+"yaw_deg": 6.61
+},
+{
+"name": "tree_r5_t07_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+61.772,
+-51.837,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2964,
+0.2173,
+0.1383
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t07_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+61.772,
+-51.837,
+-16.2
+],
+"size": [
+2.22,
+2.22,
+2.6
+],
+"color": [
+0.17,
+0.3778,
+0.1322
+],
+"collidable": true,
+"yaw_deg": 56.98
+},
+{
+"name": "tree_r5_t08_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+65.215,
+-51.651,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2791,
+0.2047,
+0.1303
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t08_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+65.215,
+-51.651,
+-16.2
+],
+"size": [
+2.424,
+2.424,
+2.6
+],
+"color": [
+0.1992,
+0.4428,
+0.155
+],
+"collidable": true,
+"yaw_deg": 40.83
+},
+{
+"name": "tree_r5_t09_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+68.67,
+-51.71,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2792,
+0.2047,
+0.1303
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t09_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+68.67,
+-51.71,
+-16.2
+],
+"size": [
+2.682,
+2.682,
+2.6
+],
+"color": [
+0.1835,
+0.4078,
+0.1427
+],
+"collidable": true,
+"yaw_deg": 58.58
+},
+{
+"name": "tree_r5_t10_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+72.294,
+-51.807,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2742,
+0.2011,
+0.128
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t10_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+72.294,
+-51.807,
+-16.2
+],
+"size": [
+2.361,
+2.361,
+2.6
+],
+"color": [
+0.181,
+0.4023,
+0.1408
+],
+"collidable": true,
+"yaw_deg": 20.56
+},
+{
+"name": "tree_r5_t11_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+75.741,
+-51.767,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3326,
+0.2439,
+0.1552
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t11_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+75.741,
+-51.767,
+-16.2
+],
+"size": [
+2.076,
+2.076,
+2.6
+],
+"color": [
+0.1641,
+0.3647,
+0.1277
+],
+"collidable": true,
+"yaw_deg": 38.41
+},
+{
+"name": "tree_r5_t12_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+79.225,
+-51.819,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3231,
+0.2369,
+0.1508
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t12_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+79.225,
+-51.819,
+-16.2
+],
+"size": [
+2.738,
+2.738,
+2.6
+],
+"color": [
+0.1804,
+0.4008,
+0.1403
+],
+"collidable": true,
+"yaw_deg": 6.04
+},
+{
+"name": "tree_r5_t13_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+82.669,
+-51.831,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3279,
+0.2404,
+0.153
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r5_t13_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+82.669,
+-51.831,
+-16.2
+],
+"size": [
+2.591,
+2.591,
+2.6
+],
+"color": [
+0.1888,
+0.4195,
+0.1468
+],
+"collidable": true,
+"yaw_deg": 73.06
+},
+{
+"name": "tree_r6_t00_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+37.267,
+-46.238,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2807,
+0.2058,
+0.131
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t00_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+37.267,
+-46.238,
+-16.2
+],
+"size": [
+2.264,
+2.264,
+2.6
+],
+"color": [
+0.1972,
+0.4382,
+0.1534
+],
+"collidable": true,
+"yaw_deg": 11.0
+},
+{
+"name": "tree_r6_t01_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+40.783,
+-46.2,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.299,
+0.2193,
+0.1395
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t01_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+40.783,
+-46.2,
+-16.2
+],
+"size": [
+2.694,
+2.694,
+2.6
+],
+"color": [
+0.1595,
+0.3544,
+0.124
+],
+"collidable": true,
+"yaw_deg": 64.9
+},
+{
+"name": "tree_r6_t02_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+44.27,
+-46.28,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2643,
+0.1938,
+0.1233
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t02_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+44.27,
+-46.28,
+-16.2
+],
+"size": [
+2.462,
+2.462,
+2.6
+],
+"color": [
+0.1796,
+0.3992,
+0.1397
+],
+"collidable": true,
+"yaw_deg": 19.15
+},
+{
+"name": "tree_r6_t03_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+47.695,
+-46.328,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2965,
+0.2174,
+0.1383
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t03_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+47.695,
+-46.328,
+-16.2
+],
+"size": [
+2.676,
+2.676,
+2.6
+],
+"color": [
+0.1714,
+0.381,
+0.1333
+],
+"collidable": true,
+"yaw_deg": 33.08
+},
+{
+"name": "tree_r6_t04_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+51.265,
+-46.189,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2741,
+0.201,
+0.1279
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t04_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+51.265,
+-46.189,
+-16.2
+],
+"size": [
+2.676,
+2.676,
+2.6
+],
+"color": [
+0.1733,
+0.385,
+0.1348
+],
+"collidable": true,
+"yaw_deg": 87.71
+},
+{
+"name": "tree_r6_t05_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+54.773,
+-46.221,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2868,
+0.2103,
+0.1338
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t05_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+54.773,
+-46.221,
+-16.2
+],
+"size": [
+2.021,
+2.021,
+2.6
+],
+"color": [
+0.1947,
+0.4327,
+0.1514
+],
+"collidable": true,
+"yaw_deg": 83.62
+},
+{
+"name": "tree_r6_t06_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+58.203,
+-46.314,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2641,
+0.1937,
+0.1233
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t06_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+58.203,
+-46.314,
+-16.2
+],
+"size": [
+2.562,
+2.562,
+2.6
+],
+"color": [
+0.1908,
+0.4241,
+0.1484
+],
+"collidable": true,
+"yaw_deg": 27.81
+},
+{
+"name": "tree_r6_t07_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+61.651,
+-46.176,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3244,
+0.2379,
+0.1514
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t07_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+61.651,
+-46.176,
+-16.2
+],
+"size": [
+2.453,
+2.453,
+2.6
+],
+"color": [
+0.1636,
+0.3635,
+0.1272
+],
+"collidable": true,
+"yaw_deg": 36.07
+},
+{
+"name": "tree_r6_t08_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+65.277,
+-46.344,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3307,
+0.2425,
+0.1543
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t08_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+65.277,
+-46.344,
+-16.2
+],
+"size": [
+2.597,
+2.597,
+2.6
+],
+"color": [
+0.1892,
+0.4205,
+0.1472
+],
+"collidable": true,
+"yaw_deg": 19.36
+},
+{
+"name": "tree_r6_t09_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+68.718,
+-46.276,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3289,
+0.2412,
+0.1535
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t09_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+68.718,
+-46.276,
+-16.2
+],
+"size": [
+2.577,
+2.577,
+2.6
+],
+"color": [
+0.1709,
+0.3798,
+0.1329
+],
+"collidable": true,
+"yaw_deg": 69.92
+},
+{
+"name": "tree_r6_t10_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+72.167,
+-46.339,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2908,
+0.2133,
+0.1357
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t10_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+72.167,
+-46.339,
+-16.2
+],
+"size": [
+2.126,
+2.126,
+2.6
+],
+"color": [
+0.1754,
+0.3897,
+0.1364
+],
+"collidable": true,
+"yaw_deg": 55.61
+},
+{
+"name": "tree_r6_t11_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+75.704,
+-46.218,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3359,
+0.2463,
+0.1568
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t11_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+75.704,
+-46.218,
+-16.2
+],
+"size": [
+2.389,
+2.389,
+2.6
+],
+"color": [
+0.1839,
+0.4086,
+0.143
+],
+"collidable": true,
+"yaw_deg": 39.78
+},
+{
+"name": "tree_r6_t12_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+79.301,
+-46.327,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.29,
+0.2126,
+0.1353
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t12_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+79.301,
+-46.327,
+-16.2
+],
+"size": [
+2.344,
+2.344,
+2.6
+],
+"color": [
+0.1769,
+0.3931,
+0.1376
+],
+"collidable": true,
+"yaw_deg": 25.49
+},
+{
+"name": "tree_r6_t13_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+82.747,
+-46.217,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2838,
+0.2081,
+0.1324
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r6_t13_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+82.747,
+-46.217,
+-16.2
+],
+"size": [
+2.036,
+2.036,
+2.6
+],
+"color": [
+0.1605,
+0.3566,
+0.1248
+],
+"collidable": true,
+"yaw_deg": 35.57
+},
+{
+"name": "tree_r7_t00_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+37.152,
+-40.79,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2713,
+0.199,
+0.1266
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t00_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+37.152,
+-40.79,
+-16.2
+],
+"size": [
+2.169,
+2.169,
+2.6
+],
+"color": [
+0.1945,
+0.4321,
+0.1512
+],
+"collidable": true,
+"yaw_deg": 12.35
+},
+{
+"name": "tree_r7_t01_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+40.716,
+-40.848,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2846,
+0.2087,
+0.1328
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t01_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+40.716,
+-40.848,
+-16.2
+],
+"size": [
+2.598,
+2.598,
+2.6
+],
+"color": [
+0.1988,
+0.4418,
+0.1546
+],
+"collidable": true,
+"yaw_deg": 15.81
+},
+{
+"name": "tree_r7_t02_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+44.291,
+-40.75,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.282,
+0.2068,
+0.1316
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t02_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+44.291,
+-40.75,
+-16.2
+],
+"size": [
+2.667,
+2.667,
+2.6
+],
+"color": [
+0.1699,
+0.3775,
+0.1321
+],
+"collidable": true,
+"yaw_deg": 72.56
+},
+{
+"name": "tree_r7_t03_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+47.822,
+-40.842,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3008,
+0.2206,
+0.1404
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t03_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+47.822,
+-40.842,
+-16.2
+],
+"size": [
+2.015,
+2.015,
+2.6
+],
+"color": [
+0.1666,
+0.3702,
+0.1296
+],
+"collidable": true,
+"yaw_deg": 82.9
+},
+{
+"name": "tree_r7_t04_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+51.265,
+-40.735,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2909,
+0.2133,
+0.1357
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t04_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+51.265,
+-40.735,
+-16.2
+],
+"size": [
+2.568,
+2.568,
+2.6
+],
+"color": [
+0.1997,
+0.4438,
+0.1553
+],
+"collidable": true,
+"yaw_deg": 37.59
+},
+{
+"name": "tree_r7_t05_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+54.654,
+-40.785,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3277,
+0.2403,
+0.1529
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t05_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+54.654,
+-40.785,
+-16.2
+],
+"size": [
+2.641,
+2.641,
+2.6
+],
+"color": [
+0.1935,
+0.4299,
+0.1505
+],
+"collidable": true,
+"yaw_deg": 55.63
+},
+{
+"name": "tree_r7_t06_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+58.334,
+-40.832,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3094,
+0.2269,
+0.1444
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t06_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+58.334,
+-40.832,
+-16.2
+],
+"size": [
+2.676,
+2.676,
+2.6
+],
+"color": [
+0.1979,
+0.4397,
+0.1539
+],
+"collidable": true,
+"yaw_deg": 21.9
+},
+{
+"name": "tree_r7_t07_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+61.755,
+-40.771,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3317,
+0.2433,
+0.1548
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t07_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+61.755,
+-40.771,
+-16.2
+],
+"size": [
+2.248,
+2.248,
+2.6
+],
+"color": [
+0.1821,
+0.4047,
+0.1417
+],
+"collidable": true,
+"yaw_deg": 30.56
+},
+{
+"name": "tree_r7_t08_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+65.184,
+-40.748,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3158,
+0.2316,
+0.1474
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t08_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+65.184,
+-40.748,
+-16.2
+],
+"size": [
+2.091,
+2.091,
+2.6
+],
+"color": [
+0.1605,
+0.3567,
+0.1249
+],
+"collidable": true,
+"yaw_deg": 45.9
+},
+{
+"name": "tree_r7_t09_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+68.72,
+-40.705,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3167,
+0.2323,
+0.1478
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t09_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+68.72,
+-40.705,
+-16.2
+],
+"size": [
+2.655,
+2.655,
+2.6
+],
+"color": [
+0.1779,
+0.3953,
+0.1383
+],
+"collidable": true,
+"yaw_deg": 73.35
+},
+{
+"name": "tree_r7_t10_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+72.179,
+-40.811,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3182,
+0.2333,
+0.1485
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t10_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+72.179,
+-40.811,
+-16.2
+],
+"size": [
+2.482,
+2.482,
+2.6
+],
+"color": [
+0.1862,
+0.4139,
+0.1449
+],
+"collidable": true,
+"yaw_deg": 68.42
+},
+{
+"name": "tree_r7_t11_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+75.685,
+-40.695,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.2846,
+0.2087,
+0.1328
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t11_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+75.685,
+-40.695,
+-16.2
+],
+"size": [
+2.395,
+2.395,
+2.6
+],
+"color": [
+0.1605,
+0.3567,
+0.1248
+],
+"collidable": true,
+"yaw_deg": 67.9
+},
+{
+"name": "tree_r7_t12_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+79.24,
+-40.665,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.3307,
+0.2425,
+0.1543
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t12_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+79.24,
+-40.665,
+-16.2
+],
+"size": [
+2.452,
+2.452,
+2.6
+],
+"color": [
+0.1639,
+0.3642,
+0.1275
+],
+"collidable": true,
+"yaw_deg": 57.18
+},
+{
+"name": "tree_r7_t13_trunk",
+"group": "farm/orchard/trunks",
+"kind": "trunk",
+"position": [
+82.823,
+-40.725,
+-14.45
+],
+"size": [
+0.22,
+0.22,
+0.9
+],
+"color": [
+0.298,
+0.2185,
+0.1391
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tree_r7_t13_canopy",
+"group": "farm/orchard/canopy",
+"kind": "canopy",
+"position": [
+82.823,
+-40.725,
+-16.2
+],
+"size": [
+2.121,
+2.121,
+2.6
+],
+"color": [
+0.1732,
+0.385,
+0.1347
+],
+"collidable": true,
+"yaw_deg": 6.15
+},
+{
+"name": "barn",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+85.0,
+38.0,
+-17.5
+],
+"size": [
+24,
+14,
+9
+],
+"color": [
+0.5233,
+0.1522,
+0.1142
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "machine_shed",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+58.0,
+36.0,
+-16.0
+],
+"size": [
+18,
+26,
+6
+],
+"color": [
+0.6556,
+0.6767,
+0.6979
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "house",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+88.0,
+68.0,
+-16.5
+],
+"size": [
+12,
+10,
+7
+],
+"color": [
+0.9806,
+0.9583,
+0.8914
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "grain_bin_0",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+68.0,
+56.0,
+-18.5
+],
+"size": [
+7,
+7,
+11
+],
+"color": [
+0.6974,
+0.7068,
+0.7257
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "grain_bin_1",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+68.0,
+64.0,
+-18.5
+],
+"size": [
+7,
+7,
+11
+],
+"color": [
+0.7677,
+0.7781,
+0.7988
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "tractor_body",
+"group": "farm/machinery",
+"kind": "box",
+"position": [
+68.0,
+48.0,
+-14.6
+],
+"size": [
+4.4,
+2.4,
+2.0
+],
+"color": [
+0.0952,
+0.4285,
+0.1714
+],
+"collidable": true,
+"yaw_deg": 20
+},
+{
+"name": "tractor_cab",
+"group": "farm/machinery",
+"kind": "box",
+"position": [
+67.2,
+47.7,
+-16.3
+],
+"size": [
+1.6,
+1.6,
+1.4
+],
+"color": [
+0.1217,
+0.1419,
+0.1622
+],
+"collidable": true,
+"yaw_deg": 20
+},
+{
+"name": "sprayer",
+"group": "farm/machinery",
+"kind": "box",
+"position": [
+76.0,
+52.0,
+-14.9
+],
+"size": [
+6.5,
+3.0,
+3.0
+],
+"color": [
+0.8285,
+0.6335,
+0.0975
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "hay_bale_0",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+50.0,
+72.0,
+-13.75
+],
+"size": [
+1.5,
+1.5,
+1.5
+],
+"color": [
+0.7545,
+0.6625,
+0.3865
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "hay_bale_1",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+51.7,
+72.0,
+-13.75
+],
+"size": [
+1.5,
+1.5,
+1.5
+],
+"color": [
+0.7534,
+0.6615,
+0.3859
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "hay_bale_2",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+53.4,
+72.0,
+-13.75
+],
+"size": [
+1.5,
+1.5,
+1.5
+],
+"color": [
+0.7625,
+0.6695,
+0.3906
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "hay_bale_3",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+55.1,
+72.0,
+-13.75
+],
+"size": [
+1.5,
+1.5,
+1.5
+],
+"color": [
+0.8999,
+0.7901,
+0.4609
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "hay_bale_4",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+56.8,
+72.0,
+-13.75
+],
+"size": [
+1.5,
+1.5,
+1.5
+],
+"color": [
+0.8194,
+0.7195,
+0.4197
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "hay_bale_5",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+50.0,
+73.7,
+-13.75
+],
+"size": [
+1.5,
+1.5,
+1.5
+],
+"color": [
+0.7649,
+0.6716,
+0.3918
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "hay_bale_6",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+51.7,
+73.7,
+-13.75
+],
+"size": [
+1.5,
+1.5,
+1.5
+],
+"color": [
+0.9,
+0.7902,
+0.461
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "hay_bale_7",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+53.4,
+73.7,
+-13.75
+],
+"size": [
+1.5,
+1.5,
+1.5
+],
+"color": [
+0.9177,
+0.8058,
+0.47
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "hay_bale_8",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+55.1,
+73.7,
+-13.75
+],
+"size": [
+1.5,
+1.5,
+1.5
+],
+"color": [
+0.8102,
+0.7114,
+0.415
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "hay_bale_9",
+"group": "farm/farmstead",
+"kind": "box",
+"position": [
+56.8,
+73.7,
+-13.75
+],
+"size": [
+1.5,
+1.5,
+1.5
+],
+"color": [
+0.7491,
+0.6577,
+0.3837
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_corn_0",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-60.54,
+-57.72,
+-12.095
+],
+"size": [
+0.315,
+0.315,
+0.221
+],
+"color": [
+0.4168,
+0.3983,
+0.3705
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_corn_1",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-101.956,
+-50.88,
+-12.08
+],
+"size": [
+0.266,
+0.266,
+0.186
+],
+"color": [
+0.4058,
+0.3878,
+0.3607
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_corn_2",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-72.755,
+-64.56,
+-12.056
+],
+"size": [
+0.186,
+0.186,
+0.13
+],
+"color": [
+0.4329,
+0.4137,
+0.3848
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_corn_3",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-46.118,
+-61.52,
+-12.058
+],
+"size": [
+0.193,
+0.193,
+0.135
+],
+"color": [
+0.4058,
+0.3878,
+0.3607
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_corn_4",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-61.719,
+-75.2,
+-12.08
+],
+"size": [
+0.266,
+0.266,
+0.186
+],
+"color": [
+0.4218,
+0.4031,
+0.375
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_corn_5",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-64.216,
+-56.96,
+-12.103
+],
+"size": [
+0.342,
+0.342,
+0.24
+],
+"color": [
+0.4239,
+0.4051,
+0.3768
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_corn_6",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-41.497,
+-43.28,
+-12.077
+],
+"size": [
+0.256,
+0.256,
+0.18
+],
+"color": [
+0.4575,
+0.4372,
+0.4067
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_corn_7",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-59.068,
+-51.64,
+-12.07
+],
+"size": [
+0.235,
+0.235,
+0.164
+],
+"color": [
+0.4918,
+0.47,
+0.4372
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_soy_0",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-69.929,
+38.74,
+-12.103
+],
+"size": [
+0.343,
+0.343,
+0.24
+],
+"color": [
+0.477,
+0.4558,
+0.424
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_soy_1",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-90.618,
+37.22,
+-12.1
+],
+"size": [
+0.333,
+0.333,
+0.233
+],
+"color": [
+0.4406,
+0.421,
+0.3916
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_soy_2",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-44.916,
+31.9,
+-12.058
+],
+"size": [
+0.194,
+0.194,
+0.136
+],
+"color": [
+0.4407,
+0.4211,
+0.3917
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_soy_3",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-93.965,
+24.3,
+-12.09
+],
+"size": [
+0.3,
+0.3,
+0.21
+],
+"color": [
+0.4526,
+0.4325,
+0.4023
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_soy_4",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-68.748,
+37.22,
+-12.085
+],
+"size": [
+0.284,
+0.284,
+0.199
+],
+"color": [
+0.4367,
+0.4173,
+0.3882
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_soy_5",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-76.612,
+33.42,
+-12.068
+],
+"size": [
+0.228,
+0.228,
+0.16
+],
+"color": [
+0.4325,
+0.4133,
+0.3845
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_soy_6",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-55.728,
+35.7,
+-12.089
+],
+"size": [
+0.295,
+0.295,
+0.207
+],
+"color": [
+0.4027,
+0.3848,
+0.358
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "rock_soy_7",
+"group": "farm/hazards",
+"kind": "rock",
+"position": [
+-54.96,
+18.22,
+-12.087
+],
+"size": [
+0.29,
+0.29,
+0.203
+],
+"color": [
+0.426,
+0.407,
+0.3786
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_00",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-80.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4449,
+0.367,
+0.2781
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_01",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-77.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3641,
+0.3004,
+0.2276
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_02",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-74.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4003,
+0.3303,
+0.2502
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_03",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-71.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4124,
+0.3403,
+0.2578
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_04",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-68.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4348,
+0.3587,
+0.2718
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_05",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-65.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3727,
+0.3075,
+0.233
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_06",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-62.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.378,
+0.3119,
+0.2363
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_07",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-59.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3759,
+0.3101,
+0.2349
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_08",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-56.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3904,
+0.3221,
+0.244
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_09",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-53.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3948,
+0.3257,
+0.2468
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_10",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-50.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4436,
+0.366,
+0.2772
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_11",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-47.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4335,
+0.3576,
+0.2709
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_12",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-44.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4358,
+0.3595,
+0.2724
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_13",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-41.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3541,
+0.2921,
+0.2213
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_14",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-38.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3551,
+0.293,
+0.2219
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_15",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-35.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4201,
+0.3466,
+0.2626
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_16",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-32.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.438,
+0.3613,
+0.2737
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_17",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-29.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3974,
+0.3279,
+0.2484
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_18",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-26.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4084,
+0.3369,
+0.2552
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_19",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-23.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.352,
+0.2904,
+0.22
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_20",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-20.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3896,
+0.3214,
+0.2435
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_21",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-17.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.441,
+0.3638,
+0.2756
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_22",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-14.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4313,
+0.3558,
+0.2695
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_23",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-11.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4341,
+0.3582,
+0.2713
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_24",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-8.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4453,
+0.3674,
+0.2783
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_25",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-5.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3759,
+0.3101,
+0.2349
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_26",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+-2.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3625,
+0.299,
+0.2265
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_27",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+1.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3668,
+0.3026,
+0.2293
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_28",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+4.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4021,
+0.3318,
+0.2513
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_29",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+7.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4175,
+0.3444,
+0.2609
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_30",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+10.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4424,
+0.365,
+0.2765
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_31",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+13.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4213,
+0.3476,
+0.2633
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_32",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+16.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4141,
+0.3417,
+0.2588
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_33",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+19.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4254,
+0.351,
+0.2659
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_34",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+22.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3959,
+0.3266,
+0.2474
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_35",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+25.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4049,
+0.3341,
+0.2531
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_36",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+28.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3558,
+0.2935,
+0.2224
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_37",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+31.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4271,
+0.3524,
+0.2669
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_38",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+34.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3743,
+0.3088,
+0.234
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_39",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+37.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4403,
+0.3633,
+0.2752
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_40",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+40.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.414,
+0.3415,
+0.2587
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_41",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+43.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3812,
+0.3145,
+0.2382
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_42",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+46.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3643,
+0.3005,
+0.2277
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_43",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+49.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.3762,
+0.3103,
+0.2351
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_44",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+52.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4131,
+0.3408,
+0.2582
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "fence_post_45",
+"group": "farm/fence",
+"kind": "box",
+"position": [
+-21.0,
+55.0,
+-12.65
+],
+"size": [
+0.12,
+0.12,
+1.3
+],
+"color": [
+0.4191,
+0.3457,
+0.2619
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "utility_pole_0",
+"group": "farm/poles",
+"kind": "box",
+"position": [
+-140.0,
+-8.0,
+-17.0
+],
+"size": [
+0.3,
+0.3,
+10.0
+],
+"color": [
+0.3174,
+0.2539,
+0.1995
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "utility_pole_1",
+"group": "farm/poles",
+"kind": "box",
+"position": [
+-100.0,
+-8.0,
+-17.4
+],
+"size": [
+0.3,
+0.3,
+10.0
+],
+"color": [
+0.3139,
+0.2511,
+0.1973
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "utility_pole_2",
+"group": "farm/poles",
+"kind": "box",
+"position": [
+-60.0,
+-8.0,
+-17.8
+],
+"size": [
+0.3,
+0.3,
+10.0
+],
+"color": [
+0.3521,
+0.2816,
+0.2213
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "utility_pole_3",
+"group": "farm/poles",
+"kind": "box",
+"position": [
+-20.0,
+-8.0,
+-18.2
+],
+"size": [
+0.3,
+0.3,
+10.0
+],
+"color": [
+0.357,
+0.2856,
+0.2244
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "utility_pole_4",
+"group": "farm/poles",
+"kind": "box",
+"position": [
+20.0,
+-8.0,
+-18.6
+],
+"size": [
+0.3,
+0.3,
+10.0
+],
+"color": [
+0.3406,
+0.2725,
+0.2141
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "utility_pole_5",
+"group": "farm/poles",
+"kind": "box",
+"position": [
+60.0,
+-8.0,
+-19.0
+],
+"size": [
+0.3,
+0.3,
+10.0
+],
+"color": [
+0.3268,
+0.2614,
+0.2054
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "utility_pole_6",
+"group": "farm/poles",
+"kind": "box",
+"position": [
+100.0,
+-8.0,
+-19.4
+],
+"size": [
+0.3,
+0.3,
+10.0
+],
+"color": [
+0.3585,
+0.2868,
+0.2253
+],
+"collidable": true,
+"yaw_deg": 0.0
+},
+{
+"name": "utility_pole_7",
+"group": "farm/poles",
+"kind": "box",
+"position": [
+140.0,
+-8.0,
+-19.8
+],
+"size": [
+0.3,
+0.3,
+10.0
+],
+"color": [
+0.3089,
+0.2471,
+0.1942
+],
+"collidable": true,
+"yaw_deg": 0.0
+}
+]
+}

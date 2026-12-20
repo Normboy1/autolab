@@ -304,6 +304,73 @@ PYBIND11_MODULE(_core, m) {
            py::arg("hfov_deg") = py::none(), py::arg("max_depth") = py::none(), py::arg("uptilt_deg") = py::none(),
            "Render the onboard RGB / depth / segmentation camera (CPU, headless). Segmentation: object id, "
            "-1 ground, -2 sky, -3 trees, -4 water.")
+      .def("render_view",
+           [](const Simulation& s, const std::vector<double>& position, const std::vector<double>& quaternion, int width,
+              int height, double hfov_deg, double uptilt_deg, double max_depth, const std::vector<double>& mount) {
+             if (position.size() != 3 || quaternion.size() != 4 || mount.size() != 3)
+               throw py::value_error("position [n, e, d], quaternion [w, x, y, z], mount [x, y, z]");
+             CameraSpec cam;
+             cam.width = width; cam.height = height; cam.hfov_deg = hfov_deg; cam.uptilt_deg = uptilt_deg;
+             cam.max_depth = max_depth; cam.mount_position = Vec3(mount[0], mount[1], mount[2]);
+             const Vec3 p(position[0], position[1], position[2]);
+             const Quat q = Quat(quaternion[0], quaternion[1], quaternion[2], quaternion[3]).normalized();
+             CameraImage img;
+             {
+               py::gil_scoped_release r;
+               render_camera(s.scene, s.weather, p, q, cam, img);
+             }
+             const auto h = static_cast<py::ssize_t>(img.height), w = static_cast<py::ssize_t>(img.width);
+             py::array_t<uint8_t> rgb({h, w, static_cast<py::ssize_t>(3)});
+             py::array_t<float> depth({h, w});
+             py::array_t<int32_t> seg({h, w});
+             std::memcpy(rgb.mutable_data(), img.rgb.data(), img.rgb.size());
+             std::memcpy(depth.mutable_data(), img.depth.data(), img.depth.size() * sizeof(float));
+             for (size_t k = 0; k < img.object_id.size(); ++k) seg.mutable_data()[k] = img.object_id[k];
+             py::dict d;
+             d["rgb"] = rgb; d["depth"] = depth; d["segmentation"] = seg;
+             return d;
+           }, py::arg("position"), py::arg("quaternion"), py::arg("width") = 320, py::arg("height") = 240,
+           py::arg("hfov_deg") = 90.0, py::arg("uptilt_deg") = 0.0, py::arg("max_depth") = 100.0,
+           py::arg("mount") = std::vector<double>{0.0, 0.0, 0.0},
+           "Render the CPU camera from any body pose (for vehicles simulated outside the core, e.g. ground robots).")
+      .def("raycast",
+           [](const Simulation& s, py::array_t<double, py::array::c_style | py::array::forcecast> origins,
+              py::array_t<double, py::array::c_style | py::array::forcecast> dirs, double max_range) {
+             if (origins.ndim() != 2 || origins.shape(1) != 3 || dirs.ndim() != 2 || dirs.shape(1) != 3 ||
+                 dirs.shape(0) != origins.shape(0))
+               throw py::value_error("origins and dirs are N x 3 arrays of the same length");
+             const auto n = origins.shape(0);
+             py::array_t<double> dist(std::vector<py::ssize_t>{n});
+             py::array_t<int32_t> ids(std::vector<py::ssize_t>{n});
+             const double* o = origins.data();
+             const double* d = dirs.data();
+             double* out = dist.mutable_data();
+             int32_t* oid = ids.mutable_data();
+             {
+               py::gil_scoped_release r;
+               for (py::ssize_t k = 0; k < n; ++k) {
+                 Vec3 dir(d[3 * k], d[3 * k + 1], d[3 * k + 2]);
+                 const double len = dir.norm();
+                 RayHit h;
+                 if (len > 0 && s.scene.raycast(Vec3(o[3 * k], o[3 * k + 1], o[3 * k + 2]), dir / len, max_range, h)) {
+                   out[k] = h.t;
+                   oid[k] = h.object;
+                 } else {
+                   out[k] = max_range;
+                   oid[k] = -2;
+                 }
+               }
+             }
+             return py::make_tuple(dist, ids);
+           }, py::arg("origins"), py::arg("dirs"), py::arg("max_range") = 30.0,
+           "Cast rays against the scene and terrain (lidar, rangefinders). Returns (distances, object ids); "
+           "misses read max_range and id -2.")
+      .def("sphere_collision",
+           [](const Simulation& s, const std::vector<double>& c, double r) {
+             if (c.size() != 3) throw py::value_error("center is [n, e, d]");
+             return s.scene.sphere_collision(Vec3(c[0], c[1], c[2]), r);
+           }, py::arg("center"), py::arg("radius"),
+           "Id of a collidable scene object touching the sphere, or -1.")
       // ------------------------------------------------------------- open-world terrain
       .def_property_readonly("has_terrain", [](const Simulation& s) { return s.terrain() != nullptr; })
       .def("terrain_info", [](const Simulation& s) -> py::object {

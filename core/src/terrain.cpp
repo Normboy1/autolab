@@ -17,6 +17,7 @@ const char* to_string(Surface s) {
     case Surface::Road: return "road";
     case Surface::Paved: return "paved";
     case Surface::Town: return "town";
+    case Surface::Soil: return "soil";
     default: return "unknown";
   }
 }
@@ -188,6 +189,7 @@ Vec3 Terrain::surface_color(Surface s, uint8_t variant) {
     case Surface::Road: return Vec3(0.20, 0.20, 0.21);
     case Surface::Paved: return Vec3(0.32, 0.32, 0.33);
     case Surface::Town: return Vec3(0.42, 0.42, 0.40);
+    case Surface::Soil: return Vec3(0.17, 0.12, 0.075);    // tilled soil between crop rows
     default: return Vec3(0.5, 0.5, 0.5);
   }
 }

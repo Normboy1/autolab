@@ -20,7 +20,8 @@ add_library(aerosim::aerosim ALIAS aerosim)
 target_include_directories(aerosim PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-target_link_libraries(aerosim PUBLIC Eigen3::Eigen PRIVATE nlohmann_json::nlohmann_json)
+find_package(Threads REQUIRED)
+target_link_libraries(aerosim PUBLIC Eigen3::Eigen Threads::Threads PRIVATE nlohmann_json::nlohmann_json)
 target_compile_features(aerosim PUBLIC cxx_std_20)
 target_compile_definitions(aerosim PUBLIC AEROSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 aerosim_warnings(aerosim)

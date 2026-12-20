@@ -20,7 +20,7 @@ namespace aerosim {
 
 using Vec2 = Eigen::Vector2d;   // (north, east)
 
-enum class Surface : uint8_t { Grass, Field, Forest, Rock, Snow, Water, Sand, Road, Paved, Town, Count };
+enum class Surface : uint8_t { Grass, Field, Forest, Rock, Snow, Water, Sand, Road, Paved, Town, Soil, Count };
 const char* to_string(Surface s);
 
 struct TerrainFlat {                     // a levelled site (runway, town, quarry, landing zone)

@@ -1,7 +1,9 @@
 #include "aerosim/scene.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 #include <limits>
+#include <thread>
 #include <set>
 
 namespace aerosim {
@@ -130,7 +132,10 @@ void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_
   const Vec3 fog = indoor ? Vec3(0.06, 0.06, 0.08) : sky_hor;
   const double vis = std::max(10.0, weather.visibility_m);
 
-  for (int v = 0; v < cam.height; ++v) {
+  // rows are independent: split them over threads (AEROSIM_RENDER_THREADS caps the count;
+  // set it to 1 when many simulations run side by side, e.g. vectorised RL environments)
+  auto rows = [&](int v0, int v1) {
+  for (int v = v0; v < v1; ++v) {
     for (int u = 0; u < cam.width; ++u) {
       const Vec3 dc = Vec3(1.0, (u + 0.5 - cx) / f, (v + 0.5 - cy) / f);
       const Vec3 dn = dc.normalized();
@@ -176,6 +181,32 @@ void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_
       }
     }
   }
+  };
+  const int nt = render_threads(cam.height);
+  if (nt <= 1) {
+    rows(0, cam.height);
+    return;
+  }
+  std::vector<std::thread> pool;
+  pool.reserve(static_cast<size_t>(nt));
+  const int chunk = (cam.height + nt - 1) / nt;
+  for (int k = 0; k < nt; ++k) {
+    const int v0 = k * chunk, v1 = std::min(cam.height, v0 + chunk);
+    if (v0 < v1) pool.emplace_back(rows, v0, v1);
+  }
+  for (auto& t : pool) t.join();
+}
+
+int render_threads(int rows) {
+  static const int configured = [] {
+    if (const char* e = std::getenv("AEROSIM_RENDER_THREADS")) {
+      const int n = std::atoi(e);
+      if (n > 0) return n;
+    }
+    const unsigned hw = std::thread::hardware_concurrency();
+    return static_cast<int>(std::clamp(hw == 0 ? 1u : hw, 1u, 8u));
+  }();
+  return std::max(1, std::min(configured, rows / 16));
 }
 
 }  // namespace aerosim
