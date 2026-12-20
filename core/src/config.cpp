@@ -125,6 +125,19 @@ VehicleSpec parse_vehicle(const json& j, const std::string& base) {
     opt(j, "drag_quadratic", p.drag_quadratic);
     opt(j, "angular_damping", p.angular_damping);
     opt(j, "rotor_drag_coeff", p.rotor_drag_coeff);
+    if (j.contains("ground_effect")) {
+      const auto& g = j["ground_effect"];
+      if (g.is_boolean()) {
+        p.ground_effect.enabled = g.get<bool>();
+      } else {
+        p.ground_effect.enabled = g.value("enabled", true);
+        p.ground_effect.model = g.value("model", p.ground_effect.model);
+        opt(g, "body_coeff", p.ground_effect.body_coeff);
+        opt(g, "min_height_ratio", p.ground_effect.min_height_ratio);
+        opt(g, "max_ratio", p.ground_effect.max_ratio);
+        opt(g, "gear_height", p.ground_effect.gear_height);
+      }
+    }
     if (j.contains("battery")) p.battery = parse_battery(j["battery"], p.battery);
     if (j.contains("contact")) p.contact = parse_contact(j["contact"], p.contact);
     if (j.contains("gains")) {

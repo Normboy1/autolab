@@ -1,6 +1,7 @@
 #include "aerosim/vehicle.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 
 namespace aerosim {
@@ -128,6 +129,30 @@ std::vector<RotorSpec> MultirotorParams::quad_x(double arm_length, double rotor_
   return r;
 }
 
+double GroundEffectParams::ratio(double z, double R, const std::vector<RotorSpec>& rotors, size_t i) const {
+  if (!enabled || !(z < std::numeric_limits<double>::infinity()) || R <= 0.0) return 1.0;
+  z = std::max(z, min_height_ratio * R);
+  double denom = 1.0 - (R / (4.0 * z)) * (R / (4.0 * z));
+  if (model == "sanchez_cuevas") {
+    // each other rotor j at hub distance d_ij adds R^2 z / (d^2 + 4 z^2)^1.5 / 2 (their quadrotor
+    // equation has two neighbours at d with weight 1/2 each and the opposite rotor at sqrt(2) d
+    // with 1/2); the body adds 2 K_b R^2 z / (b^2 + 4 z^2)^1.5 with b the rotor-to-opposite-rotor span
+    const Vec3 pi(rotors[i].position.x(), rotors[i].position.y(), 0.0);
+    const double R2 = R * R, z4 = 4.0 * z * z;
+    for (size_t j = 0; j < rotors.size(); ++j) {
+      if (j == i) continue;
+      const Vec3 pj(rotors[j].position.x(), rotors[j].position.y(), 0.0);
+      const double d2 = (pi - pj).squaredNorm();
+      denom -= 0.5 * R2 * z / std::pow(d2 + z4, 1.5);
+    }
+    const double b = 2.0 * pi.norm();
+    denom -= 2.0 * body_coeff * R2 * z / std::pow(b * b + z4, 1.5);
+  } else if (model != "cheeseman_bennett") {
+    throw std::invalid_argument("unknown ground_effect model '" + model + "'");
+  }
+  return std::min(max_ratio, 1.0 / std::max(denom, 1.0 / max_ratio));
+}
+
 double MultirotorParams::arm_length() const {
   double a = 0.0;
   for (const auto& r : rotors) a = std::max(a, Vec3(r.position.x(), r.position.y(), 0.0).norm());
@@ -153,6 +178,14 @@ Multirotor::Multirotor(const MultirotorParams& p) : p_(p) {
   thrust_.assign(p_.rotors.size(), 0.0);
   torque_.assign(p_.rotors.size(), 0.0);
   actuators_.assign(p_.rotors.size(), 0.0);
+  clearance_.assign(p_.rotors.size(), std::numeric_limits<double>::infinity());
+  ge_ratio_.assign(p_.rotors.size(), 1.0);
+  p_.ground_effect.ratio(1.0, 0.1, p_.rotors, 0);      // reject an unknown model name at construction
+}
+
+void Multirotor::set_rotor_clearance(const std::vector<double>& z) {
+  for (size_t i = 0; i < clearance_.size(); ++i)
+    clearance_[i] = i < z.size() ? z[i] : std::numeric_limits<double>::infinity();
 }
 
 double Multirotor::max_rotor_thrust() const { return prop_->evaluate(p_.motor.max_speed, 0.0, 1.225).thrust; }
@@ -189,7 +222,12 @@ void Multirotor::update_actuators(double dt, double voltage_factor, const Vec3& 
   for (size_t i = 0; i < motors_.size(); ++i) {
     motors_[i].update(actuators_[i], voltage_factor, dt);
     const PropOutput o = prop_->evaluate(motors_[i].speed, va.z(), rho);
-    thrust_[i] = motors_[i].efficiency * o.thrust;
+    // ground effect: same rotor speed, more thrust (induced velocity is lower near a surface);
+    // torque and power are left as they are, so the motor model is unchanged
+    const double R = 0.5 * p_.prop_diameter;
+    const double gear = p_.ground_effect.gear_height >= 0.0 ? p_.ground_effect.gear_height : R;
+    ge_ratio_[i] = p_.ground_effect.ratio(clearance_[i] + gear, R, p_.rotors, i);
+    thrust_[i] = motors_[i].efficiency * o.thrust * ge_ratio_[i];
     torque_[i] = motors_[i].efficiency * o.torque;
     shaft_power_ += motors_[i].efficiency * o.power;
   }

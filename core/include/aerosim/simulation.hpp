@@ -91,6 +91,8 @@ class Simulation {
   const VehicleSlot& slot(size_t i) const { return vehicles.at(i); }
   TelemetryFrame telemetry(size_t i) const;
   void render_camera(size_t i, CameraImage& out) const;
+  /// Measure the clear height under each rotor of a multirotor for ground effect.
+  void update_ground_effect(Multirotor& m) const;
   void render_camera(size_t i, const CameraSpec& cam, CameraImage& out) const;
   std::vector<RaceEvent> drain_events();
   const std::vector<SceneObject>& environment_objects() const { return env_objects_; }

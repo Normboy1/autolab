@@ -1,5 +1,7 @@
 // Vehicle physics: cross-validation against flightsim, controllers, fixed wing.
+#include <cmath>
 #include <fstream>
+#include <limits>
 #include <nlohmann/json.hpp>
 
 #include "aerosim/config.hpp"
@@ -51,14 +53,66 @@ static void crossval(const char* case_name, Multirotor& v) {
 
 TEST_CASE("multirotor (ideal rotors) matches flightsim to machine precision") {
   MultirotorParams p;    // defaults equal flightsim's VehicleParams defaults
+  p.ground_effect.enabled = false;   // flightsim has no ground effect
   Multirotor v(p);
   crossval("ideal_default", v);
 }
 
 TEST_CASE("X500 with measured UIUC prop table and rotor drag matches flightsim") {
   VehicleSpec spec = load_vehicle_file(data_dir() + "/vehicles/x500.json");
+  spec.multirotor.ground_effect.enabled = false;
   Multirotor v(spec.multirotor);
   crossval("x500_measured_prop_rotor_drag", v);
+}
+
+TEST_CASE("ground effect: Cheeseman-Bennett and Sanchez-Cuevas thrust ratios") {
+  GroundEffectParams g;
+  const auto rotors = MultirotorParams::quad_x(0.25);
+  const double R = 0.127;
+  for (double zr : {0.75, 1.0, 1.5, 2.0, 3.0, 4.0}) {
+    const double expect = 1.0 / (1.0 - 1.0 / (16.0 * zr * zr));
+    EXPECT_NEAR(g.ratio(zr * R, R, rotors, 0), expect, 1e-12);
+  }
+  EXPECT_NEAR(g.ratio(std::numeric_limits<double>::infinity(), R, rotors, 0), 1.0, 0.0);
+  EXPECT_NEAR(g.ratio(0.01, R, rotors, 0), 1.0 / (1.0 - 0.25), 1e-12);     // floored at z = R/2
+  // Sanchez-Cuevas: quadrotor equation 4 with d the adjacent-rotor spacing and b the diagonal span
+  GroundEffectParams sc;
+  sc.model = "sanchez_cuevas";
+  const double d = 0.25 * std::sqrt(2.0), b = 0.5;
+  for (double zr : {1.0, 2.0, 3.0}) {
+    const double z = zr * R;
+    const double den = 1.0 - std::pow(R / (4 * z), 2) - R * R * z / std::pow(d * d + 4 * z * z, 1.5) -
+                       0.5 * R * R * z / std::pow(2 * d * d + 4 * z * z, 1.5) -
+                       2.0 * R * R * z / std::pow(b * b + 4 * z * z, 1.5) * 2.0;
+    EXPECT_NEAR(sc.ratio(z, R, rotors, 0), 1.0 / den, 1e-12);
+    EXPECT_TRUE(sc.ratio(z, R, rotors, 0) > g.ratio(z, R, rotors, 0));   // neighbours and body add lift
+  }
+  g.enabled = false;
+  EXPECT_NEAR(g.ratio(0.2, R, rotors, 0), 1.0, 0.0);
+}
+
+TEST_CASE("ground effect raises thrust at the same rotor speed") {
+  MultirotorParams p;
+  p.ground_effect.gear_height = 0.0;          // clearance is then the rotor's height above the surface
+  Multirotor v(p);
+  RigidBodyState s;
+  s.pos = Vec3(0, 0, -5);
+  v.reset(s, true);
+  v.reset_actuator_state(true);
+  v.use_battery = false;
+  v.set_actuators(std::vector<double>(4, 0.5));
+  for (int k = 0; k < 2000; ++k) {           // let the motors reach steady speed (held in place)
+    v.state.pos = s.pos;
+    v.state.vel.setZero();
+    v.step(0.002, Vec3::Zero(), 1.225);
+  }
+  const double t_far = v.thrusts()[0];
+  const double R = 0.5 * p.prop_diameter;
+  v.set_rotor_clearance(std::vector<double>(4, R));
+  v.state.vel.setZero();
+  v.step(0.002, Vec3::Zero(), 1.225);
+  EXPECT_NEAR(v.thrusts()[0] / t_far, 1.0 / (1.0 - 1.0 / 16.0), 1e-3);
+  EXPECT_NEAR(v.ground_effect_ratios()[0], 1.0 / (1.0 - 1.0 / 16.0), 1e-12);
 }
 
 static Multirotor make_x500() { return Multirotor(load_vehicle_file(data_dir() + "/vehicles/x500.json").multirotor); }

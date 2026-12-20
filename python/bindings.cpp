@@ -180,6 +180,37 @@ PYBIND11_MODULE(_core, m) {
              s.slot(i).actuator_cmd.resize(s.slot(i).vehicle->num_actuators(), 0.0);
            }, py::arg("vehicle"), py::arg("commands"),
            "Drive actuators directly (motor commands 0..1, or [throttle, aileron, elevator, rudder]); bypasses the controller.")
+      .def("set_ground_effect",
+           [](Simulation& s, size_t i, std::optional<bool> enabled, std::optional<std::string> model,
+              std::optional<double> body_coeff) {
+             check_index(s, i);
+             auto* mr = dynamic_cast<Multirotor*>(s.slot(i).vehicle.get());
+             if (!mr) throw py::value_error("ground effect applies to multirotors");
+             GroundEffectParams g = mr->ground_effect();
+             if (enabled) g.enabled = *enabled;
+             if (model) g.model = *model;
+             if (body_coeff) g.body_coeff = *body_coeff;
+             g.ratio(1.0, 0.1, mr->params().rotors, 0);      // throws on an unknown model
+             mr->ground_effect() = g;
+             if (!g.enabled) mr->set_rotor_clearance({});
+           }, py::arg("vehicle"), py::arg("enabled") = py::none(), py::arg("model") = py::none(),
+           py::arg("body_coeff") = py::none(),
+           "Rotor ground effect on or off, and its model: 'cheeseman_bennett' or 'sanchez_cuevas'.")
+      .def("ground_effect",
+           [](const Simulation& s, size_t i) {
+             check_index(s, i);
+             const auto* mr = dynamic_cast<const Multirotor*>(s.slot(i).vehicle.get());
+             py::dict d;
+             if (!mr) return d;
+             const auto& g = mr->params().ground_effect;
+             d["enabled"] = g.enabled; d["model"] = g.model; d["body_coeff"] = g.body_coeff;
+             d["clearance"] = mr->rotor_clearance(); d["ratio"] = mr->ground_effect_ratios();
+             d["rotor_radius"] = 0.5 * mr->params().prop_diameter;
+             d["gear_height"] = g.gear_height >= 0.0 ? g.gear_height : 0.5 * mr->params().prop_diameter;
+             return d;
+           }, py::arg("vehicle") = 0,
+           "Ground-effect state: measured clear height under each rotor (m), the landing-gear height added to it, "
+           "thrust ratio T_IGE/T_OGE and model.")
       .def("set_mass_delta", [](Simulation& s, size_t i, double dm) { check_index(s, i); s.slot(i).vehicle->set_mass_delta(dm); })
       .def("set_motor_efficiency",
            [](Simulation& s, size_t i, size_t motor, double eff) {

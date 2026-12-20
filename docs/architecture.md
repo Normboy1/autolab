@@ -13,7 +13,7 @@
  |  RigidBody --- 6-DOF RK4 (Newton + Euler with full inertia tensor)                               |
  |  Environment - ISA atmosphere, wind + Gauss-Markov turbulence, weather presets, sun              |
  |  Propulsion -- motor lag, propellers (ideal / measured UIUC table / momentum), LiPo battery       |
- |  Vehicles ---- Multirotor (any rotor layout, rotor drag)  |  FixedWing (Beard & McLain aero+stall)|
+ |  Vehicles ---- Multirotor (rotor drag, ground effect)     |  FixedWing (Beard & McLain aero+stall)|
  |  Control ----- multirotor rate/angle/alt-hold/velocity/position  |  fixed-wing manual/stab/autop. |
  |  Sensors ----- IMU, GPS (latency, drift), baro, mag, RGB/depth/segmentation camera (CPU)         |
  |  Terrain ----- open-world heightfield: hills, lakes, forest canopy, fields, roads, levelled sites  |

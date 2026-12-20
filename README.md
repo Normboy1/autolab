@@ -53,7 +53,7 @@ apps/headless/        aerosim-headless command-line runner
 python/               pybind11 module + aerosim package (aerosim.aigp: AI Grand Prix, aerosim.farm: farm robots) + pytest suite
 unreal/AeroSimLab/    UE 5.4 project: AeroSimCore plugin (compiles core/src) + AeroSimLab game module
 data/                 vehicles/ tracks/ arenas/ scenarios/ props/ validation/
-docs/                 architecture.md  python.md  unreal.md  mavlink.md  open_world.md  aigp.md  farm.md
+docs/                 architecture.md  python.md  unreal.md  mavlink.md  open_world.md  aigp.md  farm.md  ground_effect.md
 tools/                render_previews.py  render_open_world.py  aigp_tracks.py  aigp_eval.py  render_aigp_previews.py
                       farm_world.py  render_farm_previews.py
 cmake/                dependency resolution
@@ -64,7 +64,9 @@ cmake/                dependency resolution
 * 6-DOF rigid body, RK4, fixed 500 Hz step (configurable), full inertia tensor.
 * Multirotors with any rotor layout: first-order motors with separate spin-up / down,
   ideal or **measured** propellers (UIUC wind-tunnel table for the X500), rotor drag,
-  body drag, LiPo voltage sag. Matches the original Python flightsim to ~1e-14.
+  body drag, LiPo voltage sag, **ground effect** per rotor against whatever is under it
+  ([docs/ground_effect.md](docs/ground_effect.md)). With ground effect off it matches the
+  original Python flightsim to ~1e-14.
 * Fixed wing: Beard & McLain coefficient model with stall blending (Aerosonde-class
   parameters), momentum propeller, wheeled ground roll and take-off.
 * Control: rate (acro), angle, alt-hold, velocity, position; fixed-wing manual,

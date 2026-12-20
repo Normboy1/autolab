@@ -1,6 +1,7 @@
 #include "aerosim/simulation.hpp"
 
 #include <cmath>
+#include <limits>
 
 namespace aerosim {
 
@@ -134,6 +135,7 @@ void Simulation::step() {
       v.ground_z = -ter->contact_height(p0.x(), p0.y());
       v.ground_is_water = ter->is_water(p0.x(), p0.y());
     }
+    if (v.type() == VehicleType::Multirotor) update_ground_effect(static_cast<Multirotor&>(v));
     v.step(dt, w, rho);
     int hit = -1;
     if (ter && !v.crashed) {
@@ -200,6 +202,19 @@ TelemetryFrame Simulation::telemetry(size_t i) const {
   f.on_ground = v.on_ground;
   f.mode = s.external_actuators ? "external" : to_string(s.mode);
   return f;
+}
+
+void Simulation::update_ground_effect(Multirotor& m) const {
+  if (!m.params().ground_effect.enabled) return;
+  const auto& rotors = m.params().rotors;
+  const double range = m.ground_effect_range();
+  std::vector<double> z(rotors.size(), std::numeric_limits<double>::infinity());
+  for (size_t i = 0; i < rotors.size(); ++i) {
+    const Vec3 hub = m.state.pos + m.state.q * rotors[i].position;
+    RayHit h;   // straight down: terrain, water, the ground plane, pads and any box below the rotor
+    if (scene.raycast(hub, Vec3(0.0, 0.0, 1.0), range, h)) z[i] = h.t;
+  }
+  m.set_rotor_clearance(z);
 }
 
 void Simulation::render_camera(size_t i, CameraImage& out) const {

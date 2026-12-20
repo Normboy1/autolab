@@ -84,6 +84,26 @@ struct RotorSpec {
   int spin = 1;                   // +1 = CCW (seen from above) -> +yaw reaction torque
 };
 
+/// Rotor ground effect: more thrust at the same rotor speed when a surface is close below.
+///   cheeseman_bennett  T_IGE/T_OGE = 1 / (1 - (R / 4z)^2), per rotor (Cheeseman & Bennett, ARC R&M 3021, 1955)
+///   sanchez_cuevas     adds the neighbouring rotors' and the body's terms of Sanchez-Cuevas, Heredia
+///                      & Ollero, "Characterization of the Aerodynamic Ground Effect and Its Influence
+///                      in Multirotor Control", Int. J. Aerospace Eng. 2017, generalised to any layout
+/// z is each rotor hub's clear height above whatever is below it (terrain, water, pads, boxes).
+struct GroundEffectParams {
+  bool enabled = true;
+  std::string model = "cheeseman_bennett";   // or "sanchez_cuevas"
+  double body_coeff = 2.0;                   // K_b in Sanchez-Cuevas (about 2 in their tests)
+  double min_height_ratio = 0.5;             // z is floored at this many rotor radii (the models diverge at z -> R/4)
+  double max_ratio = 1.6;                    // cap on T_IGE / T_OGE
+  /// Landing-gear height (m): the lab rests a vehicle with its origin on the ground, so this
+  /// is added to the measured clearance to put the rotors where the real gear holds them.
+  /// Negative means "use the rotor radius" (the default for vehicles that do not give it).
+  double gear_height = -1.0;
+  /// T_IGE / T_OGE for rotor i of a vehicle with these rotors, hub height z (m) and rotor radius R (m).
+  double ratio(double z, double R, const std::vector<RotorSpec>& rotors, size_t i) const;
+};
+
 struct MultirotorParams {
   std::string name = "generic_quad";
   double mass = 1.5;
@@ -99,6 +119,7 @@ struct MultirotorParams {
   double drag_quadratic = 0.02;                // N/(m/s)^2
   double angular_damping = 0.004;              // N m/(rad/s)
   double rotor_drag_coeff = 0.0;               // in-plane H-force, N/((m/s)(rad/s))
+  GroundEffectParams ground_effect;
   BatteryParams battery;
   ContactParams contact;
   double arm_length() const;
@@ -121,6 +142,15 @@ class Multirotor final : public Vehicle {
   Motor& motor(size_t i) { return motors_[i]; }
   /// Static thrust of one rotor at full command (N), from the prop model.
   double max_rotor_thrust() const;
+  /// Clear height below each rotor hub (m; infinity when nothing is within range). The simulation
+  /// sets this every step from the scene; ground effect uses it.
+  void set_rotor_clearance(const std::vector<double>& z);
+  const std::vector<double>& rotor_clearance() const { return clearance_; }
+  /// Current T_IGE / T_OGE of each rotor (1 = out of ground effect).
+  const std::vector<double>& ground_effect_ratios() const { return ge_ratio_; }
+  GroundEffectParams& ground_effect() { return p_.ground_effect; }
+  /// Range below a rotor worth checking for ground effect (m): beyond this the effect is under 0.1 %.
+  double ground_effect_range() const { return 4.0 * p_.prop_diameter; }
 
  private:
   bool can_lift_off() const override;
@@ -128,6 +158,7 @@ class Multirotor final : public Vehicle {
   std::shared_ptr<PropModel> prop_;
   std::vector<Motor> motors_;
   std::vector<double> thrust_, torque_;
+  std::vector<double> clearance_, ge_ratio_;
   double shaft_power_ = 0.0;
 };
 
