@@ -121,7 +121,10 @@ bool Px4SitlBridge::step(Simulation& sim) {
   while (true) {
     std::vector<uint8_t> bytes;
     const int n = tcp_.receive(bytes, got ? 0 : 5);
-    if (n < 0) return false;
+    if (n < 0) {
+      if (got) break;     // PX4 closed right after its last reply: use the reply, report the close next step
+      return false;
+    }
     if (n > 0) {
       std::vector<Message> msgs;
       parser_.feed(bytes.data(), bytes.size(), msgs);
