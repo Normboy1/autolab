@@ -5,18 +5,29 @@ A pymavlink "PX4" connects over TCP and flies the X500 in lockstep; a pymavlink
 Skipped when pymavlink is not installed (pip install pymavlink).
 """
 import math
+import os
 import threading
+import traceback
 
 import pytest
 
 import aerosim
 
+os.environ.setdefault("MAVLINK20", "1")    # speak MAVLink 2 from the first frame
 mavutil = pytest.importorskip("pymavlink.mavutil")
 
 
 def _stand_in_px4(port, steps, target_alt, result):
+    try:
+        _fly(port, steps, target_alt, result)
+    except Exception:  # noqa: BLE001 - reported by the test
+        result["error"] = traceback.format_exc()
+
+
+def _fly(port, steps, target_alt, result):
     """Minimal flight controller speaking PX4's simulator_mavlink protocol."""
     m = mavutil.mavlink_connection(f"tcp:127.0.0.1:{port}", source_system=1, source_component=1)
+    result["answered"] = 0
     state, alt0, integ = None, None, 0.0
     answered = 0
     X, Y = (1, -1, 1, -1), (1, -1, -1, 1)          # PX4 quad-X motor order
@@ -24,6 +35,7 @@ def _stand_in_px4(port, steps, target_alt, result):
     while answered < steps:
         msg = m.recv_match(blocking=True, timeout=5)
         if msg is None:
+            result["stopped"] = f"no message for 5 s after {answered} replies"
             break
         t = msg.get_type()
         types.add(t)
@@ -48,6 +60,7 @@ def _stand_in_px4(port, steps, target_alt, result):
                 result["alt"] = alt
             m.mav.hil_actuator_controls_send(msg.time_usec, controls, 128 | 1, 0)
             answered += 1
+            result["answered"] = answered
     result["types"] = types
     m.close()
 
@@ -62,8 +75,11 @@ def test_px4_sitl_lockstep_with_pymavlink():
     th.start()
     assert bridge.wait(5000)
     t0 = sim.time
-    for _ in range(steps):
-        assert bridge.step(sim)
+    for k in range(steps):
+        ok = bridge.step(sim)
+        if not ok:
+            th.join(10)
+        assert ok, f"PX4 stand-in disconnected at step {k}: {result}"
     th.join(10)
     assert bridge.lockstep_timeouts == 0
     assert bridge.armed
