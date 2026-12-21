@@ -58,4 +58,5 @@ def test_fly_with_real_betaflight(tmp_path):
     for axis in ("roll", "pitch"):
         want, got = r[f"{axis}_rate_dps"]["commanded"], r[f"{axis}_rate_dps"]["flown"]
         assert np.sign(got) == np.sign(want) and abs(got - want) < 0.3 * abs(want), r
+    assert r["landed"], r
     assert r["missed"] < 0.1 * (r["replies"] + r["missed"])

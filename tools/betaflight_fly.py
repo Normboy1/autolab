@@ -39,10 +39,10 @@ def fly(elf, vehicle="vehicles/x500.json", workdir=None, height=2.0, log_csv=Non
         rows.append([round(sim.time, 3), *np.round(st["position"], 3), *np.round(np.degrees(st["euler"]), 2),
                      *np.round(np.degrees(st["imu_gyro"]), 1), *np.round(link.motors, 3)])
 
-    def fly_for(seconds, target_z, level=True, sticks=(0.0, 0.0, 0.0)):
+    def fly_for(seconds, target_z, level=True, sticks=(0.0, 0.0, 0.0), until=None):
         """Height hold on throttle; attitude hold in acro by turning angle error into rate sticks."""
         end = sim.time + seconds
-        while sim.time < end:
+        while sim.time < end and not (until and until()):
             st = sim.state(0)
             z, vz = st["position"][2], st["velocity"][2]
             thr = hover + 0.12 * (z - target_z) + 0.10 * vz          # NED: z below target -> more throttle
@@ -77,8 +77,14 @@ def fly(elf, vehicle="vehicles/x500.json", workdir=None, height=2.0, log_csv=Non
             report[f"{name}_rate_dps"] = {"commanded": round(want, 1), "flown": round(got, 1)}
             say(f"{name}: stick 0.1 -> {got:.0f} deg/s (rates say {want:.0f})")
             fly_for(2.0, -height)
-        fly_for(4.0, 0.3)                              # down towards the ground
-        link.disarm()
+        fly_for(6.0, -0.05, until=lambda: sim.state(0)["on_ground"])   # descend and touch down
+        link.rc(throttle=0.0, arm=False)               # disarm on touchdown, as a pilot would
+        end = sim.time + 1.0
+        while sim.time < end:
+            link.step()
+            if int(round(sim.time / sim.dt)) % 10 == 0:
+                log()
+        report["landed"] = bool(sim.state(0)["on_ground"]) and not link.armed
         report["replies"], report["missed"] = link.replies, link.missed
         return report
     finally:

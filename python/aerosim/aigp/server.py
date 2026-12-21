@@ -24,6 +24,8 @@ import time
 
 import numpy as np
 
+from .. import camera_model
+
 from . import spec
 
 os.environ.setdefault("MAVLINK20", "1")
@@ -78,11 +80,15 @@ class AigpSimServer:
     client:       (host, port) MAVLink goes to until a client writes from elsewhere
     video:        (host, port) for the JPEG chunks
     rate:         real-time factor (1.0 = wall clock; lower when rendering is slow)
+    camera:       None for clean frames, or True / dict / CameraParams for the real-camera model
+                  (aerosim.camera_model); its JPEG setting is ignored, the stream's own encode is used
+    frame_delay:  None, or True / dict / FrameDelay: frames leave late, with jitter, and some never do
+    jpeg_quality: quality of the stream's JPEG encode
     """
 
     def __init__(self, sim, vehicle=0, client=("127.0.0.1", spec.MAVLINK_PORT), video=("127.0.0.1", spec.VIDEO_PORT), bind_port=0,
                  rate=1.0, imu_hz=spec.IMU_HZ, attitude_hz=100.0, frame_hz=spec.FRAME_RATE, heartbeat_timeout=1.0,
-                 render=True):
+                 render=True, camera=None, frame_delay=None, jpeg_quality=85, seed=None):
         mav = _mavlink()
         self.sim, self.i = sim, vehicle
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -103,6 +109,19 @@ class AigpSimServer:
                       "rejected_fast": 0}
         self._last_cmd_wall = 0.0
         self._mode = None
+        self.jpeg_quality = jpeg_quality
+        cp = camera_model.params_from(camera)
+        if cp is not None:
+            cp.jpeg_quality = 0
+            self.cam_model = camera_model.CameraModel(spec.K, (spec.WIDTH, spec.HEIGHT), spec.camera_to_body(), cp, seed=seed)
+        else:
+            self.cam_model = None
+        if frame_delay is None or frame_delay is False:
+            self.delay = None
+        elif isinstance(frame_delay, camera_model.FrameDelay):
+            self.delay = frame_delay
+        else:
+            self.delay = camera_model.FrameDelay(**(frame_delay if isinstance(frame_delay, dict) else {}), seed=seed)
 
     @property
     def port(self):
@@ -171,13 +190,27 @@ class AigpSimServer:
             self.mav.highres_imu_send(int(t * 1e6), a[0], a[1], a[2], w[0], w[1], w[2], 0, 0, 0, 0, 0, 0, 0,
                                       0b111111)
 
-    def _send_frame(self):
-        rgb = np.asarray(self.sim.camera(self.i)["rgb"])
-        jpeg = encode_jpeg(rgb)
-        for d in chunk_frame(self.frame_id, jpeg, int(self.sim.time * 1e9)):
+    def _capture(self):
+        cam = self.sim.camera(self.i)
+        rgb = np.asarray(cam["rgb"])
+        if self.cam_model is not None:
+            st = self.sim.state(self.i)
+            v_body = spec.quat_to_R(st["quaternion"]).T @ np.asarray(st["velocity"])
+            rgb = self.cam_model.apply(rgb, cam["depth"], st["imu_gyro"], v_body)
+        jpeg = encode_jpeg(rgb, self.jpeg_quality)
+        if self.delay is None:
+            self._send_jpeg(self.sim.time, jpeg)
+        else:
+            self.delay.push(self.sim.time, jpeg)
+
+    def _send_jpeg(self, t_capture, jpeg):
+        for d in chunk_frame(self.frame_id, jpeg, int(t_capture * 1e9)):     # stamped with capture time
             self.vsock.sendto(d, self.video)
         self.frame_id += 1
         self.stats["frames"] += 1
+
+    def _send_frame(self):
+        self._capture()
 
     # ----------------------------------------------------------------- loop
     def run(self, max_time=480.0, stop=None):
@@ -204,6 +237,9 @@ class AigpSimServer:
             if self.render and t >= t_frame:
                 t_frame += self.frame_dt
                 self._send_frame()
+            if self.delay is not None:
+                for tc, jpeg in self.delay.pop(t):
+                    self._send_jpeg(tc, jpeg)
             # lost client: cut thrust, like a failsafe
             if self.last_client_hb is not None and t - self.last_client_hb > self.hb_timeout:
                 sim.set_setpoint(i, thrust=0.0)

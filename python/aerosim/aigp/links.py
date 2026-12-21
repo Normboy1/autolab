@@ -8,6 +8,7 @@ that talks to the DCL simulator.
 """
 import numpy as np
 
+from .. import camera_model
 from . import spec
 from .vision import Detection, project_gate
 
@@ -45,7 +46,12 @@ class OracleDetector:
 
 class SimLink:
     def __init__(self, sim, vehicle=0, camera="render", frame_latency=1, imu_hz=spec.IMU_HZ, cmd_hz=100.0,
-                 frame_hz=spec.FRAME_RATE, seed=0, on_frame=None):
+                 frame_hz=spec.FRAME_RATE, seed=0, on_frame=None, camera_effects=None, frame_delay=None,
+                 recorder=None):
+        """camera_effects: None or True / dict / CameraParams for the real-camera model;
+        frame_delay: None (frame_latency frames late, the old behaviour) or True / dict / FrameDelay;
+        recorder: an aerosim.scoring.RunRecorder to score the run (gets every step, frame and command,
+        and the racer's position estimate when it has one)."""
         self.sim, self.i = sim, vehicle
         self.camera = camera
         self.frame_latency = frame_latency
@@ -53,6 +59,17 @@ class SimLink:
         self.seed = seed
         self.on_frame_cb = on_frame
         self.frames = 0
+        self.recorder = recorder
+        self._last_frame_t = None
+        cp = camera_model.params_from(camera_effects)
+        self.cam_model = (camera_model.CameraModel(spec.K, (spec.WIDTH, spec.HEIGHT), spec.camera_to_body(), cp, seed=seed)
+                          if cp is not None else None)
+        if frame_delay is None or frame_delay is False:
+            self.delay = None
+        elif isinstance(frame_delay, camera_model.FrameDelay):
+            self.delay = frame_delay
+        else:
+            self.delay = camera_model.FrameDelay(**(frame_delay if isinstance(frame_delay, dict) else {}), seed=seed)
 
     def run(self, racer, max_time=240.0):
         sim, i = self.sim, self.i
@@ -76,26 +93,47 @@ class SimLink:
                     dets = oracle.detect_from_pose(np.array(st["position"]), spec.quat_to_R(q))
                     queue.append((t, None, dets, q))
                 else:
-                    rgb = sim.camera(i)["rgb"]
+                    cam = sim.camera(i)
+                    rgb = cam["rgb"]
+                    if self.cam_model is not None:
+                        v_body = spec.quat_to_R(q).T @ np.asarray(st["velocity"])
+                        rgb = self.cam_model.apply(rgb, cam["depth"], st["imu_gyro"], v_body)
                     queue.append((t, rgb, None, q))
                 self.frames += 1
-                if len(queue) > self.frame_latency:
+                if self.delay is not None:
+                    tq = queue.pop()
+                    self.delay.push(tq[0], tq[1:])
+                elif len(queue) > self.frame_latency:
                     tf, rgb, dets, qf = queue.pop(0)
-                    d = racer.on_frame(tf, rgb=rgb, detections=dets, q_capture=qf)
-                    if self.on_frame_cb:
-                        self.on_frame_cb(tf, rgb, d, st)
+                    self._use_frame(racer, tf, rgb, dets, qf, st)
+            if self.delay is not None:
+                for tf, (rgb, dets, qf) in self.delay.pop(t):
+                    self._use_frame(racer, tf, rgb, dets, qf, st)
             if t >= t_cmd:
                 t_cmd += self.cmd_dt
                 mode, payload, thrust = racer.command(t)
+                if self.recorder is not None:
+                    self.recorder.on_command(t, based_on_frame=self._last_frame_t)
                 if mode == "ctbr":
                     sim.set_mode(i, "ctbr")
                     sim.set_setpoint(i, body_rates=list(map(float, payload)), thrust=thrust)
                 else:
                     sim.set_setpoint(i, attitude=list(map(float, payload)), thrust=thrust)
             sim.step(1)
+            if self.recorder is not None:
+                est = getattr(getattr(racer, "est", None), "p", None)
+                self.recorder.record(est_position=est)
             rs = sim.race_stats(i)
             if rs["finished"] or rs["dnf"] or st["crashed"]:
                 break
             if racer.finished and sim.time > t + 2.0:
                 break
         return sim.race_stats(i)
+
+    def _use_frame(self, racer, tf, rgb, dets, qf, st):
+        d = racer.on_frame(tf, rgb=rgb, detections=dets, q_capture=qf)
+        self._last_frame_t = tf
+        if self.recorder is not None:
+            self.recorder.on_frame(tf, self.sim.time)
+        if self.on_frame_cb:
+            self.on_frame_cb(tf, rgb, d, st)

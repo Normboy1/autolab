@@ -37,17 +37,17 @@ over UDP straight away.
 
 ```bash
 export AEROSIM_BETAFLIGHT_SITL=/path/to/betaflight/obj/main/betaflight_SITL.elf
-python3 tools/betaflight_fly.py                 # take off, hold 2 m, roll and pitch steps, land
+python3 tools/betaflight_fly.py                 # take off, hold 2 m, roll and pitch steps, land, disarm
 ```
 
 It prints a report and writes `betaflight_flight.csv`. One run on the x500 (the height hold is a
-plain proportional loop in the script, hence 1.81 m for a 2 m target):
+plain proportional loop in the script, hence 1.8 m for a 2 m target):
 
 ```json
-{ "hover_throttle": 0.769, "armed": true, "hold_height_m": 1.81, "hold_tilt_deg": 0.35,
-  "roll_rate_dps":  {"commanded": 67.0,  "flown": 66.7},
-  "pitch_rate_dps": {"commanded": -67.0, "flown": -66.5},
-  "replies": 8657, "missed": 241 }
+{ "hover_throttle": 0.769, "armed": true, "hold_height_m": 1.8, "hold_tilt_deg": 0.28,
+  "roll_rate_dps":  {"commanded": 67.0,  "flown": 66.6},
+  "pitch_rate_dps": {"commanded": -67.0, "flown": -66.7},
+  "landed": true, "replies": 14202, "missed": 45 }
 ```
 
 From Python:
@@ -105,4 +105,4 @@ link.close(); sitl.stop()
 `python/tests/test_betaflight.py` checks the packet layouts, MSP framing and stick signs every
 run. With `AEROSIM_BETAFLIGHT_SITL` set it also flies the real firmware: arms, holds height
 within 0.6 m and tilt under 3 degrees, and flies roll and pitch steps at the commanded rates
-within 30 percent with the right signs.
+within 30 percent with the right signs, then lands and disarms.
