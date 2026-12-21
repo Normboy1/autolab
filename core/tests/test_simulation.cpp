@@ -98,4 +98,30 @@ TEST_CASE("racing mode: the gate-following baseline completes the AIGP circuit")
   EXPECT_TRUE(r.laps_completed == sim.track.laps);
 }
 
+
+TEST_CASE("dynamic objects keep their handle across resets and move for camera and collision") {
+  Simulation sim;
+  std::string err;
+  EXPECT_TRUE(sim.load_scenario_json(R"({"name":"d","mode":"general","vehicles":[{"config":"vehicles/x500.json","name":"q","position":[0,0,0]}]})", data_dir(), &err));
+  SceneObject car;
+  car.name = "car"; car.half_extents = Vec3(2.2, 0.9, 0.7);
+  const int h = sim.add_dynamic_object(car);
+  EXPECT_TRUE(sim.set_dynamic_pose(h, Vec3(30, 0, -0.7), Quat::Identity()));
+  const int id = sim.dynamic_object_id(h);
+  EXPECT_TRUE(sim.scene.sphere_collision(Vec3(30, 0, -0.7), 0.3) == id);
+  sim.reset();
+  EXPECT_TRUE(sim.dynamic_object_id(h) >= 0);
+  EXPECT_TRUE(sim.scene.sphere_collision(Vec3(30, 0, -0.7), 0.3) == sim.dynamic_object_id(h));
+  EXPECT_TRUE(sim.set_dynamic_pose(h, Vec3(-30, 5, -0.7), quat_from_euler(0, 0, 1.0)));
+  EXPECT_TRUE(sim.scene.sphere_collision(Vec3(30, 0, -0.7), 0.3) == -1);
+  RayHit hit;
+  EXPECT_TRUE(sim.scene.raycast(Vec3(-30, 5, -20), Vec3(0, 0, 1), 100, hit));
+  EXPECT_TRUE(hit.object == sim.dynamic_object_id(h));
+  EXPECT_NEAR(hit.t, 20.0 - 1.4, 1e-9);
+  EXPECT_TRUE(sim.set_dynamic_color(h, Vec3(1, 0, 0), 2.0));
+  EXPECT_TRUE(!sim.set_dynamic_pose(h + 1, Vec3::Zero(), Quat::Identity()));
+  sim.clear_dynamic_objects();
+  EXPECT_TRUE(sim.dynamic_object_count() == 0);
+}
+
 TEST_MAIN()

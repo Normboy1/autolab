@@ -51,6 +51,47 @@ void Simulation::rebuild_scene() {
   scene.clear();
   for (const auto& o : env_objects_) scene.add_object(o);
   for (size_t i = 0; i < track.gates.size(); ++i) build_gate_geometry(scene, track.gates[i], static_cast<int>(i));
+  dyn_ids_.clear();
+  for (const auto& o : dyn_objects_) dyn_ids_.push_back(scene.add_object(o));
+}
+
+int Simulation::add_dynamic_object(SceneObject o) {
+  o.update_cache();
+  dyn_objects_.push_back(o);
+  dyn_ids_.push_back(scene.add_object(std::move(o)));
+  return static_cast<int>(dyn_objects_.size()) - 1;
+}
+
+bool Simulation::set_dynamic_pose(int h, const Vec3& center, const Quat& q) {
+  if (h < 0 || h >= static_cast<int>(dyn_objects_.size())) return false;
+  auto& o = dyn_objects_[static_cast<size_t>(h)];
+  o.center = center;
+  o.q = q.normalized();
+  o.update_cache();
+  scene.objects[static_cast<size_t>(dyn_ids_[static_cast<size_t>(h)])] = o;
+  scene.objects[static_cast<size_t>(dyn_ids_[static_cast<size_t>(h)])].id = dyn_ids_[static_cast<size_t>(h)];
+  return true;
+}
+
+bool Simulation::set_dynamic_color(int h, const Vec3& color, double emissive) {
+  if (h < 0 || h >= static_cast<int>(dyn_objects_.size())) return false;
+  auto& o = dyn_objects_[static_cast<size_t>(h)];
+  o.color = color;
+  o.emissive = emissive;
+  auto& so = scene.objects[static_cast<size_t>(dyn_ids_[static_cast<size_t>(h)])];
+  so.color = color;
+  so.emissive = emissive;
+  return true;
+}
+
+void Simulation::clear_dynamic_objects() {
+  dyn_objects_.clear();
+  rebuild_scene();
+}
+
+int Simulation::dynamic_object_id(int h) const {
+  if (h < 0 || h >= static_cast<int>(dyn_ids_.size())) return -1;
+  return dyn_ids_[static_cast<size_t>(h)];
 }
 
 void Simulation::init_slot(VehicleSlot& s, size_t index) {

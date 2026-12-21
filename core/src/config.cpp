@@ -671,7 +671,7 @@ TerrainParams terrain_from_json(const json& t) {
 TerrainParams parse_terrain_params(const std::string& text) { return terrain_from_json(json::parse(text)); }
 
 std::vector<SceneObject> parse_environment_json(const std::string& text, Weather* weather, bool* has_ground,
-                                                std::shared_ptr<const Terrain>* terrain_out) {
+                                                std::shared_ptr<const Terrain>* terrain_out, EnvironmentExtras* extras) {
   const json j = json::parse(text);
   std::vector<SceneObject> out;
   // terrain first: generators stand their objects on it
@@ -775,6 +775,23 @@ std::vector<SceneObject> parse_environment_json(const std::string& text, Weather
   }
   if (has_ground) *has_ground = j.value("ground", true);
   if (terrain_out) *terrain_out = terrain;
+  if (extras) {
+    *extras = EnvironmentExtras{};
+    if (j.contains("ground_color")) {
+      extras->has_ground_color = true;
+      extras->ground_color = v3(j["ground_color"]);
+      extras->ground_color2 = v3(j.value("ground_color2", j["ground_color"]));
+      extras->ground_tile = j.value("ground_tile", 2.0);
+    }
+    for (const auto& p : j.value("paint", json::array())) {
+      GroundPaint g;
+      for (const auto& v : p.at("polygon")) g.poly.emplace_back(v.at(0).get<double>(), v.at(1).get<double>());
+      g.color = v3(p.value("color", json()), g.color);
+      g.kind = std::clamp(p.value("kind", 0), 0, 89);
+      g.layer = p.value("layer", 0);
+      if (g.poly.size() >= 3) extras->paint.push_back(std::move(g));
+    }
+  }
   return out;
 }
 
@@ -811,13 +828,17 @@ bool Simulation::load_scenario_json(const std::string& text, const std::string& 
     env_objects_.clear();
     bool ground = true;
     std::shared_ptr<const Terrain> terrain;
+    EnvironmentExtras extras;
     if (j.contains("environment")) {
       const auto& e = j["environment"];
       if (e.is_string())
-        env_objects_ = parse_environment_json(read_file(resolve_path(e.get<std::string>(), base)), &w, &ground, &terrain);
-      else env_objects_ = parse_environment_json(e.dump(), &w, &ground, &terrain);
+        env_objects_ = parse_environment_json(read_file(resolve_path(e.get<std::string>(), base)), &w, &ground, &terrain, &extras);
+      else env_objects_ = parse_environment_json(e.dump(), &w, &ground, &terrain, &extras);
     }
     scene.terrain = terrain;
+    scene.set_paint(extras.paint);
+    dyn_objects_.clear();
+    dyn_ids_.clear();
     if (j.contains("weather")) {
       const auto& jw = j["weather"];
       w = Weather::preset(jw.is_string() ? jw.get<std::string>() : jw.value("preset", w.name));
@@ -833,6 +854,14 @@ bool Simulation::load_scenario_json(const std::string& text, const std::string& 
     if (mode == SimMode::Racing) {
       scene.ground_color = Vec3(0.10, 0.10, 0.11);
       scene.ground_color2 = Vec3(0.12, 0.12, 0.13);
+    } else {
+      scene.ground_color = Vec3(0.28, 0.42, 0.22);
+      scene.ground_color2 = Vec3(0.25, 0.38, 0.20);
+    }
+    if (extras.has_ground_color) {
+      scene.ground_color = extras.ground_color;
+      scene.ground_color2 = extras.ground_color2;
+      scene.ground_tile = extras.ground_tile;
     }
     track = TrackSpec{};
     if (j.contains("track")) {

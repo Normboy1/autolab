@@ -396,6 +396,55 @@ PYBIND11_MODULE(_core, m) {
            }, py::arg("origins"), py::arg("dirs"), py::arg("max_range") = 30.0,
            "Cast rays against the scene and terrain (lidar, rangefinders). Returns (distances, object ids); "
            "misses read max_range and id -2.")
+      .def("add_object",
+           [](Simulation& s, const std::string& name, const std::vector<double>& position, const std::vector<double>& size,
+              double yaw, const std::vector<double>& color, double emissive, bool collidable, const std::string& kind,
+              const std::string& group) {
+             if (position.size() != 3 || size.size() != 3 || color.size() != 3)
+               throw py::value_error("position, size and color need 3 values");
+             SceneObject o;
+             o.name = name; o.group = group; o.kind = kind;
+             o.center = Vec3(position[0], position[1], position[2]);
+             o.half_extents = 0.5 * Vec3(size[0], size[1], size[2]);
+             o.q = quat_from_euler(0.0, 0.0, yaw);
+             o.color = Vec3(color[0], color[1], color[2]);
+             o.emissive = emissive; o.collidable = collidable;
+             return s.add_dynamic_object(o);
+           }, py::arg("name"), py::arg("position"), py::arg("size"), py::arg("yaw") = 0.0,
+           py::arg("color") = std::vector<double>{0.6, 0.6, 0.6}, py::arg("emissive") = 0.0, py::arg("collidable") = true,
+           py::arg("kind") = "box", py::arg("group") = "dynamic",
+           "Add a box the caller moves (traffic, people, signals). Returns a handle for set_object_pose / set_object_color.")
+      .def("set_object_pose",
+           [](Simulation& s, int h, const std::vector<double>& p, double yaw, double pitch, double roll) {
+             if (p.size() != 3) throw py::value_error("position needs 3 values");
+             if (!s.set_dynamic_pose(h, Vec3(p[0], p[1], p[2]), quat_from_euler(roll, pitch, yaw))) throw py::index_error("no such object handle");
+           }, py::arg("handle"), py::arg("position"), py::arg("yaw") = 0.0, py::arg("pitch") = 0.0, py::arg("roll") = 0.0)
+      .def("set_object_poses",
+           [](Simulation& s, py::array_t<int32_t, py::array::c_style | py::array::forcecast> handles,
+              py::array_t<double, py::array::c_style | py::array::forcecast> positions,
+              py::array_t<double, py::array::c_style | py::array::forcecast> yaws) {
+             const auto n = handles.shape(0);
+             if (positions.ndim() != 2 || positions.shape(0) != n || positions.shape(1) != 3 || yaws.shape(0) != n)
+               throw py::value_error("handles (N), positions (N x 3) and yaws (N)");
+             const int32_t* hh = handles.data(); const double* pp = positions.data(); const double* yy = yaws.data();
+             for (py::ssize_t k = 0; k < n; ++k)
+               if (!s.set_dynamic_pose(hh[k], Vec3(pp[3 * k], pp[3 * k + 1], pp[3 * k + 2]), quat_from_euler(0.0, 0.0, yy[k])))
+                 throw py::index_error("no such object handle");
+           }, py::arg("handles"), py::arg("positions"), py::arg("yaws"), "Move many dynamic objects at once.")
+      .def("set_object_color",
+           [](Simulation& s, int h, const std::vector<double>& c, double emissive) {
+             if (c.size() != 3) throw py::value_error("color needs 3 values");
+             if (!s.set_dynamic_color(h, Vec3(c[0], c[1], c[2]), emissive)) throw py::index_error("no such object handle");
+           }, py::arg("handle"), py::arg("color"), py::arg("emissive") = 0.0)
+      .def("clear_dynamic_objects", &Simulation::clear_dynamic_objects)
+      .def("dynamic_object_id", &Simulation::dynamic_object_id, py::arg("handle"),
+           "Scene object id (as in segmentation and raycast) of a dynamic object handle.")
+      .def("paint_at",
+           [](const Simulation& s, double n, double e) {
+             const int p = s.scene.paint_at(n, e);
+             return p < 0 ? -1 : s.scene.paints[static_cast<size_t>(p)].kind;
+           }, py::arg("north"), py::arg("east"), "Kind of the top ground paint at a point, or -1.")
+      .def("paint_count", [](const Simulation& s) { return s.scene.paints.size(); })
       .def("sphere_collision",
            [](const Simulation& s, const std::vector<double>& c, double r) {
              if (c.size() != 3) throw py::value_error("center is [n, e, d]");

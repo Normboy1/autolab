@@ -64,6 +64,30 @@ TEST_CASE("scene: sphere collision and ray casting against oriented boxes") {
   EXPECT_NEAR(h.point.z(), 0.0, 1e-9);
 }
 
+TEST_CASE("scene: ground paint is found by point and by ray, top layer wins") {
+  Scene sc;
+  GroundPaint road;                               // 10 m wide strip along north
+  road.poly = {{-50, -5}, {50, -5}, {50, 5}, {-50, 5}};
+  road.kind = 0; road.layer = 1; road.color = Vec3(0.05, 0.05, 0.05);
+  GroundPaint line;                               // a stripe on it, a triangle to test the polygon test
+  line.poly = {{0, -0.2}, {10, 0}, {0, 0.2}};
+  line.kind = 2; line.layer = 3; line.color = Vec3(0.8, 0.8, 0.8);
+  GroundPaint low;                                // under the road everywhere: must lose
+  low.poly = {{-60, -60}, {60, -60}, {60, 60}, {-60, 60}};
+  low.kind = 1; low.layer = 0;
+  sc.set_paint({road, line, low}, 2.0);
+  EXPECT_TRUE(sc.paint_at(20.0, 0.0) == 0);
+  EXPECT_TRUE(sc.paint_at(1.0, 0.0) == 1);         // index of the line
+  EXPECT_TRUE(sc.paint_at(9.0, 0.15) == 0);        // outside the triangle near its tip
+  EXPECT_TRUE(sc.paint_at(20.0, 30.0) == 2);
+  EXPECT_TRUE(sc.paint_at(200.0, 0.0) == -1);
+  RayHit h;
+  EXPECT_TRUE(sc.raycast(Vec3(-20, 0, -2), Vec3(1, 0, 0.2).normalized(), 100, h));   // lands at north -10
+  EXPECT_TRUE(h.object == paint_object_id(0) && h.paint == 0);
+  EXPECT_TRUE(sc.raycast(Vec3(-2, 0, -1), Vec3(1, 0, 0.5).normalized(), 100, h));
+  EXPECT_TRUE(h.object == paint_object_id(2) && h.paint == 1);
+}
+
 TEST_CASE("headless camera: depth, segmentation and colour of a lit gate") {
   Scene sc;
   GateSpec g;

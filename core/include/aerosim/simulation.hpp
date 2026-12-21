@@ -97,6 +97,16 @@ class Simulation {
   std::vector<RaceEvent> drain_events();
   const std::vector<SceneObject>& environment_objects() const { return env_objects_; }
 
+  // ------------------------------------------------- objects that move (traffic, people, signals)
+  /// Add an object the caller moves itself. Returns a handle that stays valid across resets and
+  /// track changes (the scene id behind it may change; see dynamic_object_id).
+  int add_dynamic_object(SceneObject o);
+  bool set_dynamic_pose(int handle, const Vec3& center, const Quat& q);
+  bool set_dynamic_color(int handle, const Vec3& color, double emissive);
+  void clear_dynamic_objects();
+  int dynamic_object_id(int handle) const;
+  size_t dynamic_object_count() const { return dyn_objects_.size(); }
+
   std::string name = "untitled";
   SimMode mode = SimMode::General;
   Weather weather;
@@ -117,6 +127,8 @@ class Simulation {
   void rebuild_scene();
   void init_slot(VehicleSlot& s, size_t index);
   std::vector<SceneObject> env_objects_;
+  std::vector<SceneObject> dyn_objects_;
+  std::vector<int> dyn_ids_;
   std::vector<RaceEvent> pending_;
   int log_every_ = 10;
 };

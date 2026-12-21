@@ -20,9 +20,17 @@ VehicleSpec parse_vehicle_json(const std::string& json_text, const std::string& 
 TrackSpec load_track_file(const std::string& path);
 TrackSpec parse_track_json(const std::string& json_text);
 std::vector<SceneObject> load_environment_file(const std::string& path, Weather* weather = nullptr);
+/// Parts of an environment file besides objects: ground paint and the ground plane's colours.
+struct EnvironmentExtras {
+  std::vector<GroundPaint> paint;
+  bool has_ground_color = false;
+  Vec3 ground_color = Vec3::Zero(), ground_color2 = Vec3::Zero();
+  double ground_tile = 2.0;
+};
 std::vector<SceneObject> parse_environment_json(const std::string& json_text, Weather* weather = nullptr,
                                                 bool* has_ground = nullptr,
-                                                std::shared_ptr<const Terrain>* terrain = nullptr);
+                                                std::shared_ptr<const Terrain>* terrain = nullptr,
+                                                EnvironmentExtras* extras = nullptr);
 /// The "terrain" block of an environment file.
 TerrainParams parse_terrain_params(const std::string& json_text);
 std::string track_to_json(const TrackSpec& t);

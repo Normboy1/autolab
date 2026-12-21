@@ -29,9 +29,24 @@ struct SceneObject {
   void update_cache() { rot_t = q.toRotationMatrix().transpose(); bound_radius = half_extents.norm(); }
 };
 
+/// Paint on the ground: a flat polygon (north, east) with a colour, drawn on the ground plane or
+/// terrain without any thickness, e.g. road asphalt, lane lines, crosswalks, sidewalks. Where
+/// paints overlap the higher layer shows. A ray that hits paint reports object id -10 - kind, so
+/// segmentation and lidar can tell lane lines from asphalt.
+struct GroundPaint {
+  std::vector<Eigen::Vector2d> poly;   // vertices in order (north, east)
+  Vec3 color = Vec3(0.2, 0.2, 0.2);    // linear RGB
+  int kind = 0;                        // 0..89, free for the world to define
+  int layer = 0;
+  Eigen::Vector2d lo = Eigen::Vector2d::Zero(), hi = Eigen::Vector2d::Zero();
+};
+
+inline int paint_object_id(int kind) { return -10 - kind; }
+
 struct RayHit {
   double t = 0.0;
-  int object = -1;                     // object id; -1 = ground, -2 = sky, -3 = trees, -4 = water
+  int paint = -1;                      // index into Scene::paints when the ray hit painted ground
+  int object = -1;                     // object id; -1 = ground, -2 = sky, -3 = trees, -4 = water, <= -10 paint
   Surface surface = Surface::Grass;    // terrain surface when object < 0
   Vec3 normal = Vec3::Zero();
   Vec3 point = Vec3::Zero();
@@ -54,13 +69,24 @@ class Scene {
   int sphere_collision(const Vec3& c, double r) const;
   bool raycast(const Vec3& origin, const Vec3& dir, double max_t, RayHit& hit) const;
   std::vector<std::string> groups() const;
+  /// Replace the ground paint (and index it on a grid of `cell` metres).
+  void set_paint(std::vector<GroundPaint> paint, double cell = 4.0);
+  /// Index of the top paint at a ground point, or -1.
+  int paint_at(double north, double east) const;
 
   std::vector<SceneObject> objects;
+  std::vector<GroundPaint> paints;
   bool has_ground = true;                        // flat ground plane at z = 0 (when there is no terrain)
   std::shared_ptr<const Terrain> terrain;        // open-world ground; replaces the plane when set
   Vec3 ground_color = Vec3(0.28, 0.42, 0.22);
   Vec3 ground_color2 = Vec3(0.25, 0.38, 0.20);   // checker tile
   double ground_tile = 2.0;
+
+ private:
+  double paint_cell_ = 4.0;
+  Eigen::Vector2d paint_lo_ = Eigen::Vector2d::Zero();
+  int paint_nx_ = 0, paint_ny_ = 0;
+  std::vector<std::vector<int>> paint_grid_;
 };
 
 // ----------------------------------------------------------------------------- camera

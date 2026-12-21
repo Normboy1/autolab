@@ -96,12 +96,73 @@ bool Scene::raycast(const Vec3& origin, const Vec3& dir, double max_t, RayHit& h
     }
   }
   if (best_id == -2) return false;
+  hit.paint = -1;
+  if (best_id == -1 && !paints.empty()) {
+    const Vec3 pt = origin + best * dir;
+    const int p = paint_at(pt.x(), pt.y());
+    if (p >= 0) {
+      hit.paint = p;
+      best_id = paint_object_id(paints[static_cast<size_t>(p)].kind);
+    }
+  }
   hit.surface = surf;
   hit.t = best;
   hit.object = best_id;
   hit.normal = best_n;
   hit.point = origin + best * dir;
   return true;
+}
+
+void Scene::set_paint(std::vector<GroundPaint> paint, double cell) {
+  paints = std::move(paint);
+  paint_grid_.clear();
+  paint_nx_ = paint_ny_ = 0;
+  if (paints.empty()) return;
+  paint_cell_ = std::max(0.5, cell);
+  Eigen::Vector2d lo(1e18, 1e18), hi(-1e18, -1e18);
+  for (auto& p : paints) {
+    p.lo = Eigen::Vector2d(1e18, 1e18);
+    p.hi = Eigen::Vector2d(-1e18, -1e18);
+    for (const auto& v : p.poly) { p.lo = p.lo.cwiseMin(v); p.hi = p.hi.cwiseMax(v); }
+    lo = lo.cwiseMin(p.lo);
+    hi = hi.cwiseMax(p.hi);
+  }
+  paint_lo_ = lo;
+  paint_nx_ = std::max(1, static_cast<int>(std::ceil((hi.x() - lo.x()) / paint_cell_)) + 1);
+  paint_ny_ = std::max(1, static_cast<int>(std::ceil((hi.y() - lo.y()) / paint_cell_)) + 1);
+  paint_grid_.assign(static_cast<size_t>(paint_nx_) * static_cast<size_t>(paint_ny_), {});
+  for (int k = 0; k < static_cast<int>(paints.size()); ++k) {
+    const auto& p = paints[static_cast<size_t>(k)];
+    if (p.poly.size() < 3) continue;
+    const int i0 = static_cast<int>((p.lo.x() - lo.x()) / paint_cell_), i1 = static_cast<int>((p.hi.x() - lo.x()) / paint_cell_);
+    const int j0 = static_cast<int>((p.lo.y() - lo.y()) / paint_cell_), j1 = static_cast<int>((p.hi.y() - lo.y()) / paint_cell_);
+    for (int i = i0; i <= i1; ++i)
+      for (int j = j0; j <= j1; ++j) paint_grid_[static_cast<size_t>(i) * static_cast<size_t>(paint_ny_) + static_cast<size_t>(j)].push_back(k);
+  }
+}
+
+int Scene::paint_at(double north, double east) const {
+  if (paint_grid_.empty()) return -1;
+  const int i = static_cast<int>(std::floor((north - paint_lo_.x()) / paint_cell_));
+  const int j = static_cast<int>(std::floor((east - paint_lo_.y()) / paint_cell_));
+  if (i < 0 || j < 0 || i >= paint_nx_ || j >= paint_ny_) return -1;
+  int best = -1, best_layer = -1000000;
+  for (int k : paint_grid_[static_cast<size_t>(i) * static_cast<size_t>(paint_ny_) + static_cast<size_t>(j)]) {
+    const auto& p = paints[static_cast<size_t>(k)];
+    if (p.layer < best_layer || (p.layer == best_layer && k < best)) continue;
+    if (north < p.lo.x() || north > p.hi.x() || east < p.lo.y() || east > p.hi.y()) continue;
+    bool in = false;                                   // even-odd rule
+    const size_t n = p.poly.size();
+    for (size_t a = 0, b = n - 1; a < n; b = a++) {
+      const auto& va = p.poly[a];
+      const auto& vb = p.poly[b];
+      if ((va.y() > east) != (vb.y() > east) &&
+          north < (vb.x() - va.x()) * (east - va.y()) / (vb.y() - va.y()) + va.x())
+        in = !in;
+    }
+    if (in) { best = k; best_layer = p.layer; }
+  }
+  return best;
 }
 
 std::vector<std::string> Scene::groups() const {
@@ -146,7 +207,11 @@ void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_
       if (scene.raycast(origin, dir, cam.max_depth, h)) {
         Vec3 base;
         double emit = 0.0;
-        if (h.object <= -1 && scene.terrain) {
+        if (h.paint >= 0) {
+          // painted ground: flat colour with a faint grain so asphalt is not a perfect slab
+          base = scene.paints[static_cast<size_t>(h.paint)].color;
+          base *= 0.93 + 0.14 * (0.5 + 0.5 * value_noise(23, h.point.x() * 1.7, h.point.y() * 1.7));
+        } else if (h.object <= -1 && scene.terrain) {
           // terrain: surface colour, a little per-metre variation so fields and forest have texture
           const int gi = static_cast<int>(std::lround(clamp((h.point.x() + scene.terrain->half_size()) / scene.terrain->resolution(), 0.0, scene.terrain->samples() - 1.0)));
           const int gj = static_cast<int>(std::lround(clamp((h.point.y() + scene.terrain->half_size()) / scene.terrain->resolution(), 0.0, scene.terrain->samples() - 1.0)));
