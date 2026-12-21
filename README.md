@@ -21,6 +21,7 @@ contains no proprietary code and no combat features.
 | Unreal Engine 5.4 app (engineering UI, cameras, input, editor gate tools) | **source written, not compiled yet** |
 | CI for Windows, Linux, macOS ARM64 | green on GitHub Actions |
 | Farm world for agricultural robots: row crops, orchard, skid-steer robot with field sensors, spray and scouting drones, Gymnasium envs | built and tested in the lab ([docs/farm.md](docs/farm.md)) |
+| Betaflight in the loop: real Betaflight 4.5 firmware (SITL) flies a lab quad over UDP, with arming, stick mapping and a flight test | built and tested against Betaflight 4.5.2 ([docs/betaflight.md](docs/betaflight.md)) |
 | AI Grand Prix match-up: published camera, gates, MAVLink + video protocol, Gymnasium training envs (race + open world), reference camera-only flyer | built and tested in the lab; not tried against the official sim ([docs/aigp.md](docs/aigp.md)) |
 
 ## Quick start (core, tests, Python)
@@ -53,9 +54,9 @@ apps/headless/        aerosim-headless command-line runner
 python/               pybind11 module + aerosim package (aerosim.aigp: AI Grand Prix, aerosim.farm: farm robots) + pytest suite
 unreal/AeroSimLab/    UE 5.4 project: AeroSimCore plugin (compiles core/src) + AeroSimLab game module
 data/                 vehicles/ tracks/ arenas/ scenarios/ props/ validation/
-docs/                 architecture.md  python.md  unreal.md  mavlink.md  open_world.md  aigp.md  farm.md  ground_effect.md
+docs/                 architecture.md  python.md  unreal.md  mavlink.md  open_world.md  aigp.md  farm.md  ground_effect.md  betaflight.md
 tools/                render_previews.py  render_open_world.py  aigp_tracks.py  aigp_eval.py  render_aigp_previews.py
-                      farm_world.py  render_farm_previews.py
+                      farm_world.py  render_farm_previews.py  betaflight_fly.py
 cmake/                dependency resolution
 ```
 
