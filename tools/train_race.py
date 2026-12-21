@@ -48,7 +48,9 @@ def race_reward(prev, now, info):
     return r - 0.002
 
 
-CRASH_PENALTY = float(os.environ.get("RACE_CRASH_PENALTY", "10"))
+CRASH_PENALTY = float(os.environ.get("RACE_CRASH_PENALTY", "20"))
+SAFETY_COST = float(os.environ.get("RACE_SAFETY_COST", "1"))
+V_MAX = float(os.environ.get("RACE_V_MAX", "12"))
 
 
 class RaceObs(gym.Wrapper):
@@ -59,6 +61,9 @@ class RaceObs(gym.Wrapper):
       centre made policies stop in the opening instead of flying through
     * centring: up to `center_bonus` extra per gate for passing near the middle of the opening
       (policies otherwise sagged at speed and clipped the bottom bar)
+    * safety: off-centre near a gate's plane costs reward (see `_frame_risk`); policies racing
+      at 16+ m/s clipped frames 0.5-0.6 m off-centre in the 1.5 m openings
+    * speed: a soft cap, `speed_cost` per (m/s over `v_max`)^2 per step
     * stall: no new gate for `stall_s` ends the episode with the crash penalty, so hovering
       on the floor is never a safe strategy
     * gate alignment: within `align_range` m before a gate's plane, being off its axis costs
@@ -73,7 +78,8 @@ class RaceObs(gym.Wrapper):
 
     def __init__(self, env, rate_cost=2e-4, smooth_cost=0.02, stall_s=6.0, stall_penalty=5.0,
                  pos_bias=0.12, vel_bias=0.08, pos_jitter=0.04, vel_jitter=0.04, align_cost=0.0,
-                 align_range=4.0, segment_prob=0.0, track_path=None, lead=1.5, center_bonus=4.0, rng=None):
+                 align_range=4.0, segment_prob=0.0, track_path=None, lead=1.5, center_bonus=4.0, rng=None,
+                 safety_cost=SAFETY_COST, safety_range=2.0, safety_margin=0.25, v_max=V_MAX, speed_cost=0.02):
         super().__init__(env)
         self.observation_space = spaces.Box(-np.inf, np.inf, (self.N_OBS,), np.float32)
         self.action_space = spaces.Box(-1.0, 1.0, (4,), np.float32)   # roll, pitch, yaw, thrust (or CTBR)
@@ -83,6 +89,8 @@ class RaceObs(gym.Wrapper):
         self.segment_prob = segment_prob
         self.lead = lead
         self.center_bonus = center_bonus
+        self.safety_cost, self.safety_range, self.safety_margin = safety_cost, safety_range, safety_margin
+        self.v_max, self.speed_cost = v_max, speed_cost
         self.base_track = json.load(open(track_path)) if track_path else None
         self.noise = (pos_bias, vel_bias, pos_jitter, vel_jitter)
         self.rng = rng or np.random.default_rng()
@@ -99,10 +107,43 @@ class RaceObs(gym.Wrapper):
         return build_obs(o["attitude"], p, v, o["imu"][3:6], gates[:n, :3], gates[:n, 3:6], k, k2, self.last_a)
 
     def _target_dist(self, o):
+        """Distance-to-go for the next gate: toward a point `lead` m past it while in front of its
+        plane; once past the plane *outside* the opening (a miss), back to a point 1.5 m in front
+        of it plus the way through. Crossing beside a gate therefore costs reward instead of
+        paying it (policies learned to fly round a gate and hover at the point past it)."""
         gates = o["gates"]
         k = int(np.argmax(o["next_gate"]))
-        target = gates[k, :3] + self.lead * gates[k, 3:6]
-        return k, float(np.linalg.norm(target - o["priv_state"][:3]))
+        c, ax = gates[k, :3], gates[k, 3:6]
+        p = o["priv_state"][:3]
+        d = p - c
+        along = float(d @ ax)
+        lateral = float(np.linalg.norm(d - along * ax))
+        if along > 0.3 and lateral > 0.9:
+            return k, float(np.linalg.norm(p - (c - 1.5 * ax))) + 1.5 + self.lead
+        return k, float(np.linalg.norm(c + self.lead * ax - p))
+
+    def _frame_risk(self, o):
+        """Safety cost (after Song et al. 2021): near the next gate's plane, being off-centre in
+        the opening costs reward, growing as the plane nears. Per-axis offset (square opening):
+        horizontal in the gate plane and vertical, each beyond `safety_margin`."""
+        if not self.safety_cost:
+            return 0.0
+        gates = o["gates"]
+        k = int(np.argmax(o["next_gate"]))
+        c, ax = gates[k, :3], gates[k, 3:6]
+        d = o["priv_state"][:3] - c
+        along = float(d @ ax)
+        if not -self.safety_range < along < 0.5:
+            return 0.0
+        lat = d - along * ax
+        h = np.array([-ax[1], ax[0], 0.0])
+        h /= max(np.linalg.norm(h), 1e-6)
+        off = max(abs(float(lat @ h)), abs(float(lat[2])))
+        f = 1.0 - abs(along) / self.safety_range
+        # capped at the opening's half-size: an uncapped cost made crashing at once cheaper than
+        # climbing from the ground to the start gate (2 m below its centre)
+        off = min(off, 0.75)
+        return self.safety_cost * f * max(0.0, off - self.safety_margin) ** 2
 
     def _misalignment(self, o):
         """Penalty for being off the next gate's axis while approaching its plane (true state).
@@ -144,6 +185,7 @@ class RaceObs(gym.Wrapper):
             seg = self.segment_prob and self.rng.random() < self.segment_prob
             self.env.track_arg = self._segment() if seg else self.base_track
         o, info = self.env.reset(**kw)
+        self.raw = o                              # the dict observation (expert / diagnostics)
         self.q_now = np.asarray(o["attitude"], float)
         self.last_a = np.zeros(4, np.float32)
         pb, vb, _, _ = self.noise
@@ -160,11 +202,15 @@ class RaceObs(gym.Wrapper):
             o, r, term, trunc, info = self.env.step(attitude_action_to_env(a, self.q_now))
         else:
             o, r, term, trunc, info = self.env.step(action_to_env(a))
+        self.raw = o
         self.q_now = np.asarray(o["attitude"], float)
         r -= self.smooth_cost * float(np.sum((a - self.last_a) ** 2))
         r -= self.rate_cost * float(np.sum(np.square(o["imu"][3:6])))
         self.last_a = a
         r -= self._misalignment(o)
+        r -= self._frame_risk(o)
+        if self.v_max:
+            r -= self.speed_cost * max(0.0, float(np.linalg.norm(o["priv_state"][3:6])) - self.v_max) ** 2
         k, d = self._target_dist(o)
         if k == self.k:
             r += self.dist - d                    # metres gained toward the point past the gate
@@ -244,14 +290,36 @@ def train(args):
     if args.resume:
         stats = VecNormalize.load(os.path.join(args.resume, "vecnormalize.pkl"), venv.venv)
         venv.obs_rms = stats.obs_rms                      # keep the observation scaling the policy knows
+    frozen_rms = None
+    if args.resume and args.freeze_obs_norm:
+        # a resumed actor only works on the inputs it was trained with: VecNormalize would keep
+        # re-estimating the scaling (and a cloned policy's stats carry a tiny count, so the
+        # first rollout of a noisy policy replaced them), so put it back after every step
+        frozen_rms = (venv.obs_rms.mean.copy(), venv.obs_rms.var.copy(), venv.obs_rms.count)
     model = PPO("MlpPolicy", venv, n_steps=args.n_steps, batch_size=args.batch, n_epochs=10,
-                learning_rate=args.lr, gamma=args.gamma, gae_lambda=0.95, clip_range=0.2, ent_coef=0.0,
+                learning_rate=args.lr, gamma=args.gamma, gae_lambda=0.95, clip_range=args.clip, ent_coef=0.0,
                 max_grad_norm=0.5, policy_kwargs=dict(net_arch=dict(pi=[256, 256], vf=[256, 256]),
                                                       activation_fn=torch.nn.Tanh, log_std_init=-1.2),
                 tensorboard_log=os.path.join(out, "tb"), seed=args.seed, device="cpu", verbose=0)
     if args.resume:
         model.set_parameters(os.path.join(args.resume, "model"), device="cpu")
         print(f"resumed weights from {args.resume}", flush=True)
+    if args.log_std is not None:
+        # exploration noise for fine-tuning a cloned policy: at the default (~0.3 per action) it
+        # crashed most rollouts and PPO forgot how to fly within 2M steps; kept fixed
+        import torch as _t
+        with _t.no_grad():
+            model.policy.log_std.fill_(args.log_std)
+        model.policy.log_std.requires_grad_(False)
+    actor = list(model.policy.mlp_extractor.policy_net.parameters()) + list(model.policy.action_net.parameters())
+    if args.log_std is None:
+        actor.append(model.policy.log_std)
+    if args.critic_warmup > 0:
+        # a cloned actor with an untrained critic: PPO's first advantages are noise and would
+        # wreck the actor, so fit the value function first
+        for prm in actor:
+            prm.requires_grad_(False)
+        print(f"actor frozen for the first {int(args.critic_warmup):,} steps (critic warm-up)", flush=True)
 
     class Eval(BaseCallback):
         def __init__(self):
@@ -262,6 +330,13 @@ def train(args):
             self.log = open(os.path.join(out, "progress.jsonl"), "a")
 
         def _on_step(self):
+            if frozen_rms is not None:
+                venv.obs_rms.mean[:], venv.obs_rms.var[:] = frozen_rms[0], frozen_rms[1]
+                venv.obs_rms.count = frozen_rms[2]
+            if args.critic_warmup > 0 and self.num_timesteps >= args.critic_warmup and not actor[0].requires_grad:
+                for prm in actor:
+                    prm.requires_grad_(True)
+                print(f"actor unfrozen at {self.num_timesteps:,} steps", flush=True)
             if self.num_timesteps < self.next_eval:
                 return True
             self.next_eval += args.eval_every
@@ -340,7 +415,7 @@ def plot(args):
     ax2.set_ylabel("speed m/s", color="#7d8794")
     ax2.tick_params(colors="#7d8794")
     ax2.grid(alpha=0.15)
-    title = (f"PPO racer on {args.track}: {'FINISHED in %.2f s' % r['race_time'] if r['finished'] else 'did not finish'}"
+    title = (f"Learned racer on {args.track}: {'FINISHED in %.2f s' % r['race_time'] if r['finished'] else 'did not finish'}"
              f" · {r['gates']}/{r['of']} gates · top {r['max_speed']} m/s")
     fig.suptitle(title, color="w", fontsize=13)
     out = args.out or os.path.join(args.path, f"flight_{args.track}.png")
@@ -363,6 +438,11 @@ def main():
     t.add_argument("--eval-every", type=float, default=500_000)
     t.add_argument("--seed", type=int, default=0)
     t.add_argument("--segments", type=float, default=0.6, help="share of episodes that start mid-course")
+    t.add_argument("--critic-warmup", type=float, default=0, help="steps with the actor frozen (after --resume)")
+    t.add_argument("--clip", type=float, default=0.2)
+    t.add_argument("--log-std", type=float, help="fix the policy's exploration log-std at this value")
+    t.add_argument("--freeze-obs-norm", action=argparse.BooleanOptionalAction, default=True,
+                   help="with --resume: keep the loaded observation scaling fixed")
     t.add_argument("--resume", help="start from a saved policy directory (model.zip + vecnormalize.pkl)")
     t.add_argument("--out", default=os.path.join(ROOT, "runs", "race_ppo"))
     t.set_defaults(func=train)
