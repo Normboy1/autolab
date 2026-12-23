@@ -1,0 +1,42 @@
+# Flightory Stork (V-tail pusher, hand launched). Use with common.parm.
+SERVO6_FUNCTION 70
+SERVO6_MIN 1000
+SERVO6_MAX 2000
+SERVO6_TRIM 1000
+TRIM_THROTTLE 35
+THR_MAX 100
+# hand launch: TAKEOFF / AUTO takeoff waits for the throw, then climbs out
+TKOFF_THR_MINACC 15
+TKOFF_THR_DELAY 2
+TKOFF_THR_MINSPD 0
+TKOFF_ALT 40
+TKOFF_LVL_PITCH 12
+TKOFF_THR_MAX 100
+LAND_FLARE_ALT 3
+LAND_FLARE_SEC 2
+LAND_PITCH_DEG 2
+LAND_TYPE 0
+
+# --- approach energy (Monte Carlo seeds 203/204, 7.5 m/s headwind): TECS held AIRSPEED_CRUISE (16) down the
+# glide slope and reached the flare at 17-18 m/s, nearly 2x the stall speed (~9.3 m/s at 2.0 kg, CLmax 1.32).
+# The flare ballooned it to 6 m, TECS pushed the nose down 10 deg to get the sink rate back, and it hit
+# nose-first at ~3 m/s. Fly the approach at ~1.4 Vs and the pre-flare at ~1.3 Vs; LAND_WIND_COMP (50 %
+# of the headwind, default) adds margin in gusty wind.
+TECS_LAND_ARSPD 13
+LAND_PF_ARSPD 12
+TECS_LAND_SINK 0.5
+
+# --- rate-loop gains from ArduPlane AUTOTUNE (level 6) on the nominal model, calm air: tools/sitl_autotune.py.
+# The defaults (PTCH_RATE_P 0.04, RLL_RATE_P 0.08) were far too soft for this light, high-authority V-tail:
+# in gusty flares pitch swung +-8 deg around the target with the rate loop out of phase (seed 200).
+# On the real aircraft: start from these, then run AUTOTUNE again in calm air (servo slop and flex differ).
+RLL_RATE_P 0.3261
+RLL_RATE_I 0.2986
+RLL_RATE_D 0.0127
+RLL_RATE_FF 0.2986
+RLL2SRV_TCONST 0.5
+PTCH_RATE_P 0.6053
+PTCH_RATE_I 0.5325
+PTCH_RATE_D 0.0075
+PTCH_RATE_FF 0.5325
+PTCH2SRV_TCONST 0.75

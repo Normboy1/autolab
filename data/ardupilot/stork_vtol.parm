@@ -1,0 +1,105 @@
+# Flightory Stork VTOL (4+1 quadplane). Use with common.parm.
+Q_ENABLE 1
+Q_FRAME_CLASS 1
+Q_FRAME_TYPE 1
+# S5..S8 lift motors 1..4 (quad-X: FR CCW, RL CCW, FL CW, RR CW), S9 pusher
+SERVO5_FUNCTION 33
+SERVO6_FUNCTION 34
+SERVO7_FUNCTION 35
+SERVO8_FUNCTION 36
+SERVO9_FUNCTION 70
+SERVO5_MIN 1000
+SERVO5_MAX 2000
+SERVO6_MIN 1000
+SERVO6_MAX 2000
+SERVO7_MIN 1000
+SERVO7_MAX 2000
+SERVO8_MIN 1000
+SERVO8_MAX 2000
+SERVO9_MIN 1000
+SERVO9_MAX 2000
+SERVO9_TRIM 1000
+Q_M_PWM_TYPE 0
+Q_M_PWM_MIN 1000
+Q_M_PWM_MAX 2000
+Q_M_SPIN_ARM 0.06
+Q_M_SPIN_MIN 0.10
+Q_M_THST_EXPO 0.65
+Q_M_THST_HOVER 0.42
+Q_M_HOVER_LEARN 2
+Q_M_BAT_VOLT_MAX 16.8
+Q_M_BAT_VOLT_MIN 12.8
+Q_A_ANGLE_MAX 30
+Q_ASSIST_SPEED 11
+Q_TRANSITION_MS 3000
+Q_TRAN_PIT_MAX 3
+Q_BACKTRANS_MS 3000
+Q_RTL_MODE 2
+Q_GUIDED_MODE 1
+Q_OPTIONS 16
+Q_WP_SPD 5
+Q_LAND_FINAL_SPD 0.5
+Q_LAND_FINAL_ALT 6
+Q_PILOT_SPD_UP 2.5
+Q_PILOT_SPD_DN 1.5
+Q_RTL_ALT 30
+TRIM_THROTTLE 45
+SCHED_LOOP_RATE 300
+
+# --- wind handling in hover (found by Monte Carlo seed 102: 7.8 m/s @20 m, thrust x0.91 -> blown downwind) ---
+# Use the pusher instead of nose-down tilt to hold position/speed in Q modes. Pusher throttle = gain x tan(tilt
+# demand). AUW / static thrust (2.34 / 2.0 = 1.2) is too little: prop thrust goes ~ throttle^2 and drops with
+# inflow, so the position controller saturated, ArduPilot opened the tilt limit (its motor-failure fallback), the
+# nose went 12 deg down, the wing made ~14 N of DOWN-force and the lift motors saturated (seed 102, log
+# 2026-12-23). Holding 11 m/s of headwind needs ~6.5 N = 0.6 throttle at ~16 deg demand -> gain ~2.1; use 2.5.
+Q_FWD_THR_USE 2
+Q_FWD_THR_GAIN 2.5
+Q_FWD_PIT_LIM 3
+Q_VFWD_GAIN 0
+# Yaw nose-into-wind while hovering: the 2 m wing has ~4x more side area than frontal area.
+Q_WVANE_ENABLE 1
+Q_WVANE_GAIN 1.0
+
+# --- landing approach (Monte Carlo seed 102 again, after the pusher fix): airbraking from cruise on whatever
+# heading the last waypoint left it on overshot the pad by ~170 m DOWNWIND at 90 m, where the wind is ~11 m/s;
+# hovering back upwind needs more than the VTOL motors have. ArduPilot's fixed-wing approach circles down as a
+# plane to Q_RTL_ALT, turns INTO the wind, airbrakes and back-transitions upwind of the pad, low (less wind):
+#   Q_OPTIONS bit 4 = every mission VTOL_LAND uses it; Q_RTL_MODE 2 = RTL does the same.
+Q_FW_LND_APR_RAD 80
+
+# --- gains from the autotuners on the nominal model, calm air (tools/sitl_autotune.py, 2026-12-23).
+# Starting point for the real aircraft: re-run QAUTOTUNE and AUTOTUNE there (servo slop, flex, real ESCs).
+# Hover (QAUTOTUNE). Roll and pitch needed a stiffer start (P 0.25 / 0.45) than the original hand-set 0.12:
+# from 0.12 the response never overshot, so every twitch ran into the angle limit ("Twitch Size Determination
+# Failed").
+Q_A_RAT_RLL_P 0.343
+Q_A_RAT_RLL_I 0.343
+Q_A_RAT_RLL_D 0.009
+Q_A_ANG_RLL_P 6.75
+Q_A_ACC_R_MAX 520
+Q_A_RAT_PIT_P 0.675
+Q_A_RAT_PIT_I 0.675
+Q_A_RAT_PIT_D 0.0191
+Q_A_ANG_PIT_P 6.597
+Q_A_ACC_P_MAX 448
+# yaw comes only from prop drag torque on 7" props: authority is tiny (QAUTOTUNE max accel 12 deg/s^2) and the
+# tuner ended at its P ceiling (1.5). With 1.5 the yaw loop saturated single motors while weathervaning: the
+# heaviest/weakest Monte Carlo draw (seed 106, T/W 1.78) could not lift off for 60 s and was blown away on
+# landing. With a conventional 0.5 / 0.05 the same draw climbs at once and lands 0.46 m from the pad, with no
+# thrust-loss warnings. Weathervaning does most of the yaw work in wind.
+Q_A_RAT_YAW_P 0.5
+Q_A_RAT_YAW_I 0.05
+Q_A_RAT_YAW_D 0
+Q_A_ANG_YAW_P 3.332
+Q_A_ACC_Y_MAX 12
+# Fixed-wing rate loops (AUTOTUNE level 6, cruise ~16 m/s). The defaults were 5-14x too soft, as on the Stork.
+RLL_RATE_P 0.551
+RLL_RATE_I 0.281
+RLL_RATE_D 0.0044
+RLL_RATE_FF 0.281
+RLL2SRV_TCONST 0.5
+PTCH_RATE_P 0.5508
+PTCH_RATE_I 0.4131
+PTCH_RATE_D 0.0164
+PTCH_RATE_FF 0.3863
+PTCH2SRV_TCONST 0.75
