@@ -50,6 +50,7 @@ flightsim world worlds/demo.toml --models ~/ros2_ws/src --port 9000 --paused
 ```toml
 [world]
 name = "demo"
+landscape = "alpine"                  # optional airfield scenery, defaults to "grid"
 seed = 1
 speed = 1.0
 model_dirs = ["../models"]            # where URDFs/meshes may be loaded from (relative to this file)
@@ -147,6 +148,10 @@ Every operation is available as:
 | `sim.set_speed` | `speed` | time scale, 1 = real time |
 | `sim.step` | `ticks` | advance N physics ticks (frame-by-frame while paused) |
 | `vehicle.spawn` | `name`, `model`, `preset`, `fsw`, `pos`, `yaw_deg`, `vehicle`, `params`, `battery`, `sensors`, `seed` | |
+| `vehicle.route` | `name`, `waypoints`, `speed`, optional `policy = {gain, brake}` | Automatic climb and waypoint approaches. A manual command cancels guidance. |
+| `vehicle.restart` | `name`, optional `fsw` | Reset one vehicle at spawn. Omit `fsw` to keep its controller, use an empty string for the world default. |
+| `training.start` | `candidates` (1–32), `seed` | Start one isolated search per server. |
+| `training.cancel` | | Stop the current search. |
 | `vehicle.remove` | `name` | |
 | `vehicle.command` | `name` (or `"*"`), `cmd`, args | `arm`, `disarm`, `takeoff{alt}`, `goto{n,e,alt,speed,yaw_deg}`, `mission{waypoints:[[n,e,alt]...],speed,then}`, `hold`, `land`, `rtl`, `set_param{name,value}` |
 | `vehicle.fault` | `name`, `type`, fields, `duration` | any scenario fault type, starting now |
@@ -178,18 +183,44 @@ instead of slowing the world.
 
 ## Viewer
 
-* **Fleet**: mode, altitude, speed and battery for every vehicle. Arm or land all.
-* **Commands**: arm, disarm, takeoff, hold, land, RTL. Click the map to **Goto**, or click several points to
-  **plan a mission**.
-* **Faults**: any fault type with its fields and an optional duration. Clear them again.
-* **Telemetry**: altitude, speed, battery and tilt history for the selected vehicle.
-* **Scenery and Spawn**: place URDFs and meshes from the model library, by coordinates or by clicking the map.
-* **Camera**: orbit, follow or top-down. Trails and labels can be toggled. **Space** pauses, **Esc** cancels
-  picking.
+Use the cloud icon in Alpine Range to select **Dusk**, **Rain**, **Fog** or **Night**.
+You can also open `/?weather=rain`, optionally adding `&cam=fpv`. Rain follows simulation
+time and horizontal wind. The settings affect only the viewer. The map stays clear
+when planning routes, and sensors and flight dynamics keep their configured conditions.
+
+![The X500 on its pad at dusk in the live Alpine Range viewer](alpine-dusk.jpg)
+
+* **Flight** selects vehicles, plans and launches routes, and sends manual commands.
+* **Training** fits a waypoint speed policy and compares it with a constant speed limit.
+  See [the training guide](training.md) for the Python environment, observations and reward.
+* **Systems** restarts flight software, injects faults and shows sensor ages and telemetry.
+* **World** manages fleet commands, spawning and scenery placement.
+* **Follow** starts close to the aircraft and pulls back during climb. Drag to rotate or scroll to
+  zoom. Click Follow again to restore automatic framing.
+* **Orbit** gives a wider view of the airfield. **Map** looks straight down for route planning.
+* **FPV** shows the [body-mounted view](alpine-fpv.jpg) with a pitch ladder and bank indication. The heading
+  strip shows aircraft heading. Toggle **Labels** to hide the flight overlays.
+* **Space** pauses and resumes the simulation. **Esc** cancels picking or exits full view.
+* **Event log** expands at the bottom and supports filtering and clearing.
+
+The state stream includes `training` with status, flight counts, scores, best weights and validation
+results. Each vehicle includes `sensors` with its latest timestamped samples and `route` with waypoints,
+status, elapsed time, speed limit, score and count reached (null before launch).
+
 * Deep links: `/?vehicle=bravo&cam=follow`. With a token: `/?token=...` (stored in a same-origin cookie, then
   removed from the URL).
-* Three.js is vendored (`flightsim/world/viewer/vendor`, MIT), so the viewer works offline.
+* The viewer works offline. Three.js (MIT) and Rajdhani (SIL Open Font License) are bundled under
+  `flightsim/world/viewer/vendor`. The [alpine panorama](../flightsim/world/viewer/alpine-dusk.webp)
+  was created with the built-in image generator. The X500 fairing, lights and optical pod are visual
+  details. The simulation still uses the airframe properties from the URDF.
 * Automation hook: `window.flightsim` exposes the scene, camera and `api(op, params)`.
+
+<details>
+<summary>Alpine panorama generation prompt</summary>
+
+Create a 3:1 ultra-wide panoramic skybox texture for a realistic 3D flight simulator. Full bleed edge to edge environment, seamless horizontal strip. Camera level at the bottom of a broad alpine valley, looking across distant layered jagged ridgelines of snowy rock, mist suspended in the foothills, a dark silhouetted belt of distant fir trees along the very bottom. Top 58 percent is sky. Spectacular ominous blue-hour storm clouds, deep petrol blue slate and gunmetal shadows, a vivid narrow break of fiery crimson and vermilion sunset along the horizon over the peaks concentrated slightly left of center, giving the underside of the turbulent clouds glowing red edges and snow ridges thin warm rim light. Crisp, photoreal, cinematic landscape photography with high contrast, heavy atmosphere. Keep mountains and horizons continuous at left and right edges. No nearby foreground, roads, buildings, vehicles, water, people, text, UI or borders.
+
+</details>
 
 ## Security
 

@@ -230,6 +230,19 @@ def test_server_rest_ws_and_assets(server):
     assert _req(base + "/viewer/../../core.py")[0] == 404
 
 
+def test_viewer_offline_assets(server):
+    base = f"http://127.0.0.1:{server.port}/viewer/"
+    for asset, signature in (
+        ("alpine-dusk.webp", b"RIFF"),
+        ("vendor/rajdhani/rajdhani-latin-600-normal.woff2", b"wOF2"),
+        ("vendor/rajdhani/rajdhani-latin-700-normal.woff2", b"wOF2"),
+    ):
+        status, body = _req(base + asset)
+        assert status == 200 and body.startswith(signature), asset
+    for module in ("app", "airframe", "icons", "instruments", "kit", "landscape", "lighting", "mission", "weather"):
+        assert _req(base + module + ".js")[0] == 200, module
+
+
 def test_server_refuses_cross_origin_and_non_json(server):
     base = f"http://127.0.0.1:{server.port}"
     status, _ = _req(base + "/api/sim.pause", b"{}", {"Content-Type": "application/json", "Origin": "http://evil.example"})

@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 *.egg-info/
 build/
+!flightsim/world/viewer/vendor/three/build/
 dist/
 .pytest_cache/
 runs/

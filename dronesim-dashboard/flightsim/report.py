@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import base64
 import html
 import json
 import os
+from functools import cache
 from importlib import resources
+from string import Template
+from urllib.parse import quote
 from xml.etree import ElementTree as ET
 
 PLACEHOLDER = "/*__RUN_DATA__*/null"
@@ -24,20 +28,45 @@ def visual_model() -> str | None:
     return _MODEL_CACHE[0]
 
 
+def _resource(path: str):
+    return resources.files("flightsim").joinpath(path)
+
+
+@cache
+def _data_url(path: str, mime: str) -> str:
+    data = base64.b64encode(_resource(path).read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{data}"
+
+
+@cache
+def _report_style() -> str:
+    font = "world/viewer/vendor/rajdhani/rajdhani-latin-700-normal.woff2"
+    css = _resource("dashboard/report.css").read_text(encoding="utf-8")
+    css = css.replace("../" + font, _data_url(font, "font/woff2"))
+    license_text = _resource("world/viewer/vendor/rajdhani/LICENSE").read_text(encoding="utf-8")
+    return f"<style>/*{license_text}*/\n{css}</style>"
+
+
 def dashboard_template() -> str:
-    return resources.files("flightsim").joinpath("dashboard/dashboard.html").read_text(encoding="utf-8")
+    template = _resource("dashboard/dashboard.html").read_text(encoding="utf-8")
+    return template.replace('<link rel="stylesheet" href="report.css">', _report_style())
 
 
 def write_html_report(result: dict, path: str, include_model: bool = True):
-    data = json.dumps(result, separators=(",", ":"), allow_nan=False)
-    # keep the JSON from terminating the <script> element
-    data = data.replace("</", "<\\/").replace("<!--", "<\\!--")
-    page = dashboard_template().replace(PLACEHOLDER, data, 1)
+    # Escape '<' as JSON so even HTML comment openers survive a round trip.
+    data = json.dumps(result, separators=(",", ":"), allow_nan=False).replace("<", r"\u003c")
+    page = dashboard_template()
     model = visual_model() if include_model else None
     if model:
-        page = page.replace(MODEL_PLACEHOLDER, model.replace("</", "<\\/"), 1)
+        kit = _resource("world/viewer/kit.js").read_text(encoding="utf-8")
+        page = page.replace("/*__BODYWORK__*/", kit, 1)
+        sky = _data_url("world/viewer/alpine-dusk.webp", "image/webp")
+        license_text = _resource("assets/x500/LICENSE-PX4-models").read_text(encoding="utf-8")
+        page = page.replace("<!-- MODEL_ASSETS -->",
+                            f'<img hidden id="sky" alt="" src="{sky}"><!--{license_text}-->')
+    page = page.replace(MODEL_PLACEHOLDER, (model or "null").replace("<", r"\u003c"), 1)
     with open(path, "w", encoding="utf-8") as f:
-        f.write(page)
+        f.write(page.replace(PLACEHOLDER, data, 1))
 
 
 def write_junit(results: list[dict], path: str, suite_name="flightsim"):
@@ -82,39 +111,42 @@ def write_index(summary: dict, path: str):
     esc = html.escape
     rows = []
     for r in summary["runs"]:
-        status = "✓ pass" if r["passed"] else ("⚠ error" if r.get("harness_error") else "✕ fail")
-        cls = "ok" if r["passed"] else "bad"
-        failed = "; ".join(f"{a['name']}" + (f" @ {a['t_fail']:.2f}s" if a.get("t_fail") is not None else "")
+        status = "pass" if r["passed"] else ("error" if r.get("harness_error") else "fail")
+        failed = "; ".join(a["name"] + (f" @ {a['t_fail']:.2f}s" if a.get("t_fail") is not None else "")
                            for a in r.get("assertions", []) if not a["passed"])
         if r.get("harness_error"):
             failed = r["harness_error"].splitlines()[0]
+        command = ""
+        if r.get("reproduce"):
+            command = f'<details><summary>Reproduce</summary><code>{esc(r["reproduce"])}</code></details>'
         link = ""
         if r.get("report"):
-            rel = os.path.relpath(r["report"], os.path.dirname(path))
-            link = f'<a href="{esc(rel)}">report</a>'
-        rows.append(f"<tr><td>{esc(r['scenario'])}</td><td>{r['seed']}</td><td class='{cls}'>{status}</td>"
-                    f"<td>{esc(failed)}</td><td>{link}</td><td><code>{esc(r.get('reproduce', ''))}</code></td></tr>")
-    sc_rows = []
+            rel = os.path.relpath(r["report"], os.path.dirname(path)).replace(os.sep, "/")
+            link = f'<a class="action" href="{esc(quote(rel))}">Replay</a>'
+        rows.append(f'<tr data-result="{status}"><td>{esc(r["scenario"])}</td><td>{esc(str(r["seed"]))}</td>'
+                    f'<td><span class="badge {status}">{status}</span></td>'
+                    f'<td>{esc(failed)}{command}</td><td>{link}</td></tr>')
+    scenarios = []
     for name, s in summary["scenarios"].items():
-        top = ", ".join(f"{esc(k)} ×{v}" for k, v in sorted(s["failure_counts"].items(), key=lambda kv: -kv[1]))
-        sc_rows.append(f"<tr><td>{esc(name)}</td><td>{s['passed']}/{s['runs']}</td>"
-                       f"<td>{s['pass_rate'] * 100:.1f}%</td><td>{top}</td></tr>")
-    page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>flightsim batch summary</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-body{{margin:0;font:13px/1.5 system-ui,sans-serif;background:#f9f9f9;color:#191919}}
-@media (prefers-color-scheme: dark){{body{{background:#0b0b0b;color:#efefef}} .card{{background:#191919!important}}
-td,th{{border-color:#303030!important}} .ok{{color:#53c556!important}} .sub{{color:#9c9c9c!important}} code{{color:#9c9c9c}}}}
-main{{max-width:1300px;margin:auto;padding:20px}} h1{{font-size:18px}} .card{{background:#fff;border-radius:10px;padding:14px;margin-bottom:16px;border:1px solid rgba(11,11,11,.1)}}
-table{{width:100%;border-collapse:collapse}} td,th{{text-align:left;padding:5px;border-top:1px solid #e7e7e7;vertical-align:top}}
-th{{font-weight:500;color:#666;font-size:11px}} .ok{{color:#006c10;font-weight:600}} .bad{{color:#dc3c3d;font-weight:600}}
-.sub{{color:#666}} code{{font-size:11.5px}}
-</style></head><body><main>
-<h1>flightsim · {summary['passed']}/{summary['total']} runs passed
-<span class="{'ok' if summary['passed'] == summary['total'] else 'bad'}">({'✓ all pass' if summary['passed'] == summary['total'] else '✕ failures'})</span></h1>
-<p class="sub">FSW: <code>{esc(summary['fsw'])}</code> · wall time {summary['wall_time']:.1f} s</p>
-<div class="card"><table><tr><th>Scenario</th><th>Passed</th><th>Pass rate</th><th>Failing checks</th></tr>{''.join(sc_rows)}</table></div>
-<div class="card"><table><tr><th>Scenario</th><th>Seed</th><th>Result</th><th>Failed checks</th><th></th><th>Reproduce</th></tr>{''.join(rows)}</table></div>
-</main></body></html>"""
+        counts = sorted(s["failure_counts"].items(), key=lambda kv: -kv[1])
+        checks = ", ".join(f"{esc(k)} ×{v}" for k, v in counts)
+        percent = f'{s["pass_rate"] * 100:.1f}%'
+        scenarios.append(
+            f'<button data-name="{esc(name)}" aria-pressed="false"><span>{esc(name)}</span>'
+            f'<span class="sub">{s["passed"]}/{s["runs"]} · {percent}</span>'
+            f'<span class="progress"><i style="width:{percent}"></i></span>'
+            + (f'<small>{checks}</small>' if checks else "") + '</button>'
+        )
+    total, passed = summary["total"], summary["passed"]
+    errors = summary.get("errors", 0)
+    failed = total - passed - errors
+    template = Template(_resource("dashboard/index.html").read_text(encoding="utf-8"))
+    page = template.substitute(
+        style=_report_style(), sky=_data_url("world/viewer/alpine-dusk.webp", "image/webp"),
+        fsw=esc(summary["fsw"]), total=total, passed=passed, failed=failed, errors=errors,
+        fail_class="fail" if failed else "", error_class="error" if errors else "",
+        seconds=f'{summary["wall_time"]:.1f}', percent=f"{100 * passed / total if total else 0:.1f}%",
+        count=len(scenarios), scenarios="".join(scenarios), runs="".join(rows),
+    )
     with open(path, "w", encoding="utf-8") as f:
         f.write(page)

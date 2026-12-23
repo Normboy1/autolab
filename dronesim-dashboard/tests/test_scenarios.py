@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 import pytest
 
 from flightsim.cli import main
+from flightsim.report import write_html_report, write_index
 from flightsim.runner import run_suite
 from flightsim.scenario import ScenarioError, apply_overrides, load_scenario, randomize, validate
 
@@ -67,12 +68,36 @@ def test_html_report_embeds_run(tmp_path):
     rc = main(["run", "scenarios/hover.toml", "--out", str(tmp_path), "--set", "scenario.duration=6"])
     assert rc == 1   # cut short: landed / hold assertions fail - exit code reflects it
     page = (tmp_path / "hover" / "seed_1" / "report.html").read_text()
+    assert "data:font/woff2;base64," in page and "data:image/webp;base64," in page
+    assert "function buildKit(" in page and 'href="report.css"' not in page
     assert "/*__RUN_DATA__*/null" not in page
     start = page.index('<script id="run-data" type="application/json">') + len('<script id="run-data" type="application/json">')
     data = json.loads(page[start:page.index("</script>", start)].replace("<\\/", "</"))
     assert data["scenario"] == "hover" and data["telemetry"]["n"] > 100
     for name in ("run.json", "telemetry.csv", "events.log", "fsw_output.log"):
         assert (tmp_path / "hover" / "seed_1" / name).exists()
+
+
+def test_report_without_model_preserves_user_text(tmp_path):
+    path = tmp_path / "report.html"
+    run = {"scenario": "<!-- </script> /*__MODEL_DATA__*/null"}
+    write_html_report(run, str(path), include_model=False)
+    html = path.read_text()
+    start = '<script id="run-data" type="application/json">'
+    assert json.loads(html.split(start)[1].split("</script>")[0]) == run
+    assert '<script id="model-data" type="application/json">null</script>' in html
+    assert "data:image/webp" not in html and "function buildKit(" not in html
+
+
+def test_batch_page_escapes_text_and_links(tmp_path):
+    result = {"scenario": "<trial>", "seed": 4, "passed": False, "reproduce": "run <job>",
+              "report": str(tmp_path / "a #1" / "report.html")}
+    summary = {"runs": [result], "scenarios": {}, "passed": 0, "total": 1,
+               "fsw": "<controller>", "wall_time": 1.0}
+    write_index(summary, str(tmp_path / "index.html"))
+    html = (tmp_path / "index.html").read_text()
+    assert 'href="a%20%231/report.html"' in html and 'data-result="fail"' in html
+    assert "&lt;trial&gt;" in html and "&lt;job&gt;" in html and "&lt;controller&gt;" in html
 
 
 def test_cli_exit_codes(tmp_path, capsys):

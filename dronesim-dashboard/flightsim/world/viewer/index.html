@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>flightsim world</title>
+<title>FlightSim · Flight control</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath fill='%23ff3746' d='M0 2h40L21 30l-5-8L27 8H4zm7 10h13l-7 9z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/viewer/style.css">
 <script type="importmap">
 { "imports": { "three": "/viewer/vendor/three/build/three.module.min.js",
@@ -12,104 +13,189 @@
 </head>
 <body>
 <header id="top">
-  <div class="brand"><span class="mark"></span>FLIGHTSIM <span class="dim">//</span> <span id="world-name">WORLD</span></div>
-  <div class="clock">
-    <div class="stat"><label>SIM</label><span id="sim-t">00:00.0</span></div>
-    <div class="stat"><label>RTF</label><span id="rtf">-</span></div>
-    <div class="stat"><label>WIND</label><span id="wind">-</span></div>
-  </div>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 32" width="34" fill="currentColor"><path d="M0 2h40L21 30l-5-8L27 8H4zm7 10h13l-7 9z"/></svg><span>FLIGHTSIM</span></div>
+  <div class="location"><i data-icon="mountain"></i><span id="world-name">World</span></div>
   <div class="transport">
-    <button id="btn-pause" title="Pause / resume (space)">❚❚</button>
-    <button id="btn-step" title="Step 0.1 s (while paused)">▸|</button>
-    <div class="seg" id="speed-seg">
-      <button data-speed="0.5">½×</button><button data-speed="1">1×</button><button data-speed="2">2×</button>
-      <button data-speed="5">5×</button><button data-speed="10">10×</button>
+    <button id="btn-pause" title="Pause or resume (Space)" aria-label="Pause or resume"><i data-icon="pause"></i></button>
+    <button id="btn-step" title="Advance 0.1 s while paused" aria-label="Step"><i data-icon="step"></i></button>
+    <span id="sim-t">00:00.0</span>
+    <select id="speed" aria-label="Simulation speed">
+      <option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option>
+    </select>
+  </div>
+  <div class="status"><div class="wind"><i data-icon="wind"></i><span id="wind">—</span></div>
+    <div class="conn"><span id="conn-dot"></span><span id="conn-text">Connecting</span></div>
+    <button id="world-open" title="Manage fleet and scenery"><i data-icon="layers"></i>World</button>
+  </div>
+</header>
+<main id="view">
+  <div id="canvas-host"></div>
+  <canvas id="attitude" aria-hidden="true" class="hidden"></canvas>
+  <div id="compass" aria-hidden="true">
+    <div id="scale"></div><b id="bearing"></b>
+  </div>
+  <div id="cam-bar" class="glass">
+    <div id="cam-seg">
+      <button data-cam="follow"><i data-icon="camera"></i> Follow</button>
+      <button data-cam="orbit"><i data-icon="orbit"></i> Orbit</button>
+      <button data-cam="top"><i data-icon="map"></i> Map</button>
+      <button data-cam="fpv"><i data-icon="focus"></i> FPV</button>
     </div>
   </div>
-  <div class="conn"><span id="conn-dot"></span><span id="conn-text">connecting</span></div>
-</header>
-
-<aside id="left">
+  <div id="view-tools" class="glass">
+    <label class="weather hidden"><i data-icon="weather"></i>
+      <select id="weather" aria-label="Visual weather">
+        <option value="dusk">Dusk</option><option value="rain">Rain</option>
+        <option value="fog">Fog</option><option value="night">Night</option>
+      </select>
+    </label>
+    <button id="btn-trails" class="on" title="Toggle flight paths" aria-label="Flight paths"><i data-icon="route"></i></button>
+    <button id="btn-labels" class="on" title="Toggle labels" aria-label="Labels"><i data-icon="tag"></i></button>
+    <button id="expand" title="Toggle full view" aria-label="Full view"><i data-icon="expand"></i></button>
+  </div>
+  <div id="pick-banner" class="glass hidden"><span id="pick-text"></span>
+    <button id="pick-undo">Undo</button><button id="pick-done" class="primary">Done</button><button id="pick-cancel">Cancel</button>
+  </div>
+  <button id="mini" class="glass" title="Open the map" aria-label="Toggle map"><canvas id="map"></canvas></button>
+  <div id="hud" class="hidden">
+    <div><b id="hud-name"></b><span id="hud-mode"></span></div>
+    <span id="hud-pos"></span>
+  </div>
+  <div id="toast" role="status"></div>
+</main>
+<aside id="right">
+  <p id="legacy" class="hidden">Restart this world server to enable mission guidance, controller reload and training.</p>
+  <div id="detail-empty" class="empty">No vehicles in this world.<button id="empty-spawn">Spawn vehicle</button></div>
+  <div id="detail" class="hidden">
+    <div class="aircraft">
+      <div class="air-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M14 14 50 50M14 50 50 14" stroke-width="4"/>
+          <circle cx="14" cy="14" r="11"/><circle cx="50" cy="14" r="11"/>
+          <circle cx="50" cy="50" r="11"/><circle cx="14" cy="50" r="11"/>
+          <path d="M7 16 21 12M43 12 57 16M7 48 21 52M43 52 57 48" stroke-width="2.5"/>
+          <path d="M28 16h8l4 8v16l-4 8h-8l-4-8V24Z" fill="#11151d"/>
+          <path d="M28 22h8v7h-8zM28 35h8m-8 4h8" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="identity"><select id="d-name" aria-label="Select vehicle"></select><small id="model"></small></div>
+      <span id="d-mode" class="mode"></span>
+    </div>
+    <nav id="tools" class="tabs">
+      <button data-tab="flight" class="on"><i data-icon="flight"></i>Flight</button>
+      <button data-tab="training"><i data-icon="train"></i>Training</button>
+      <button data-tab="systems"><i data-icon="pulse"></i>Systems</button>
+    </nav>
+    <section data-pane="flight" class="pane on">
+      <div class="row between"><h2>Mission plan</h2><button id="c-mission" class="link"><i data-icon="edit"></i>Draw route</button></div>
+      <div id="live-plan" class="plan hidden"></div>
+      <div id="draft">
+      <div class="plan">
+        <i data-icon="route"></i>
+        <div><select id="course" aria-label="Flight plan"><option selected value="survey">Perimeter survey</option><option value="approach">Waypoint approach</option><option value="eight">Figure eight</option><option value="custom" disabled>Custom route</option></select>
+        <small id="route-summary"></small></div>
+      </div>
+      <div class="grid2">
+        <label>Altitude <span class="field"><input id="c-alt" required type="number" value="10" step="1" min="1" max="500"><b>m</b></span></label>
+        <label>Speed limit <span class="field"><input id="c-speed" required type="number" value="6" step=".5" min=".5" max="20"><b>m/s</b></span></label>
+      </div>
+      <label>Guidance<select id="policy"><option value="constant">Constant speed limit</option><option value="learned" disabled>Trained approach</option></select></label>
+      </div>
+      <div id="result" class="hidden"></div>
+      <button class="primary full" id="launch"><i data-icon="play"></i><span>Run mission</span></button>
+      <div class="rule"></div>
+      <h2>Manual control</h2>
+      <div class="cmds">
+        <button data-cmd="arm"><i data-icon="power"></i>Arm</button>
+        <button data-cmd="takeoff"><i data-icon="up"></i>Takeoff</button>
+        <button id="c-goto"><i data-icon="focus"></i>Go to</button>
+        <button data-cmd="hold"><i data-icon="pause"></i>Hold</button>
+        <button data-cmd="rtl"><i data-icon="home"></i>Return</button>
+        <button data-cmd="land"><i data-icon="down"></i>Land</button>
+      </div>
+      <div class="row between foot"><span id="ground-status"></span>
+        <button class="link" id="reset"><i data-icon="reset"></i>Reset vehicle</button></div>
+    </section>
+    <section data-pane="training" class="pane">
+      <h2>Waypoint approach</h2>
+      <p>Learn when to slow down. Each policy flies two seeded approaches with a simulated X500. A crosswind test compares the best policy with a constant speed limit.</p>
+      <div class="grid2"><label>Policies<input id="candidates" required type="number" value="8" min="1" max="32"></label>
+        <label>Seed<input id="seed" required type="number" value="1"></label></div>
+      <button id="train" class="primary full">Start training</button>
+      <div id="train-report" class="hidden">
+        <div class="row between"><h3 id="train-status"></h3><small id="episodes"></small></div>
+        <progress id="progress"></progress>
+        <div id="scores"></div><small id="score-caption"></small>
+        <div id="validation"></div>
+        <button id="apply-policy" class="full">Use policy in flight</button>
+      </div>
+      <div class="rule"></div>
+      <h2>Policy weights</h2>
+      <p id="weights">Train a policy or load a JSON file from Python.</p>
+      <div class="row gap"><button id="load-policy"><i data-icon="upload"></i>Import</button>
+      <input type="file" accept=".json" class="hidden" id="policy-file"><button id="save-policy" disabled><i data-icon="down"></i>Export</button></div>
+      <details><summary>How scoring works</summary><p>The policy uses simulated position and velocity to set a speed limit. Reward increases with progress and falls with elapsed time and speed near the goal. Reach within 1.5 m at 1.5 m/s or less for a 10 point bonus.</p></details>
+    </section>
+    <section data-pane="systems" class="pane">
+      <h2>Flight software</h2>
+      <label>Controller spec<input id="fsw" placeholder="World default"></label>
+      <p>Use py:file.py:Class, cmd:./autopilot or tcp:host:port. Python files resolve from the world directory.</p>
+      <button id="reload" class="full">Restart with controller</button>
+      <div id="d-warn"></div>
+      <div class="rule"></div>
+      <h2>Fault injection</h2>
+      <label>Fault type<select id="f-type"></select></label>
+      <div id="f-fields"></div>
+      <label>Duration in seconds<input id="f-dur" type="number" placeholder="Until cleared" min="0" step="1"></label>
+      <div class="row gap"><button id="f-go" class="danger">Inject fault</button><button id="f-clear">Clear faults</button></div>
+      <div class="rule"></div>
+      <h2>Telemetry</h2>
+      <div class="kv" id="d-kv"></div>
+      <div id="history">
+        <canvas class="spark" id="sp-alt" data-label="ALT m"></canvas>
+        <canvas class="spark" id="sp-spd" data-label="SPEED m/s"></canvas>
+        <canvas class="spark" id="sp-bat" data-label="BATTERY %"></canvas>
+        <canvas class="spark" id="sp-tilt" data-label="TILT °"></canvas>
+      </div>
+      <button id="d-remove" class="danger full">Remove vehicle</button>
+    </section>
+  </div>
+</aside>
+<section id="telemetry" aria-label="Flight instruments"></section>
+<footer id="log">
+  <div class="row between log-head">
+    <button id="log-open" class="link"><i data-icon="terminal"></i>Event log <span id="log-count">0</span><i data-icon="chevron"></i></button>
+    <small id="recent"></small>
+    <div class="row gap"><input id="log-filter" placeholder="Filter events"><button id="log-clear">Clear</button></div>
+    <small id="rtf"></small>
+  </div>
+  <div id="log-body"></div>
+</footer>
+<dialog id="world-dialog">
+  <div class="row between"><h2>World editor</h2><button id="world-close" aria-label="Close"><i data-icon="close"></i></button></div>
   <nav class="tabs" id="left-tabs">
-    <button data-tab="vehicles" class="on">Vehicles</button>
-    <button data-tab="scenery">Scenery</button>
-    <button data-tab="spawn">Spawn</button>
+    <button data-tab="vehicles" class="on">Fleet</button><button data-tab="scenery">Scenery</button><button data-tab="spawn">Spawn</button>
   </nav>
   <section data-pane="vehicles" class="pane on">
-    <div class="row between"><h3>Fleet</h3><div class="row gap">
-      <button class="sm" data-all="arm">Arm all</button><button class="sm" data-all="land">Land all</button></div></div>
     <div id="vehicle-list"></div>
+    <div class="row gap"><button data-all="arm">Arm all</button><button data-all="land">Land all</button></div>
   </section>
   <section data-pane="scenery" class="pane">
-    <h3>In world</h3>
-    <div id="model-list"></div>
-    <h3>Add from model library</h3>
-    <select id="scenery-path"></select>
-    <div class="grid3"><label>N<input id="sc-n" type="number" value="20" step="1"></label>
-      <label>E<input id="sc-e" type="number" value="0" step="1"></label>
-      <label>Yaw°<input id="sc-yaw" type="number" value="0" step="5"></label></div>
-    <div class="row gap"><button id="sc-pick" class="ghost">Pick on map</button><button id="sc-add" class="primary">Add model</button></div>
+    <p>Scenery is visual only. Vehicles can pass through objects.</p><h3>In world</h3><div id="model-list"></div>
+    <h3>Add from model library</h3><select id="scenery-path"></select>
+    <div class="grid3"><label>North<input id="sc-n" type="number" value="20"></label><label>East<input id="sc-e" type="number" value="0"></label><label>Yaw°<input id="sc-yaw" type="number" value="0" step="5"></label></div>
+    <div class="row gap"><button id="sc-pick">Pick on map</button><button id="sc-add" class="primary">Add model</button></div>
   </section>
   <section data-pane="spawn" class="pane">
     <h3>Spawn vehicle</h3>
-    <label>Name<input id="sp-name" placeholder="auto"></label>
+    <label>Name<input id="sp-name" placeholder="Auto"></label>
     <label>Model (URDF)<select id="sp-model"></select></label>
-    <label>Flight software<input id="sp-fsw" placeholder="default (reference autopilot)"></label>
-    <div class="grid3"><label>N<input id="sp-n" type="number" value="0" step="1"></label>
-      <label>E<input id="sp-e" type="number" value="12" step="1"></label>
-      <label>Yaw°<input id="sp-yaw" type="number" value="0" step="5"></label></div>
-    <div class="row gap"><button id="sp-pick" class="ghost">Pick on map</button><button id="sp-go" class="primary">Spawn</button></div>
-    <p class="hint">FSW spec: <code>py:file.py:Class</code>, <code>cmd:./autopilot --sitl</code> or
-      <code>tcp:host:port</code>. URDFs come from the server's model directories.</p>
+    <label>Flight software<input id="sp-fsw" placeholder="World default"></label>
+    <div class="grid3"><label>North<input id="sp-n" type="number" value="0"></label><label>East<input id="sp-e" type="number" value="12"></label><label>Yaw°<input id="sp-yaw" type="number" value="0" step="5"></label></div>
+    <div class="row gap"><button id="sp-pick">Pick on map</button><button id="sp-go" class="primary">Spawn</button></div>
+    <p>Use py:file.py:Class, cmd:./autopilot or tcp:host:port for your own controller.</p>
   </section>
-</aside>
-
-<main id="view">
-  <div id="canvas-host"></div>
-  <div id="pick-banner" class="hidden"><span id="pick-text"></span><button id="pick-cancel" class="sm">Cancel (Esc)</button></div>
-  <div id="cam-bar">
-    <div class="seg" id="cam-seg"><button data-cam="orbit" class="on">Orbit</button><button data-cam="follow">Follow</button><button data-cam="top">Top</button></div>
-    <button id="btn-trails" class="sm on" title="Trails">Trails</button>
-    <button id="btn-labels" class="sm on" title="Labels">Labels</button>
-  </div>
-  <div id="hud" class="hidden"></div>
-  <div id="toast"></div>
-</main>
-
-<aside id="right">
-  <div id="detail-empty" class="empty">Select a vehicle</div>
-  <div id="detail" class="hidden">
-    <div class="row between"><h2 id="d-name"></h2><span id="d-mode" class="mode"></span></div>
-    <div class="kv" id="d-kv"></div>
-    <h3>Command</h3>
-    <div class="cmds">
-      <button data-cmd="arm">Arm</button><button data-cmd="disarm">Disarm</button>
-      <button data-cmd="hold">Hold</button><button data-cmd="land">Land</button><button data-cmd="rtl">RTL</button>
-    </div>
-    <div class="row gap"><label class="inline">Alt<input id="c-alt" type="number" value="10" step="1"></label>
-      <button data-cmd="takeoff" class="primary">Takeoff</button>
-      <button id="c-goto" class="primary">Goto ⌖</button></div>
-    <div class="row gap"><button id="c-mission" class="ghost">Plan mission ⌖⌖</button><label class="inline">Speed<input id="c-speed" type="number" value="5" step="0.5"></label></div>
-    <h3>Inject fault</h3>
-    <select id="f-type"></select>
-    <div id="f-fields"></div>
-    <div class="row gap"><label class="inline">Duration s<input id="f-dur" type="number" placeholder="∞" step="1"></label>
-      <button id="f-go" class="danger">Inject</button><button id="f-clear" class="ghost">Clear</button></div>
-    <h3>Telemetry</h3>
-    <canvas class="spark" id="sp-alt" data-label="ALT m"></canvas>
-    <canvas class="spark" id="sp-spd" data-label="SPEED m/s"></canvas>
-    <canvas class="spark" id="sp-bat" data-label="BATTERY %"></canvas>
-    <canvas class="spark" id="sp-tilt" data-label="TILT °"></canvas>
-    <div class="row gap"><button id="d-follow" class="ghost">Follow</button><button id="d-remove" class="ghost danger-t">Remove</button></div>
-    <div id="d-warn"></div>
-  </div>
-</aside>
-
-<footer id="log">
-  <div class="row between"><h3>Events</h3><div class="row gap">
-    <input id="log-filter" placeholder="filter"><button id="log-clear" class="sm">Clear</button></div></div>
-  <div id="log-body"></div>
-</footer>
+</dialog>
 <script type="module" src="/viewer/app.js"></script>
 </body>
 </html>

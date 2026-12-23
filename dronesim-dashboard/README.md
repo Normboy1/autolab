@@ -38,6 +38,26 @@ the geofence in a 7 m/s wind.)
 | **CI-native** | Exit codes, JUnit XML, JSON summaries and a self-contained HTML report per run. GitHub Actions workflow included. |
 | **Zero dependencies** | Pure Python ≥ 3.11 standard library. The core runs about 35× faster than real time with the reference autopilot. |
 
+The offline replay pairs the 3D view with the ground track. Drag to orbit, scroll to zoom
+or choose **Overview** to see the entire route. Use the batch index to filter runs by
+scenario, result, seed or check. Regenerate an older report with
+`flightsim report path/to/run.json -o report.html`.
+
+## Train and fly in 3D
+
+From the repository root with Python 3.11 or later, start the alpine test range.
+
+```bash
+python3.11 -m flightsim world worlds/demo.toml
+```
+
+Open [the viewer](http://127.0.0.1:8080) and choose **Run mission** to fly the perimeter survey.
+Use **Map** to draw a route, **Training** to learn a waypoint approach policy, and **Systems** to load
+a flight controller or inject faults. The default training run uses 20 separate simulated flights and
+compares the learned policy with a constant speed limit in a held-out crosswind test.
+
+[Train a policy, load your own controller and run headless episodes](docs/training.md)
+
 ## Quick start
 
 ```bash
@@ -131,13 +151,13 @@ flightsim/                 the simulator (stdlib only)
   scenario.py              scenario loading, validation, overrides, Monte Carlo draws
   runner.py, cli.py        suites, parallel campaigns, CLI
   report.py, dashboard/    HTML debug report, JUnit, batch index
-  world/                   live 3D world: multi-vehicle core, URDF loader, API, HTTP/WebSocket server, viewer
+  world/                   live 3D world, navigation, policy training, URDF, HTTP/WebSocket API and viewer
 models/                    URDF model library (X500 package, scenery)
 worlds/                    live world files
 scenarios/                 qualification suite (13 scenarios incl. Monte Carlo and X500)
 examples/reference_fsw/    full reference autopilot (EKF-lite, cascaded PID, modes, failsafes)
 examples/c_fsw/            minimal C autopilot showing the compiled-FSW integration
-examples/world_client/     driving a live world from your own code (formation flight)
+examples/world_client/     formation flight and waypoint policy training
 docs/                      protocol, scenario and real-data reference
 tools/                     asset pipeline: PX4 mesh import, UIUC prop tables, OpenFOAM CFD sweep
 tests/                     pytest suite (physics, watchdogs, determinism, regression)
@@ -167,7 +187,7 @@ Write your own: see **[docs/scenarios.md](docs/scenarios.md)**.
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                 # ~35 tests, ~12 s
+pytest -q                 # unit and integration tests
 make -C examples/c_fsw    # build the C example (also exercised by the tests)
 ```
 

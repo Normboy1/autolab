@@ -103,6 +103,29 @@ class Api:
         v = self.world.spawn(p)
         return v.info()
 
+    @op("training.start", "Search speed policies in separate seeded X500 simulations.",
+        {"candidates": "integer 1–32, default 8", "seed": "integer, default 1"})
+    def _train(self, p):
+        with self.world.lock:
+            return self.world.training.start(p.get("candidates", 8), p.get("seed", 1))
+
+    @op("training.cancel", "Stop the current policy search.")
+    def _cancel(self, p):
+        self.world.training.cancel.set()
+        return self.world.training.state
+
+    @op("vehicle.route", "Arm, take off and approach each waypoint. A manual command cancels guidance.",
+        {"name": "string", "waypoints": "[[north, east, altitude], ...]", "speed": "max m/s, default 6",
+         "policy": "optional {gain, brake} approach weights"})
+    def _route(self, p):
+        return self.world.run_route(_req(p, "name", str), _req(p, "waypoints", list),
+                                    p.get("speed", 6), p.get("policy"))
+
+    @op("vehicle.restart", "Return to spawn with fresh battery, sensors and flight software.",
+        {"name": "string", "fsw": "optional replacement spec (empty uses world default)"})
+    def _restart(self, p):
+        return self.world.restart(_req(p, "name", str), _req(p, "fsw", str) if "fsw" in p else None)
+
     @op("vehicle.remove", "Remove a vehicle.", {"name": "string"})
     def _remove(self, p):
         self.world.remove(_req(p, "name", str))

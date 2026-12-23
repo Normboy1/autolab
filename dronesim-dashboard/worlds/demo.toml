@@ -4,7 +4,8 @@
 # Coordinates: pos = [north, east, altitude] metres from home; yaw_deg clockwise from north.
 
 [world]
-name = "demo"
+name = "Alpine Range"
+landscape = "alpine"
 seed = 1
 speed = 1.0
 model_dirs = ["../models"]          # URDFs/meshes may only be loaded from here
@@ -56,5 +57,5 @@ pos = [-30, 40, 0]
 
 [[model]]
 path = "scenery/inspection_gate.urdf"
-pos = [25, -10, 0]
+pos = [38, 0, 0]
 yaw_deg = 0

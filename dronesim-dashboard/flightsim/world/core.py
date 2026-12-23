@@ -26,6 +26,8 @@ from ..fsw import FSWError, make_fsw
 from ..runner import default_fsw_spec
 from ..scenario import DEFAULT_SIM, KNOWN_COMMANDS
 from ..simulator import Simulation
+from .navigation import Route
+from .training import TrainingJob
 from .urdf import MESH_FORMATS, URDFError, URDFModel, mesh_model_description
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -132,7 +134,10 @@ class LiveVehicle:
         self.fsw_spec = spec.get("fsw") or world.default_fsw
         if not self.fsw_spec:
             raise WorldError("no flight software: give 'fsw' (py:/cmd:/tcp: spec)")
-        fsw = make_fsw(self.fsw_spec, timeout=float(world.sim_cfg.get("fsw_timeout", 2.0)))
+        try:
+            fsw = make_fsw(self.fsw_spec, timeout=float(world.sim_cfg.get("fsw_timeout", 2.0)))
+        except Exception as exc:  # Importing user Python can raise application-specific exceptions.
+            raise WorldError(f"cannot load flight software: {exc}") from exc
         try:
             self.sim = Simulation(scenario, fsw)
         except ValueError as e:
@@ -141,6 +146,7 @@ class LiveVehicle:
         self.sim.wind = world.wind          # one shared wind field
         self.k = 0
         self.stopped = False
+        self.route = None
         self._event_idx = 0
         try:
             ready = self.sim.fsw.start(self.sim._init_message())
@@ -149,11 +155,16 @@ class LiveVehicle:
                            str(self.sim.fsw_info.get("version", "")))
         except FSWError as err:
             self.sim._fsw_failed(err)
+        except Exception as exc:
+            fsw.close()
+            raise WorldError(f"cannot start flight software: {exc}") from exc
         self.sim._collect_output()
 
     def tick(self):
         if self.stopped:
             return
+        if self.route and self.route.active:
+            self.route.tick()
         if not self.sim.step(self.k, update_wind=False, log=False):
             self.stopped = True
             self.sim.event("vehicle", "stopped", self.sim.vehicle.crash_reason or
@@ -165,7 +176,7 @@ class LiveVehicle:
             raise WorldError(f"unknown command '{cmd.get('cmd')}' (known: {', '.join(sorted(KNOWN_COMMANDS))})")
         c = {k: v for k, v in cmd.items() if k not in ("t", "vehicle")}
         c["t"] = self.sim.t
-        self.sim.commands.appendleft(c)      # due now: ahead of any later scripted command
+        self.sim.commands.append(c)         # live commands are all due now, preserve FIFO order
 
     def fault(self, spec: dict):
         spec = {k: v for k, v in spec.items() if k != "vehicle"}
@@ -212,6 +223,8 @@ class LiveVehicle:
             "faults": s.faults.active_names(),
             "fsw_error": None if s.fsw_error is None else {"kind": s.fsw_error.kind, "message": str(s.fsw_error)[:500]},
             "stopped": self.stopped,
+            "route": self.route.state() if self.route else None,
+            "sensors": dict(s.sensors.latest),
             "setpoint": [log.get("sp_n"), log.get("sp_e"), log.get("sp_alt")] if "sp_n" in log else None,
         }
 
@@ -220,7 +233,8 @@ class LiveVehicle:
                 "rotors": [{"joint": r["joint"], "motor": r["motor"], "direction": r["direction"]}
                            for r in self.model_info.get("rotors", [])],
                 "com": self.model_info.get("com"), "warnings": self.model_info.get("warnings", []),
-                "vehicle": self.sim.vparams.to_dict(), "spawn_t": round(self.spawn_t, 3)}
+                "vehicle": self.sim.vparams.to_dict(), "origin": self.sim.scenario["initial"]["pos"],
+                "spawn_t": round(self.spawn_t, 3)}
 
 
 # ----------------------------------------------------------------------------- world
@@ -232,6 +246,8 @@ class World:
         self.base_dir = os.path.abspath(base_dir or os.getcwd())
         meta = config.get("world", {})
         self.name = meta.get("name", "world")
+        self.landscape = meta.get("landscape", "grid")
+        self.training = TrainingJob()
         self.seed = int(meta.get("seed", 1))
         self.speed = float(meta.get("speed", 1.0))
         self.paused = bool(meta.get("paused", False))
@@ -351,8 +367,39 @@ class World:
         with self.lock:
             v = self._vehicle(name)
             del self.vehicles[name]
+            v.clear_faults()
             v.close()
             self._changed("vehicle_removed", name)
+
+    def restart(self, name, fsw=None):
+        """Reload a controller at its original spawn, keeping the rest of the world running."""
+        with self.lock:
+            old = self._vehicle(name)
+            spec = dict(old.spec)
+            if fsw is not None:
+                spec["fsw"] = self.norm_fsw(fsw)
+            new = LiveVehicle(self, name, spec)
+            if new.sim.fsw_error:
+                new.close()
+                raise WorldError(str(new.sim.fsw_error))
+            old.clear_faults()
+            old.close()
+            self.vehicles[name] = new
+            self._changed("vehicle_restarted", name)
+            return new.info()
+
+    def run_route(self, name, waypoints, speed, policy):
+        with self.lock:
+            v = self._vehicle(name)
+            if v.stopped or v.sim.vehicle.crashed or v.sim.fsw_error:
+                raise WorldError("reset the vehicle before starting a route")
+            if v.route and v.route.active:
+                raise WorldError("a route is already running")
+            if v.sim.fsw_mode in ("LAND", "FAILSAFE_LAND", "RTL"):
+                raise WorldError("wait for landing before starting a route")
+            v.route = Route(v, waypoints, speed, policy)
+            v.sim.event("route", "started", f"{len(waypoints)} waypoints")
+            return v.route.state()
 
     def _vehicle(self, name) -> LiveVehicle:
         v = self.vehicles.get(name)
@@ -365,6 +412,8 @@ class World:
             targets = list(self.vehicles.values()) if name == "*" else [self._vehicle(name)]
             for v in targets:
                 v.command(cmd)
+                if v.route and v.route.active:
+                    v.route.finish("cancelled")
             return [v.name for v in targets]
 
     def fault(self, name, spec: dict):
@@ -433,12 +482,13 @@ class World:
             w = self.wind.velocity
             return {"type": "state", "t": round(self.t, 3), "paused": self.paused, "speed": self.speed,
                     "rtf": round(self.rtf, 2), "revision": self.revision,
-                    "wind": [round(x, 3) for x in w],
+                    "wind": [round(x, 3) for x in w], "training": self.training.state,
                     "vehicles": [v.state() for v in self.vehicles.values()]}
 
     def info(self):
         with self.lock:
-            return {"name": self.name, "t": round(self.t, 3), "physics_rate": self.physics_rate,
+            return {"name": self.name, "landscape": self.landscape, "t": round(self.t, 3),
+                    "physics_rate": self.physics_rate,
                     "speed": self.speed, "paused": self.paused, "revision": self.revision,
                     "home": {"lat": self.env.home_lat, "lon": self.env.home_lon, "alt": self.env.home_alt},
                     "default_fsw": self.default_fsw, "model_dirs": self.model_dirs,
@@ -455,6 +505,7 @@ class World:
         self._thread.start()
 
     def stop(self):
+        self.training.cancel.set()
         self._running = False
         if self._thread:
             self._thread.join(timeout=5)
