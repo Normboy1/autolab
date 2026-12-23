@@ -1,0 +1,20 @@
+# Example: a survey hexacopter described only by its parts list.
+# Build:  python tools/my_drone.py build data/vehicles/examples/hex_survey.yaml
+name: hex_survey
+description: 680 mm survey hexacopter (example spec sheet; values typical of the class, not a specific product)
+frame: hex_x
+wheelbase_mm: 680
+mass_g: 3400
+motor:
+  kv: 400
+  mass_g: 110
+  max_power_w: 450
+prop:
+  diameter_in: 13
+  pitch_in: 4.4
+battery:
+  cells: 6
+  capacity_mah: 10000
+  mass_g: 1250
+camera: {width: 640, height: 480, hfov_deg: 90, uptilt_deg: -30, max_depth: 1500}
+gains: {max_speed: 12}

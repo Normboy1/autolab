@@ -1,0 +1,21 @@
+{
+  "type": "multirotor",
+  "name": "ag_sprayer",
+  "description": "Spray drone in the class of 20-litre quad sprayers (for example DJI Agras T25: about 32 kg with battery, 52 kg take-off weight spraying, 20 L tank, about 1.9 m motor-to-motor). Mass here is empty with battery; the environment adds the tank load with set_mass_delta and drains it while spraying. ESTIMATED: inertia, rotor thrust (210 N each, take-off thrust-to-weight about 1.6 fully loaded), motor lag, drag, battery.",
+  "mass": 32.0,
+  "inertia": [3.0, 3.0, 5.2],
+  "arm_length": 0.96,
+  "motor": {"max_speed": 260.0, "tau_up": 0.08, "tau_down": 0.12},
+  "prop": {"model": "ideal", "max_thrust": 210.0, "torque_ratio": 0.02, "diameter": 1.27},
+  "drag_linear": [1.6, 1.6, 2.2],
+  "drag_quadratic": 0.25,
+  "angular_damping": 0.05,
+  "ground_effect": {"enabled": true, "model": "cheeseman_bennett", "gear_height": 0.55, "note": "props about 0.6 m up on the landing frame (estimate)"},
+  "battery": {"cells": 14, "capacity_mah": 30000, "internal_resistance": 0.01, "avionics_power": 60.0},
+  "contact": {"radius": 1.1, "crash_vertical_speed": 2.5, "crash_tilt_deg": 45},
+  "sensors": {
+    "camera": {"width": 320, "height": 240, "hfov_deg": 90, "uptilt_deg": -30, "mount_position": [0.6, 0, 0.1]},
+    "imu": {"rate_hz": 200}
+  },
+  "gains": {"max_tilt_deg": 25, "max_rate_deg": 120, "max_yaw_rate_deg": 90, "max_speed": 10}
+}

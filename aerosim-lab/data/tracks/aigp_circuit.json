@@ -1,0 +1,161 @@
+{
+ "name": "aigp_circuit",
+ "laps": 3,
+ "crash_on_collision": true,
+ "description": "Ten-section 3D circuit in the indoor arena: tunnel, stacked split-S, dive and banked turns. Move gates by editing positions here or in the Unreal editor.",
+ "start": {
+  "position": [
+   -23,
+   -4,
+   -0.05
+  ],
+  "yaw_deg": 0
+ },
+ "gate_defaults": {
+  "width": 1.6,
+  "height": 1.6,
+  "frame": 0.15,
+  "light_color": [
+   0.1,
+   0.75,
+   1.0
+  ]
+ },
+ "gates": [
+  {
+   "name": "start_finish",
+   "position": [
+    -18,
+    -4,
+    -2.0
+   ],
+   "yaw_deg": 0,
+   "roll_deg": 0,
+   "light_color": [
+    1.0,
+    0.85,
+    0.1
+   ]
+  },
+  {
+   "name": "tunnel_entry",
+   "position": [
+    4,
+    -8,
+    -1.3
+   ],
+   "yaw_deg": 0,
+   "roll_deg": 0,
+   "light_color": [
+    0.1,
+    0.75,
+    1.0
+   ]
+  },
+  {
+   "name": "tunnel_exit_turn",
+   "position": [
+    18,
+    -4,
+    -3.0
+   ],
+   "yaw_deg": 60,
+   "roll_deg": 0,
+   "light_color": [
+    0.1,
+    0.75,
+    1.0
+   ]
+  },
+  {
+   "name": "split_top",
+   "position": [
+    20,
+    6,
+    -6.5
+   ],
+   "yaw_deg": 150,
+   "roll_deg": 0,
+   "light_color": [
+    0.1,
+    0.75,
+    1.0
+   ]
+  },
+  {
+   "name": "split_bottom",
+   "position": [
+    10,
+    6,
+    -2.2
+   ],
+   "yaw_deg": 180,
+   "roll_deg": 0,
+   "light_color": [
+    0.1,
+    0.75,
+    1.0
+   ]
+  },
+  {
+   "name": "dive",
+   "position": [
+    0,
+    10,
+    -4.5
+   ],
+   "yaw_deg": 180,
+   "roll_deg": 0,
+   "light_color": [
+    0.1,
+    0.75,
+    1.0
+   ]
+  },
+  {
+   "name": "high_left",
+   "position": [
+    -10,
+    10,
+    -2.5
+   ],
+   "yaw_deg": 200,
+   "roll_deg": -20,
+   "light_color": [
+    0.1,
+    0.75,
+    1.0
+   ]
+  },
+  {
+   "name": "banked",
+   "position": [
+    -20,
+    6,
+    -3.0
+   ],
+   "yaw_deg": 250,
+   "roll_deg": -25,
+   "light_color": [
+    0.1,
+    0.75,
+    1.0
+   ]
+  },
+  {
+   "name": "pillar_turn",
+   "position": [
+    -24,
+    0,
+    -2.5
+   ],
+   "yaw_deg": 300,
+   "roll_deg": 0,
+   "light_color": [
+    0.1,
+    0.75,
+    1.0
+   ]
+  }
+ ]
+}

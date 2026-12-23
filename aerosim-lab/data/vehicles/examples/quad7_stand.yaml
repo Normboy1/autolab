@@ -1,0 +1,12 @@
+# Example: a 7-inch long-range quad whose motor + prop was measured on a thrust stand.
+# Build:  python tools/my_drone.py build data/vehicles/examples/quad7_stand.yaml
+name: quad7_stand
+description: 7-inch 6S long-range quad, propulsion from a thrust-stand log (illustrative data)
+frame: quad_x
+wheelbase_mm: 315
+mass_g: 1150
+prop: {diameter_in: 7, pitch_in: 4}
+battery: {cells: 6, capacity_mah: 3000, mass_g: 420}
+thrust_test: quad7_motor_test.csv
+camera: {width: 640, height: 360, hfov_deg: 110, uptilt_deg: 25, max_depth: 300}
+gains: {max_speed: 25, max_tilt_deg: 55}

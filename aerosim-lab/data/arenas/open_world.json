@@ -1,0 +1,52 @@
+{
+  "name": "Open world: Ridgeview valley",
+  "description": "6 x 6 km of procedural countryside: rolling hills, a 400 m mountain in the south-west, two lakes, forests, farm fields, a grass airfield, a town with a street grid, roads, a power line, a wind farm on the eastern ridge and a radio tower.",
+  "weather": "clear",
+  "terrain": {
+    "size": 6000,
+    "resolution": 10,
+    "seed": 7,
+    "hill_height": 90,
+    "hill_scale": 1600,
+    "water_level": 10,
+    "tree_height": 15,
+    "forest_cover": 0.38,
+    "rock_slope": 0.75,
+    "snow_line": 1e9,
+    "flats": [
+      {"name": "airfield", "center": [-600, -900], "size": [1200, 320], "yaw_deg": 0, "blend": 260, "surface": "grass", "farmland": true},
+      {"name": "town", "center": [900, 900], "size": [780, 780], "blend": 220, "surface": "town", "farmland": true},
+      {"name": "quarry", "center": [-1200, -2000], "size": [220, 160], "yaw_deg": 30, "blend": 60, "surface": "rock"}
+    ],
+    "lakes": [
+      {"name": "ridgeview_lake", "center": [-1300, 1500], "radius": 520, "depth": 14},
+      {"name": "mill_pond", "center": [2000, -1500], "radius": 180, "depth": 6}
+    ],
+    "mountains": [
+      {"name": "south_peak", "center": [-2350, -2300], "radius": 1800, "height": 420},
+      {"name": "east_ridge", "center": [1900, 2450], "radius": 950, "height": 150}
+    ],
+    "roads": [
+      {"name": "airfield_road", "points": [[-600, -730], [-350, -420], [0, 0], [350, 360], [560, 560]], "width": 8},
+      {"name": "lake_road", "points": [[560, 1000], [120, 1150], [-420, 1260], [-700, 1300]], "width": 7},
+      {"name": "highway", "points": [[1300, -2990], [1200, -1500], [900, -420], [700, 300], [560, 700]], "width": 11, "blend": 40},
+      {"name": "mountain_road", "points": [[-600, -1070], [-1000, -1300], [-1450, -1430], [-1650, -1470]], "width": 6},
+      {"name": "ridge_track", "points": [[1240, 1240], [1560, 1720], [1760, 2180]], "width": 5, "blend": 20},
+      {"name": "quarry_road", "points": [[-1000, -1300], [-1150, -1700], [-1200, -1900]], "width": 6}
+    ]
+  },
+  "generators": [
+    {"type": "airfield", "position": [-600, -900], "site": "airfield", "runway_length": 900, "seed": 3, "trees": false},
+    {"type": "town", "center": [900, 900], "size": [760, 760], "block": 95, "street": 14, "max_floors": 12, "seed": 5},
+    {"type": "wind_farm", "sites": [[1500, 2150], [1700, 2380], [1900, 2600], [2100, 2820], [1680, 2780], [2080, 2300]],
+     "hub_height": 80, "rotor_diameter": 80, "wind_from_deg": 260},
+    {"type": "radio_tower", "position": [-1700, -1510], "height": 120},
+    {"type": "power_line", "points": [[-585, -745], [-335, -435], [15, -15], [365, 345]], "spacing": 70, "height": 12},
+    {"type": "farms", "centers": [[-600, -900], [900, 900]], "radius": 1000, "count": 14, "seed": 9},
+    {"type": "pads", "items": [
+      {"name": "lake_dock_pad", "position": [-690, 1335], "size": 12},
+      {"name": "radio_hill_pad", "position": [-1660, -1440], "size": 14},
+      {"name": "wind_farm_pad", "position": [1770, 2200], "size": 12}
+    ]}
+  ]
+}

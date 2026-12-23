@@ -1,0 +1,8 @@
+{
+  "name": "Airfield",
+  "description": "Outdoor general-aviation airfield: 600 m runway, taxiway, hangars, tower, helipad, multirotor test area, tree line.",
+  "weather": "clear",
+  "ground": true,
+  "generators": [{"type": "airfield", "runway_length": 600, "seed": 3}],
+  "objects": []
+}

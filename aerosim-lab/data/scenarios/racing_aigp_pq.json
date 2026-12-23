@@ -1,0 +1,16 @@
+{
+ "name": "AI Grand Prix physical-qualifier style: ten gates, stacked double gate, two laps",
+ "mode": "racing",
+ "physics_rate": 500,
+ "log_rate": 50,
+ "seed": 17,
+ "environment": "arenas/aigp_pq_hall.json",
+ "track": "tracks/aigp_pq_hall.json",
+ "vehicles": [
+  {
+   "config": "vehicles/aigp_archer.json",
+   "name": "archer",
+   "mode": "ctbr"
+  }
+ ]
+}

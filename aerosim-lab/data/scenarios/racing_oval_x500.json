@@ -1,0 +1,9 @@
+{
+  "name": "Training oval (X500)",
+  "mode": "racing",
+  "physics_rate": 500,
+  "seed": 3,
+  "environment": "arenas/aigp_arena.json",
+  "track": "tracks/training_oval.json",
+  "vehicles": [{"config": "vehicles/x500.json", "name": "x500", "mode": "althold"}]
+}

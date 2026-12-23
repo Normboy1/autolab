@@ -1,0 +1,541 @@
+{
+ "mass_kg": 2.4208157248831195,
+ "cg_cad_m": [
+  0.2658783198774253,
+  0.0001481540471770979,
+  0.00668578413183073
+ ],
+ "inertia_frd": [
+  [
+   0.18517332493769167,
+   0.0,
+   -0.0050792383346279606
+  ],
+  [
+   0.0,
+   0.13638744916091944,
+   0.0
+  ],
+  [
+   -0.0050792383346279606,
+   0.0,
+   0.2946400932672357
+  ]
+ ],
+ "parts": [
+  {
+   "part": "pod",
+   "kind": "pod",
+   "mass_kg": 0.2065,
+   "centroid_cad_m": [
+    0.3117,
+    -0.0,
+    -0.0
+   ],
+   "volume_cm3": 6757.4,
+   "area_cm2": 2299.5
+  },
+  {
+   "part": "wing_R",
+   "kind": "wing",
+   "mass_kg": 0.2115,
+   "centroid_cad_m": [
+    0.251,
+    0.4526,
+    0.1076
+   ],
+   "volume_cm3": 4848.7,
+   "area_cm2": 4735.7
+  },
+  {
+   "part": "aileron_R",
+   "kind": "surface",
+   "mass_kg": 0.0101,
+   "centroid_cad_m": [
+    0.3371,
+    0.7776,
+    0.1234
+   ],
+   "volume_cm3": 123.7,
+   "area_cm2": 555.3
+  },
+  {
+   "part": "wing_L",
+   "kind": "wing",
+   "mass_kg": 0.2115,
+   "centroid_cad_m": [
+    0.251,
+    -0.4526,
+    0.1076
+   ],
+   "volume_cm3": 4848.7,
+   "area_cm2": 4735.7
+  },
+  {
+   "part": "aileron_L",
+   "kind": "surface",
+   "mass_kg": 0.0101,
+   "centroid_cad_m": [
+    0.3371,
+    -0.7776,
+    0.1234
+   ],
+   "volume_cm3": 123.7,
+   "area_cm2": 555.3
+  },
+  {
+   "part": "boom",
+   "kind": "boom",
+   "mass_kg": 0.0446,
+   "centroid_cad_m": [
+    0.955,
+    -0.0,
+    0.0
+   ],
+   "volume_cm3": 307.3,
+   "area_cm2": 567.1
+  },
+  {
+   "part": "elevator_R",
+   "kind": "tail",
+   "mass_kg": 0.0084,
+   "centroid_cad_m": [
+    1.2238,
+    0.1398,
+    0.0
+   ],
+   "volume_cm3": 59.3,
+   "area_cm2": 306.4
+  },
+  {
+   "part": "stab_R",
+   "kind": "tail",
+   "mass_kg": 0.0132,
+   "centroid_cad_m": [
+    1.1713,
+    0.1394,
+    0.0
+   ],
+   "volume_cm3": 197.4,
+   "area_cm2": 479.0
+  },
+  {
+   "part": "elevator_L",
+   "kind": "tail",
+   "mass_kg": 0.0084,
+   "centroid_cad_m": [
+    1.2238,
+    -0.1398,
+    0.0
+   ],
+   "volume_cm3": 59.3,
+   "area_cm2": 306.4
+  },
+  {
+   "part": "stab_L",
+   "kind": "tail",
+   "mass_kg": 0.0132,
+   "centroid_cad_m": [
+    1.1713,
+    -0.1394,
+    0.0
+   ],
+   "volume_cm3": 197.4,
+   "area_cm2": 479.0
+  },
+  {
+   "part": "rudder",
+   "kind": "tail",
+   "mass_kg": 0.0101,
+   "centroid_cad_m": [
+    1.2773,
+    -0.0,
+    0.117
+   ],
+   "volume_cm3": 94.8,
+   "area_cm2": 368.4
+  },
+  {
+   "part": "fin",
+   "kind": "tail",
+   "mass_kg": 0.0161,
+   "centroid_cad_m": [
+    1.2044,
+    -0.0,
+    0.1122
+   ],
+   "volume_cm3": 321.3,
+   "area_cm2": 587.2
+  },
+  {
+   "part": "motor",
+   "kind": "equip",
+   "mass_kg": 0.185,
+   "centroid_cad_m": [
+    0.0325,
+    0.0,
+    -0.0
+   ],
+   "volume_cm3": 88.3,
+   "area_cm2": 109.9
+  },
+  {
+   "part": "spinner",
+   "kind": "equip",
+   "mass_kg": 0.015,
+   "centroid_cad_m": [
+    -0.0012,
+    -0.0,
+    -0.0
+   ],
+   "volume_cm3": 22.8,
+   "area_cm2": 49.8
+  },
+  {
+   "part": "prop",
+   "kind": "equip",
+   "mass_kg": 0.035,
+   "centroid_cad_m": [
+    -0.001,
+    0.0,
+    0.0
+   ],
+   "volume_cm3": 49.7,
+   "area_cm2": 205.7
+  },
+  {
+   "part": "battery",
+   "kind": "equip",
+   "mass_kg": 0.64,
+   "centroid_cad_m": [
+    0.2,
+    0.0,
+    -0.012
+   ],
+   "volume_cm3": 334.8,
+   "area_cm2": 331.5
+  },
+  {
+   "part": "esc",
+   "kind": "equip",
+   "mass_kg": 0.07,
+   "centroid_cad_m": [
+    0.09,
+    0.0,
+    0.02
+   ],
+   "volume_cm3": 29.1,
+   "area_cm2": 68.8
+  },
+  {
+   "part": "autopilot",
+   "kind": "equip",
+   "mass_kg": 0.045,
+   "centroid_cad_m": [
+    0.4,
+    0.0,
+    0.022
+   ],
+   "volume_cm3": 48.6,
+   "area_cm2": 91.8
+  },
+  {
+   "part": "receiver",
+   "kind": "equip",
+   "mass_kg": 0.012,
+   "centroid_cad_m": [
+    0.46,
+    0.0,
+    0.01
+   ],
+   "volume_cm3": 12.0,
+   "area_cm2": 35.6
+  },
+  {
+   "part": "telemetry",
+   "kind": "equip",
+   "mass_kg": 0.03,
+   "centroid_cad_m": [
+    0.46,
+    0.0,
+    -0.025
+   ],
+   "volume_cm3": 18.0,
+   "area_cm2": 49.2
+  },
+  {
+   "part": "airspeed_sensor",
+   "kind": "equip",
+   "mass_kg": 0.012,
+   "centroid_cad_m": [
+    0.13,
+    0.03,
+    -0.035
+   ],
+   "volume_cm3": 6.5,
+   "area_cm2": 22.3
+  },
+  {
+   "part": "wiring",
+   "kind": "equip",
+   "mass_kg": 0.08,
+   "centroid_cad_m": [
+    0.3,
+    0.0,
+    -0.04
+   ],
+   "volume_cm3": 96.0,
+   "area_cm2": 294.4
+  },
+  {
+   "part": "gps",
+   "kind": "equip",
+   "mass_kg": 0.04,
+   "centroid_cad_m": [
+    0.46,
+    -0.0,
+    0.093
+   ],
+   "volume_cm3": 76.0,
+   "area_cm2": 99.5
+  },
+  {
+   "part": "camera_gimbal",
+   "kind": "equip",
+   "mass_kg": 0.21,
+   "centroid_cad_m": [
+    0.17,
+    0.0,
+    -0.072
+   ],
+   "volume_cm3": 310.0,
+   "area_cm2": 221.5
+  },
+  {
+   "part": "wing_spar",
+   "kind": "equip",
+   "mass_kg": 0.06,
+   "centroid_cad_m": [
+    0.2202,
+    0.0,
+    0.087
+   ],
+   "volume_cm3": 180.6,
+   "area_cm2": 605.1
+  },
+  {
+   "part": "servo_aileron_L",
+   "kind": "equip",
+   "mass_kg": 0.022,
+   "centroid_cad_m": [
+    0.3002,
+    -0.62,
+    0.115
+   ],
+   "volume_cm3": 6.6,
+   "area_cm2": 22.3
+  },
+  {
+   "part": "servo_aileron_R",
+   "kind": "equip",
+   "mass_kg": 0.022,
+   "centroid_cad_m": [
+    0.3002,
+    0.62,
+    0.115
+   ],
+   "volume_cm3": 6.6,
+   "area_cm2": 22.3
+  },
+  {
+   "part": "servo_elevator",
+   "kind": "equip",
+   "mass_kg": 0.022,
+   "centroid_cad_m": [
+    0.5,
+    0.0,
+    -0.025
+   ],
+   "volume_cm3": 6.6,
+   "area_cm2": 22.3
+  },
+  {
+   "part": "servo_rudder",
+   "kind": "equip",
+   "mass_kg": 0.022,
+   "centroid_cad_m": [
+    0.52,
+    0.0,
+    0.025
+   ],
+   "volume_cm3": 6.6,
+   "area_cm2": 22.3
+  },
+  {
+   "part": "main_gear",
+   "kind": "equip",
+   "mass_kg": 0.09,
+   "centroid_cad_m": [
+    0.3402,
+    0.0,
+    -0.181
+   ],
+   "volume_cm3": 213.4,
+   "area_cm2": 363.8
+  },
+  {
+   "part": "nose_gear",
+   "kind": "equip",
+   "mass_kg": 0.045,
+   "centroid_cad_m": [
+    0.07,
+    -0.0,
+    -0.1751
+   ],
+   "volume_cm3": 58.3,
+   "area_cm2": 120.3
+  }
+ ],
+ "materials": {
+  "wing": {
+   "core": 28.0,
+   "skin": 0.16,
+   "note": "EPP foam core, 2x48 g/m2 glass + epoxy skin"
+  },
+  "surface": {
+   "core": 28.0,
+   "skin": 0.12,
+   "note": "foam core, single glass skin"
+  },
+  "tail": {
+   "core": 0.0,
+   "skin": 0.0,
+   "planform": 0.55,
+   "note": "3 mm balsa sheet, doped"
+  },
+  "pod": {
+   "shell": 0.55,
+   "note": "fibreglass shell, 160 g/m2 x2 + epoxy"
+  },
+  "boom": {
+   "per_m": 0.055,
+   "note": "pultruded carbon tube 22x20 mm"
+  }
+ },
+ "aero_info": {
+  "S": 0.49567984603704157,
+  "b": 2.2030213771557468,
+  "c": 0.22948149745296084,
+  "AR": 9.764367138780772,
+  "e": 0.7727308855121576,
+  "x_np": 0.2895444132965033,
+  "CL_max": 1.6201694806678226,
+  "alpha_stall_deg": 18.0,
+  "polar_alpha_deg": [
+   -4.0,
+   -3.0,
+   -2.0,
+   -1.0,
+   0.0,
+   1.0,
+   2.0,
+   3.0,
+   4.0,
+   5.0,
+   6.0,
+   7.0,
+   8.0
+  ],
+  "polar_CL": [
+   -0.0445673847189142,
+   0.04945854078134207,
+   0.14787510971213297,
+   0.24783259453450443,
+   0.34680798290347603,
+   0.44579472592407193,
+   0.5501630065340779,
+   0.6588761737353981,
+   0.7627352559068997,
+   0.8605855458430215,
+   0.9545224721490564,
+   1.0464121523367405,
+   1.1371409939843307
+  ],
+  "polar_CD": [
+   0.03531560086190862,
+   0.03397224905012998,
+   0.03360996032342606,
+   0.03434901876582795,
+   0.03647057038099105,
+   0.039689088456151614,
+   0.04391619312883792,
+   0.0493377405053198,
+   0.05561014358819416,
+   0.06262357513055015,
+   0.07046447566654161,
+   0.0790940118175854,
+   0.08851477490958795
+  ],
+  "LD_max": 13.742197631626356,
+  "excrescence_CD": 0.015244781268986733,
+  "sources": {
+   "lift curve, drag polar, stall, control derivatives": "AeroSandbox AeroBuildup (NeuralFoil)",
+   "static + rate derivatives, Cm0": "AeroSandbox vortex lattice + buildup fuselage increments"
+  }
+ },
+ "trim": {
+  "V": 16.0,
+  "CL": 0.30555079609155905,
+  "alpha_deg": -0.5378552506890014,
+  "elevator_deg": 0.1266458150906303,
+  "elevator_cmd": 0.005756627958665014,
+  "drag_N": 2.812531981823523,
+  "LD": 8.443709232314616,
+  "throttle": 0.7530451206235788
+ },
+ "static_margin": 0.12111967067508476,
+ "stall_speed": 6.948346519459107,
+ "design": {
+  "name": "kestrel",
+  "span": 2.2,
+  "root_chord": 0.28,
+  "tip_chord": 0.17,
+  "dihedral_deg": 3.0,
+  "washout_deg": -2.0,
+  "wing_incidence_deg": 0.0,
+  "wing_le_x": 0.1502,
+  "wing_z": 0.075,
+  "wing_airfoil": "sd7062",
+  "aileron_span": [
+   0.5,
+   0.95
+  ],
+  "aileron_hinge": 0.75,
+  "pod_length": 0.66,
+  "pod_width": 0.13,
+  "pod_height": 0.14,
+  "boom_diameter": 0.022,
+  "boom_end_x": 1.36,
+  "htail_le_x": 1.13,
+  "htail_span": 0.62,
+  "htail_root_chord": 0.135,
+  "htail_tip_chord": 0.1,
+  "elevator_hinge": 0.62,
+  "vtail_le_x": 1.1,
+  "vtail_height": 0.28,
+  "vtail_root_chord": 0.2,
+  "vtail_tip_chord": 0.11,
+  "rudder_hinge": 0.62,
+  "tail_airfoil": "naca0009",
+  "prop_diameter_in": 13.0,
+  "prop_pitch_in": 8.0,
+  "max_rpm_loaded": 8200.0,
+  "static_thrust_N": 19.0,
+  "battery_cells": 4,
+  "battery_mah": 6000.0,
+  "battery_x": 0.2,
+  "cruise_speed": 16.0,
+  "target_static_margin": 0.12,
+  "max_deflection_deg": 22.0
+ }
+}

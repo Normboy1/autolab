@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>AeroSim Lab · Environment viewer</title>
+<style>
+:root { color-scheme:dark; font:14px/1.45 system-ui,sans-serif; background:#090b0f; color:#edf1f8; --red:#ff4857; }
+* { box-sizing:border-box; }
+body { margin:0; }
+main { max-width:min(1520px, calc((100svh - 191px) * 16/9)); min-width:min(100%,800px); margin:auto; padding:0 18px; }
+header,nav,footer { display:flex; align-items:center; gap:12px; }
+header { min-height:66px; justify-content:space-between; }
+h1 { margin:0; display:flex; align-items:center; gap:10px; font:italic 850 17px system-ui; letter-spacing:.11em; }
+h1 svg { width:31px; fill:var(--red); }
+button { background:none; color:#acb6c6; border:1px solid transparent; font:600 13px system-ui; padding:9px 14px; border-radius:4px; cursor:pointer; }
+button:hover { background:#1c2029; color:white; }
+button[aria-pressed="true"] { background:#36171e; border-color:#a6313e; color:white; }
+section { position:relative; aspect-ratio:16/9; overflow:hidden; border-radius:5px; background:#15181e; --cut:12%; }
+section>img { position:absolute; width:100%; height:100%; object-fit:cover; display:block; }
+#reference { clip-path:inset(0 calc(100% - var(--cut)) 0 0); }
+#split { position:absolute; left:var(--cut); top:0; height:100%; width:2px; background:#fff; box-shadow:0 0 4px #000; }
+#split::before { content:"‹  ›"; white-space:pre; position:absolute; left:1px; top:50%; transform:translate(-50%,-50%); background:white;
+  border-radius:50%; font:700 17px/36px system-ui; color:#10141c; width:36px; text-align:center; box-shadow:0 2px 10px #0006; }
+input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y; }
+section:focus-within { outline:2px solid var(--red); }
+.tag { position:absolute; top:16px; padding:6px 10px; background:#06080dbd; border-radius:3px;
+  font:600 11px/1.3 ui-monospace,monospace; text-transform:uppercase; letter-spacing:.11em; }
+#left { left:16px; } #right { right:16px; border-right:3px solid var(--red); }
+#views { padding:6px 0 14px; gap:6px; flex-wrap:wrap; }
+#views[hidden] { display:none; }
+#views button { font-size:12px; padding:6px 9px; border:1px solid #313640; }
+#views button[aria-pressed=true] { background:#e8ecf4; color:#161820; }
+footer { padding:16px 0; justify-content:space-between; }
+#name { font-weight:650; }
+small { color:#a9b2bf; font-size:12px; }
+@media(max-width:840px) {
+  main { max-width:100%; padding:0 10px; }
+  header { flex-wrap:wrap; padding:18px 0 10px; }
+  nav { gap:2px; flex-wrap:wrap; }
+  button { padding:7px 9px; }
+  #views button { font-size:11px; padding:6px 5px; }
+  #views { gap:4px; }
+  .tag { top:8px; padding:5px; font-size:9px; }
+  #left { left:8px; } #right { right:8px; }
+  footer { flex-direction:column; align-items:flex-start; gap:3px; }
+}
+</style>
+<main>
+  <header>
+    <h1><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M0 2h40L21 30l-5-8L27 8H4zm7 10h13l-7 9z"/></svg>AEROSIM LAB</h1>
+    <nav aria-label="Environment">
+      <button data-group="city">City</button>
+      <button data-group="farm">Farm</button>
+      <button data-group="racing">Racing</button>
+      <button data-group="ridgeview">Ridgeview</button>
+    </nav>
+  </header>
+  <nav id="views" aria-label="Camera angle">
+    <button data-group="city" data-key="city" data-name="Dusk traffic in the rain">Chase</button>
+    <button data-group="city" data-key="street" data-name="Avenue through the front camera">Windshield</button>
+    <button data-group="city" data-key="daylight" data-name="City drive in clear weather">Daylight</button>
+    <button data-group="farm" data-key="farm" data-name="Corn, soybeans and orchard from above">Aerial</button>
+    <button data-group="farm" data-key="rows" data-name="Row robot · 30 cm above the soil">Corn rows</button>
+    <button data-group="farm" data-key="orchard" data-name="Utility robot in the apple orchard">Orchard</button>
+    <button data-group="farm" data-key="spray" data-name="Spray drone · 2.5 m above the canopy">Spray drone</button>
+    <button data-group="farm" data-key="farmstead" data-name="Machine shed, grain bins and barn">Farmstead</button>
+    <button data-group="racing" data-key="racing" data-name="VQ2 qualifier hall">Hall</button>
+    <button data-group="ridgeview" data-key="ridgeview" data-name="Ridgeview Lake at sunset">Lake</button>
+  </nav>
+  <section aria-label="Camera comparison">
+    <img id="spectator" alt=""><img id="reference" alt="">
+    <b class="tag" id="left">Reference</b><b class="tag" id="right">Cinematic</b>
+    <div id="split"></div>
+    <input type="range" min="0" max="100" value="12" aria-label="Reference image coverage">
+  </section>
+  <footer><span id="name" aria-live="polite"></span><small>Drag the divider or use the arrow keys to compare the same camera pose.</small></footer>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const groups = [...document.querySelectorAll("header button")];
+const buttons = [...document.querySelectorAll("#views button")];
+const panel = document.querySelector("section"), slider = document.querySelector("input");
+function position() {
+  panel.style.setProperty("--cut", slider.value+"%");
+  slider.setAttribute("aria-valuetext",slider.value+"% reference");
+  get("left").hidden = +slider.value*panel.clientWidth/100 < 112;
+  get("right").hidden = (100-slider.value)*panel.clientWidth/100 < 112;
+}
+slider.oninput = position;
+window.addEventListener("resize",position);
+function select(button) {
+  const {key,name,group} = button.dataset;
+  for (const tab of groups) tab.setAttribute("aria-pressed",tab.dataset.group === group);
+  for (const other of buttons) {
+    other.hidden = other.dataset.group !== group;
+    other.setAttribute("aria-pressed", other === button);
+  }
+  get("views").hidden = buttons.filter(b => !b.hidden).length <= 1;
+  get("name").textContent = name;
+  get("spectator").src = key+".png";
+  get("spectator").alt = name+" with cinematic lighting";
+  get("reference").src = key+"_reference.png";
+  get("reference").alt = name+" with reference lighting";
+  history.replaceState(null,"","#"+key);
+}
+groups.forEach(tab => tab.onclick = () => select(buttons.find(b => b.dataset.key === tab.dataset.group)));
+buttons.forEach(button => button.onclick = () => select(button));
+function fromHash() { select(buttons.find(b => "#"+b.dataset.key === location.hash) || buttons[0]); }
+window.addEventListener("hashchange",fromHash);
+fromHash();
+position();
+</script>
+</html>

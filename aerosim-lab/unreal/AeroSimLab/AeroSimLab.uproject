@@ -1,0 +1,20 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.4",
+	"Category": "Simulation",
+	"Description": "AeroSim Lab: aerospace simulation laboratory with an integrated drone racing mode",
+	"Modules": [
+		{
+			"Name": "AeroSimLab",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": ["Engine", "AeroSimCore"]
+		}
+	],
+	"Plugins": [
+		{"Name": "AeroSimCore", "Enabled": true},
+		{"Name": "EnhancedInput", "Enabled": true},
+		{"Name": "ProceduralMeshComponent", "Enabled": true},
+		{"Name": "RawInput", "Enabled": true, "PlatformAllowList": ["Win64"]}
+	]
+}

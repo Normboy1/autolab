@@ -1,0 +1,24 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {"name": "release", "displayName": "Release (core, tests, Python, headless)", "binaryDir": "${sourceDir}/build/release",
+     "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"}},
+    {"name": "debug", "binaryDir": "${sourceDir}/build/debug", "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug"}},
+    {"name": "ci", "binaryDir": "${sourceDir}/build/ci",
+     "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "AEROSIM_WARNINGS_AS_ERRORS": "ON"}},
+    {"name": "unreal", "displayName": "Core library only, for linking into Unreal", "binaryDir": "${sourceDir}/build/unreal",
+     "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "AEROSIM_BUILD_PYTHON": "OFF", "AEROSIM_BUILD_TESTS": "OFF",
+                        "AEROSIM_BUILD_HEADLESS": "OFF",
+                        "CMAKE_INSTALL_PREFIX": "${sourceDir}/unreal/AeroSimLab/Plugins/AeroSimCore/Source/ThirdParty/aerosim"}}
+  ],
+  "buildPresets": [
+    {"name": "release", "configurePreset": "release"},
+    {"name": "debug", "configurePreset": "debug"},
+    {"name": "ci", "configurePreset": "ci"},
+    {"name": "unreal", "configurePreset": "unreal", "targets": ["install"]}
+  ],
+  "testPresets": [
+    {"name": "release", "configurePreset": "release", "output": {"outputOnFailure": true}},
+    {"name": "ci", "configurePreset": "ci", "output": {"outputOnFailure": true}}
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "type": "fixed_wing",
+  "name": "kestrel",
+  "description": "Kestrel 2.2: 2.2 m pod-and-boom survey UAV designed in CadQuery (tools/cad/kestrel_uav.py). Mass, CG and inertia from the CAD solids and materials; aerodynamic, stability and control derivatives from AeroSandbox AeroBuildup/NeuralFoil about the CG; 13x8 prop on 4S fitted to the momentum model. Static margin 12%.",
+  "mass": 2.4208,
+  "inertia": [
+    [
+      0.18517,
+      0.0,
+      -0.00508
+    ],
+    [
+      0.0,
+      0.13639,
+      0.0
+    ],
+    [
+      -0.00508,
+      0.0,
+      0.29464
+    ]
+  ],
+  "geometry": {
+    "S": 0.49568,
+    "b": 2.203,
+    "c": 0.22948,
+    "e": 0.7727
+  },
+  "aero": {
+    "CL0": 0.35554,
+    "CLa": 5.49451,
+    "CLq": 20.6528,
+    "CLde": 0.7176,
+    "CD0": 0.03229,
+    "CDa": 0.0,
+    "CDq": 0.0,
+    "CDde": 0.0,
+    "CDp": 0.03229,
+    "Cm0": 0.00088,
+    "Cma": -0.56664,
+    "Cmq": -21.1941,
+    "Cmde": -2.80396,
+    "CY0": 0.0,
+    "CYb": -0.29671,
+    "CYp": -0.11189,
+    "CYr": 0.35012,
+    "CYda": 0.07018,
+    "CYdr": 0.37844,
+    "Cl0": 0.0,
+    "Clb": -0.05351,
+    "Clp": -0.56941,
+    "Clr": 0.08146,
+    "Clda": 0.46009,
+    "Cldr": 0.02058,
+    "Cn0": 0.0,
+    "Cnb": 0.10616,
+    "Cnp": -0.02034,
+    "Cnr": -0.14297,
+    "Cnda": 0.00779,
+    "Cndr": -0.15864,
+    "stall_M": 50.0,
+    "stall_alpha0": 0.31416
+  },
+  "max_deflection_deg": 22.0,
+  "propulsion": {
+    "S_prop": 0.08563,
+    "C_prop": 0.46971,
+    "k_motor": 27.77067,
+    "motor": {
+      "max_speed": 858.7019919812101,
+      "tau_up": 0.06
+    }
+  },
+  "battery": {
+    "cells": 4,
+    "capacity_mah": 6000.0,
+    "internal_resistance": 0.02,
+    "avionics_power": 6.0
+  },
+  "contact": {
+    "radius": 0.232,
+    "crash_vertical_speed": 2.0,
+    "crash_tilt_deg": 30,
+    "ground_friction": 0.04,
+    "max_ground_pitch_deg": 12
+  },
+  "gains": {
+    "trim_throttle": 0.753,
+    "trim_elevator": 0.0058
+  },
+  "sensors": {
+    "camera": {
+      "width": 320,
+      "height": 240,
+      "hfov_deg": 80,
+      "uptilt_deg": -35,
+      "mount_position": [
+        0.096,
+        0,
+        0.07
+      ]
+    }
+  },
+  "visual": {
+    "mesh": "kestrel_cad/kestrel_body_frd.ply",
+    "step": "kestrel_cad/kestrel.step"
+  },
+  "design": {
+    "cruise_speed": 16.0,
+    "stall_speed": 6.95,
+    "static_margin": 0.1211,
+    "cg_from_nose_m": 0.2659,
+    "neutral_point_from_nose_m": 0.2937,
+    "battery_x_m": 0.2,
+    "wing_le_x_m": 0.1502,
+    "trim": {
+      "V": 16.0,
+      "CL": 0.3056,
+      "alpha_deg": -0.5379,
+      "elevator_deg": 0.1266,
+      "elevator_cmd": 0.0058,
+      "drag_N": 2.8125,
+      "LD": 8.4437,
+      "throttle": 0.753
+    },
+    "LD_max": 13.74,
+    "CL_max": 1.62
+  }
+}

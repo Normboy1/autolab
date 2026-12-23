@@ -1,0 +1,104 @@
+{
+  "name": "Open world: Ridgeview valley missions",
+  "mode": "general",
+  "physics_rate": 500,
+  "log_rate": 20,
+  "seed": 21,
+  "geo": {
+    "lat": 40.0,
+    "lon": -83.0,
+    "alt": 250.0
+  },
+  "environment": "arenas/open_world.json",
+  "weather": {"preset": "breezy"},
+  "vehicles": [
+    {
+      "config": "vehicles/aerosonde.json",
+      "name": "aerosonde_patrol",
+      "position": [-1100, -900, 0],
+      "altitude_agl": 120,
+      "velocity": [25, 0, 0],
+      "airborne": true,
+      "mode": "autopilot",
+      "setpoint": {
+        "altitude": 160,
+        "airspeed": 25,
+        "heading_deg": 0
+      },
+      "mission": {
+        "altitude": "agl",
+        "min_agl": 70,
+        "speed": 25,
+        "loop": true,
+        "waypoints": [
+          [400, -900, 120],
+          [1500, 300, 140],
+          [2200, 1800, 150],
+          [1200, 2600, 150],
+          [-600, 2200, 120],
+          [-1700, 1300, 110],
+          [-2300, -200, 150],
+          [-1800, -1700, 200],
+          [-700, -2200, 150],
+          [-1300, -900, 120]]
+      },
+      "camera": {
+        "max_depth": 3000,
+        "uptilt_deg": -25,
+        "hfov_deg": 90
+      }
+    },
+    {
+      "config": "vehicles/x500.json",
+      "name": "x500_delivery",
+      "position": [-560, -950, 0],
+      "mode": "position",
+      "setpoint": {
+        "position": [-560, -950, 0]
+      },
+      "mission": {
+        "altitude": "agl",
+        "min_agl": 25,
+        "speed": 10,
+        "loop": false,
+        "waypoints": [
+          [-560, -950, 40],
+          [0, 0, 40],
+          [560, 560, 40],
+          [947.5, 947.5, 40],
+          [947.5, 947.5, 0]]
+      },
+      "camera": {
+        "max_depth": 1500,
+        "uptilt_deg": -10
+      }
+    },
+    {
+      "config": "vehicles/x500.json",
+      "name": "x500_survey",
+      "position": [-690, 1335, 0],
+      "mode": "position",
+      "setpoint": {
+        "position": [-690, 1335, 0]
+      },
+      "mission": {
+        "altitude": "agl",
+        "min_agl": 20,
+        "speed": 8,
+        "loop": true,
+        "waypoints": [
+          [-690, 1335, 30],
+          [-850, 1800, 30],
+          [-1300, 2100, 30],
+          [-1800, 1800, 30],
+          [-1900, 1300, 30],
+          [-1600, 950, 30],
+          [-1100, 900, 30]]
+      },
+      "camera": {
+        "max_depth": 1500,
+        "uptilt_deg": -10
+      }
+    }
+  ]
+}

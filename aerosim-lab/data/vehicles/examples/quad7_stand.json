@@ -1,0 +1,185 @@
+{
+ "type": "multirotor",
+ "name": "quad7_stand",
+ "description": "7-inch 6S long-range quad, propulsion from a thrust-stand log (illustrative data)",
+ "mass": 1.15,
+ "inertia": [
+  0.009028,
+  0.009589,
+  0.018347
+ ],
+ "arm_length": 0.1575,
+ "rotors": [
+  {
+   "position": [
+    0.11136931803688123,
+    0.11136931803688123,
+    0.0
+   ],
+   "spin": 1
+  },
+  {
+   "position": [
+    -0.11136931803688123,
+    -0.11136931803688123,
+    0.0
+   ],
+   "spin": 1
+  },
+  {
+   "position": [
+    0.11136931803688123,
+    -0.11136931803688123,
+    0.0
+   ],
+   "spin": -1
+  },
+  {
+   "position": [
+    -0.11136931803688123,
+    0.11136931803688123,
+    0.0
+   ],
+   "spin": -1
+  }
+ ],
+ "motor": {
+  "max_speed": 2368.97,
+  "tau_up": 0.0276,
+  "tau_down": 0.0386
+ },
+ "prop": {
+  "model": "table",
+  "diameter": 0.1778,
+  "table": "/Users/normanmaxey/CascadeProjetcs/aerosim-lab/data/vehicles/examples/quad7_stand_props/quad7_stand_prop.json",
+  "max_thrust": 18.6056,
+  "torque_ratio": 0.00931
+ },
+ "drag_linear": [
+  0.1577,
+  0.1577,
+  0.2218
+ ],
+ "drag_quadratic": 0.0178,
+ "angular_damping": 0.00071,
+ "ground_effect": {
+  "enabled": true,
+  "model": "cheeseman_bennett",
+  "gear_height": 0.08937500000000001
+ },
+ "battery": {
+  "cells": 6,
+  "capacity_mah": 3000.0,
+  "internal_resistance": 0.12
+ },
+ "contact": {
+  "radius": 0.246,
+  "crash_vertical_speed": 3.0,
+  "crash_tilt_deg": 60
+ },
+ "sensors": {
+  "camera": {
+   "width": 640,
+   "height": 360,
+   "hfov_deg": 110,
+   "uptilt_deg": 25,
+   "max_depth": 300
+  }
+ },
+ "gains": {
+  "max_tilt_deg": 55,
+  "max_speed": 25
+ },
+ "source": {
+  "rotors": "frame quad_x",
+  "thrust": "thrust test",
+  "inertia": "estimated (point masses)"
+ },
+ "estimated": [
+  "motor time constant 28 ms up / 39 ms down",
+  "inertia [0.009028, 0.009589, 0.01835] kg m^2 (motors on the arms, battery and body at the centre)",
+  "drag 0.158 N/(m/s) linear, 0.0178 N/(m/s)^2 quadratic (from the span)"
+ ],
+ "thrust_test_fit": {
+  "points": 19,
+  "fit_rms_pct": 2.96,
+  "current_curve": [
+   [
+    0.28113498000000003,
+    0.33754
+   ],
+   [
+    0.58888449,
+    0.41771
+   ],
+   [
+    0.9972846000000001,
+    0.56191
+   ],
+   [
+    1.5094647,
+    0.77839
+   ],
+   [
+    2.0760903,
+    1.0691
+   ],
+   [
+    2.7371862,
+    1.4868
+   ],
+   [
+    3.5630901,
+    1.9883
+   ],
+   [
+    4.406652,
+    2.6618
+   ],
+   [
+    5.2879824,
+    3.5455
+   ],
+   [
+    6.3478548,
+    4.4404
+   ],
+   [
+    7.4441223,
+    5.5205
+   ],
+   [
+    8.7135363,
+    6.9459
+   ],
+   [
+    9.7675227,
+    8.4345
+   ],
+   [
+    11.14416,
+    10.033
+   ],
+   [
+    12.503826,
+    12.112
+   ],
+   [
+    13.985136,
+    14.065
+   ],
+   [
+    15.379137000000002,
+    16.53
+   ],
+   [
+    16.822188,
+    19.081
+   ],
+   [
+    18.605646,
+    22.057
+   ]
+  ]
+ }
+}

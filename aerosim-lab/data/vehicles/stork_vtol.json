@@ -1,0 +1,121 @@
+{
+  "type": "fixed_wing",
+  "name": "stork_vtol",
+  "description": "Flightory Stork VTOL (forward-flight model): assembled from the owner's STL/STEP pack (tools/cad/stork_uav.py). Geometry and airfoil measured from the parts, printed-part masses from area/volume (Bambu PLA Aero, foamed), electronics after the wiring diagram, aero from AeroSandbox about the CG.",
+  "mass": 2.336,
+  "inertia": [
+    [
+      0.09538,
+      0.0,
+      -0.00922
+    ],
+    [
+      0.0,
+      0.17479,
+      0.0
+    ],
+    [
+      -0.00922,
+      0.0,
+      0.26445
+    ]
+  ],
+  "geometry": {
+    "S": 0.27954,
+    "b": 1.6201,
+    "c": 0.18064,
+    "e": 0.7342
+  },
+  "aero": {
+    "CL0": 0.38942,
+    "CLa": 5.218,
+    "CLq": 30.2799,
+    "CLde": 0.81356,
+    "CD0": 0.07877,
+    "CDa": 0.0,
+    "CDq": 0.0,
+    "CDde": 0.0,
+    "CDp": 0.07877,
+    "Cm0": -0.04958,
+    "Cma": -0.76951,
+    "Cmq": -12.5413,
+    "Cmde": -2.33771,
+    "CY0": 0.0,
+    "CYb": -0.23555,
+    "CYp": -0.03487,
+    "CYr": 0.22457,
+    "CYda": 0.00101,
+    "CYdr": 0.6029,
+    "Cl0": 0.0,
+    "Clb": -0.05698,
+    "Clp": -0.50973,
+    "Clr": 0.10449,
+    "Clda": 0.18478,
+    "Cldr": 0.10696,
+    "Cn0": 0.0,
+    "Cnb": 0.02613,
+    "Cnp": -0.02399,
+    "Cnr": -0.06998,
+    "Cnda": 0.00252,
+    "Cndr": -0.19182,
+    "stall_M": 50.0,
+    "stall_alpha0": 0.24435
+  },
+  "max_deflection_deg": 20.0,
+  "propulsion": {
+    "S_prop": 0.05067,
+    "C_prop": 0.8607,
+    "k_motor": 26.67,
+    "motor": {
+      "max_speed": 1099.6,
+      "tau_up": 0.05
+    }
+  },
+  "battery": {
+    "cells": 4,
+    "capacity_mah": 13500,
+    "internal_resistance": 0.03,
+    "avionics_power": 4.0
+  },
+  "contact": {
+    "radius": 0.134,
+    "crash_vertical_speed": 2.0,
+    "crash_tilt_deg": 35,
+    "ground_friction": 0.45,
+    "max_ground_pitch_deg": 15
+  },
+  "gains": {
+    "trim_throttle": 0.823,
+    "trim_elevator": -0.0895
+  },
+  "visual": {
+    "render": "stork_vtol_cad/stork_vtol_render.npz",
+    "tail": "v-tail",
+    "launch": "skids"
+  },
+  "design": {
+    "cruise_speed": 16.0,
+    "stall_speed": 10.05,
+    "static_margin": 0.1537,
+    "cg_from_nose_m": 0.388,
+    "neutral_point_from_nose_m": 0.4158,
+    "battery_z_assembly_mm": -160.0,
+    "nose_ballast_g": 0.0,
+    "cg_behind_root_le_mm": 47.1,
+    "manual_cg_behind_root_le_mm": 47.0,
+    "trim": {
+      "V": 16.0,
+      "CL": 0.5228,
+      "alpha_deg": 1.7436,
+      "elevator_deg": -1.7892,
+      "elevator_cmd": -0.0895,
+      "drag_N": 4.0608,
+      "LD": 5.6431,
+      "throttle": 0.8232
+    },
+    "LD_max": 8.03,
+    "CL_max": 1.325,
+    "airfoil_thickness": 0.0977,
+    "measured_span_m": 1.62
+  }
+}

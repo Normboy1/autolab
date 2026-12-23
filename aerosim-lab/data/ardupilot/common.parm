@@ -1,0 +1,74 @@
+# Flightory Stork / Stork VTOL on a SpeedyBee F405 Wing (ArduPlane) - settings shared by both builds.
+# Simulation-only lines start with SIM_ (sensor noise/lag that matches the real hardware class); they are
+# ignored by the real flight controller. Everything else is meant to carry over to the aircraft; re-check
+# servo directions and rerun AUTOTUNE / QAUTOTUNE on the real airframe.
+#
+# --- wiring (Flightory sample wiring diagram): S1 aileron L, S2 aileron R, S3 V-tail L, S4 V-tail R
+SERVO1_FUNCTION 4
+SERVO2_FUNCTION 4
+SERVO2_REVERSED 1
+SERVO3_FUNCTION 79
+SERVO4_FUNCTION 80
+# ArduPilot drives a non-reversed V-tail/elevator output trailing-edge UP for pitch-up; in the model (and with
+# the servos mounted as in the CAD) higher PWM moves a surface trailing-edge DOWN, so both V-tail servos are
+# reversed. On the real airplane: check in MANUAL that pitch-up stick raises both ruddervators and right
+# rudder raises the left one, right roll raises the right aileron; set SERVOn_REVERSED to match.
+SERVO3_REVERSED 1
+SERVO4_REVERSED 1
+SERVO1_MIN 1100
+SERVO1_MAX 1900
+SERVO1_TRIM 1500
+SERVO2_MIN 1100
+SERVO2_MAX 1900
+SERVO2_TRIM 1500
+SERVO3_MIN 1100
+SERVO3_MAX 1900
+SERVO3_TRIM 1500
+SERVO4_MIN 1100
+SERVO4_MAX 1900
+SERVO4_TRIM 1500
+# --- airspeeds (stall 9.3 m/s Stork / 10.1 m/s VTOL at 1 g; cruise per the manual 50-70 km/h)
+ARSPD_USE 1
+AIRSPEED_MIN 12
+AIRSPEED_CRUISE 16
+AIRSPEED_MAX 22
+ROLL_LIMIT_DEG 45
+PTCH_LIM_MAX_DEG 20
+PTCH_LIM_MIN_DEG -20
+TECS_CLMB_MAX 4
+TECS_SINK_MIN 1.5
+TECS_SINK_MAX 5
+TECS_SPDWEIGHT 1
+NAVL1_PERIOD 17
+WP_LOITER_RAD 80
+WP_RADIUS 40
+RTL_RADIUS 80
+# --- battery: 4S3P 21700, 13.5 Ah
+BATT_MONITOR 4
+BATT_CAPACITY 13500
+BATT_LOW_VOLT 13.6
+BATT_CRT_VOLT 12.8
+BATT_FS_LOW_ACT 1
+BATT_FS_CRT_ACT 1
+# --- autonomy over MAVLink (companion computer); no RC transmitter in the loop
+THR_FAILSAFE 0
+FS_LONG_ACTN 1
+FS_GCS_ENABL 0
+GUIDED_P 1
+LOG_BITMASK 65535
+EK3_ENABLE 1
+AHRS_EKF_TYPE 3
+# --- simulation: SpeedyBee F405 Wing (ICM-42688-P IMU, SPL06 baro), M10 GPS, MS4525 airspeed, motor vibration
+SIM_RATE_HZ 600
+SIM_GYR1_RND 0.15
+SIM_ACC1_RND 0.25
+SIM_ACC1_BIAS_X 0.05
+SIM_ACC1_BIAS_Y -0.04
+SIM_ACC1_BIAS_Z 0.06
+SIM_MAG_RND 5
+SIM_GPS1_HZ 10
+SIM_GPS1_LAG_MS 120
+SIM_GPS1_NOISE 0.5
+SIM_BARO_RND 0.3
+SIM_ARSPD_RND 2.0
+SIM_VIB_MOT_MAX 0

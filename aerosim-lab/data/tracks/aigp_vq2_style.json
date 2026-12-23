@@ -1,0 +1,164 @@
+{
+ "name": "aigp_vq2_style",
+ "description": "AI Grand Prix virtual-qualifier-2 style course: 15 gates, start to finish, about 243 m (the published VQ2 course has 15 gates and about 243 m). Gate size and colour as published; positions are a guess.",
+ "laps": 1,
+ "loop": false,
+ "crash_on_collision": true,
+ "start": {
+  "position": [
+   -44.0,
+   -19.2,
+   -0.05
+  ],
+  "yaw_deg": 0.0
+ },
+ "gate_defaults": {
+  "width": 1.5,
+  "height": 1.5,
+  "frame": 0.6,
+  "depth": 0.26,
+  "color": [
+   0.9473,
+   0.0467,
+   0.0033
+  ],
+  "illuminated": false
+ },
+ "gates": [
+  {
+   "name": "start",
+   "position": [
+    -40.8,
+    -19.2,
+    -2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "name": "gate_02",
+   "position": [
+    -24.0,
+    -19.2,
+    -2.6
+   ],
+   "yaw_deg": 1.7
+  },
+  {
+   "name": "gate_03",
+   "position": [
+    -3.6,
+    -18.0,
+    -3.2
+   ],
+   "yaw_deg": 6.7
+  },
+  {
+   "name": "gate_04",
+   "position": [
+    16.8,
+    -14.4,
+    -3.0
+   ],
+   "yaw_deg": 19.9
+  },
+  {
+   "name": "gate_05",
+   "position": [
+    33.6,
+    -4.8,
+    -2.4
+   ],
+   "yaw_deg": 47.5
+  },
+  {
+   "name": "gate_06",
+   "position": [
+    40.8,
+    10.8,
+    -3.4
+   ],
+   "yaw_deg": 98.4
+  },
+  {
+   "name": "gate_07",
+   "position": [
+    31.2,
+    21.6,
+    -4.4
+   ],
+   "yaw_deg": 161.9
+  },
+  {
+   "name": "gate_08",
+   "position": [
+    14.4,
+    18.0,
+    -2.2
+   ],
+   "yaw_deg": -157.1
+  },
+  {
+   "name": "gate_09",
+   "position": [
+    0.0,
+    8.4,
+    -1.8
+   ],
+   "yaw_deg": -174.5
+  },
+  {
+   "name": "gate_10",
+   "position": [
+    -14.4,
+    14.4,
+    -3.4
+   ],
+   "yaw_deg": 155.4
+  },
+  {
+   "name": "gate_11",
+   "position": [
+    -28.8,
+    21.6,
+    -4.6
+   ],
+   "yaw_deg": -167.6
+  },
+  {
+   "name": "gate_12",
+   "position": [
+    -38.4,
+    9.6,
+    -3.0
+   ],
+   "yaw_deg": -93.8
+  },
+  {
+   "name": "gate_13",
+   "position": [
+    -31.2,
+    -2.4,
+    -2.0
+   ],
+   "yaw_deg": -21.5
+  },
+  {
+   "name": "gate_14",
+   "position": [
+    -14.4,
+    2.4,
+    -2.8
+   ],
+   "yaw_deg": 3.9
+  },
+  {
+   "name": "finish",
+   "position": [
+    2.4,
+    0.0,
+    -2.2
+   ],
+   "yaw_deg": -8.1
+  }
+ ]
+}

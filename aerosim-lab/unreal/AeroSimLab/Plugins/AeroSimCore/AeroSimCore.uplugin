@@ -1,0 +1,12 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "AeroSim Core",
+	"Description": "Links the engine-independent AeroSim simulation library (repo/core) into Unreal. The library itself has no Unreal dependency.",
+	"Category": "Simulation",
+	"CanContainContent": false,
+	"Modules": [
+		{"Name": "AeroSimCore", "Type": "Runtime", "LoadingPhase": "PreDefault", "PlatformAllowList": ["Win64", "Linux", "Mac"]}
+	]
+}

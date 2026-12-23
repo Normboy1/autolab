@@ -1,0 +1,16 @@
+{
+ "name": "AI Grand Prix VQ2-style time trial: 15 orange gates, start to finish",
+ "mode": "racing",
+ "physics_rate": 500,
+ "log_rate": 50,
+ "seed": 17,
+ "environment": "arenas/aigp_vq_hall.json",
+ "track": "tracks/aigp_vq2_style.json",
+ "vehicles": [
+  {
+   "config": "vehicles/aigp_archer.json",
+   "name": "archer",
+   "mode": "ctbr"
+  }
+ ]
+}
