@@ -18,6 +18,30 @@ obs, info = env.reset(seed=0)
 obs, reward, terminated, truncated, info = env.step([steer, accel])   # both in [-1, 1]
 ```
 
+## Watching a drive
+
+The [city braking experiment](autonomy_lab.md#city-braking) compares matched
+drives with synchronized camera, bumper lidar and speed traces. The report
+includes wet and dry results and an example that misses the time limit.
+
+![Cinematic chase camera passing oncoming traffic on a wet street](city-spectator.jpg)
+
+After reset, call `env.render()` for the lower, offset chase camera. Choose `view="high"`
+for the raised camera, or use a sensor name such as `"front"`, `"front_left"`,
+`"front_right"` or `"rear"`. These calls capture the current pose without taking a step.
+
+```python
+chase = env.render(960, 540)
+windshield = env.render(960, 540, view="front")
+reference = env.render(960, 540, view="front", cinematic=False)
+```
+
+The [spectator renderer](camera.md#spectator-rendering) adds car bodies, glass, wheels,
+pedestrians, street lighting, storefronts and wet pavement. The cars move with traffic.
+Lights on the cars are decorative. The intersection signals follow the city signal plan.
+Keep using the observation returned by `reset()` or `step()` for training with the
+configured sensor noise and frame rate.
+
 ## The world
 
 * **City** (`aerosim.driving.city.City`): a 4 x 4 grid of two-way streets, about 330 x 330 m,

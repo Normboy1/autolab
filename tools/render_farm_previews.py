@@ -19,12 +19,12 @@ BG, FG, DIM = "#0b0d12", "#d6dbe3", "#7d8696"
 plt.rcParams.update({"figure.facecolor": BG, "axes.facecolor": "#12151c", "text.color": FG, "axes.titlecolor": FG,
                      "axes.labelcolor": FG, "xtick.color": DIM, "ytick.color": DIM, "font.family": "DejaVu Sans",
                      "axes.titleweight": "bold"})
-FOOT = "Rendered with AeroSim Lab's CPU camera (boxes stand in for plants), not an Unreal Engine screenshot"
+FOOT = "AeroSim Lab   /   CPU spectator camera   /   Visual geometry follows the simulated field layout"
 
 
 def overview(out):
     env = FarmRobotEnv(task="row", image_mode="none", lidar=False, seed=0)
-    v = env.sim.render_view([-175.0, 95.0, -75.0], quat_zyx(0.0, 0.0, math.radians(-38)), 1600, 900, 75.0, -24.0, 900.0)
+    v = env.sim.render_view([-175.0, 95.0, -75.0], quat_zyx(0.0, 0.0, math.radians(-38)), 1600, 900, 75.0, -24.0, 900.0, cinematic=True)
     fig = plt.figure(figsize=(16, 9.4))
     ax = fig.add_axes([0, 0.04, 1, 0.88])
     ax.imshow(v["rgb"])
@@ -67,24 +67,25 @@ def robot_sensors(out):
     fig.suptitle(f"Ground robot sensors. GNSS here: {'RTK fixed' if obs['gnss_quality'][0] == 2 else 'float' if obs['gnss_quality'][0] == 1 else 'lost'} "
                  "under the corn canopy; wheel encoders read more than the true speed on soft soil",
                  fontsize=14, weight="bold")
-    fig.text(0.5, 0.01, FOOT, ha="center", color=DIM, fontsize=9)
+    fig.text(0.5, 0.01, "AeroSim Lab   /   Reference RGB, depth and lidar use the original crop boxes",
+             ha="center", color=DIM, fontsize=9)
     fig.savefig(out, dpi=100, bbox_inches="tight", facecolor=BG)
     plt.close(fig)
 
 
 def drones(out):
-    env = FarmDroneEnv(task="spray", privileged=("state",), seed=0)
+    env = FarmDroneEnv(task="spray", image_mode="none", privileged=("state",), seed=0)
     obs, info = env.reset(seed=3)
     for k in range(320):
         obs, r, te, tr, inf = env.step(np.array([0, 0, 0, 0.6 if k < 120 else 0.22, 1.0], np.float32))
     env.sim.teleport(0, [info["waypoints"][0][0] + 15, info["waypoints"][0][1], info["waypoints"][0][2]], yaw=0.0)
     env.sim.step(1)
-    v1 = env.sim.camera(0, width=640, height=480)
+    v1 = env.sim.camera(0, width=640, height=480, cinematic=True)
     sc = FarmDroneEnv(task="scout", seed=0)
     o2, i2 = sc.reset(seed=5)
     sc.sim.teleport(0, [i2["waypoints"][0][0] + 10, i2["waypoints"][0][1], i2["waypoints"][0][2] - 20], yaw=0.0)
     sc.sim.step(1)
-    v2 = sc.sim.camera(0, width=640, height=480, uptilt_deg=-60)
+    v2 = sc.sim.camera(0, width=640, height=480, uptilt_deg=-60, cinematic=True)
     fig, axes = plt.subplots(1, 2, figsize=(16, 6.4))
     axes[0].imshow(v1["rgb"]); axes[0].axis("off")
     axes[0].set_title(f"20 L spray drone {abs(info['waypoints'][0][2]) - 14.2:.1f} m over the corn, flying the rows "

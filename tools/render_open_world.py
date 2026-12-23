@@ -119,7 +119,7 @@ def vista_figure(sim, path):
     sim.set_mode(1, "position")
     sim.set_setpoint(1, position=[pos[0], pos[1], -alt])
     sim.teleport(1, [pos[0], pos[1], -alt], yaw=math.radians(45))
-    cam = sim.camera(1, width=1280, height=640, hfov_deg=75, max_depth=9000, uptilt_deg=-14)
+    cam = sim.camera(1, width=1280, height=640, hfov_deg=75, max_depth=9000, uptilt_deg=-14, cinematic=True)
     fig = plt.figure(figsize=(12.8, 6.9), facecolor=BG)
     ax = fig.add_axes([0, 0.06, 1, 0.88])
     ax.imshow(cam["rgb"])

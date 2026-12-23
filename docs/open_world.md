@@ -1,5 +1,9 @@
 # Open world
 
+The [Ridgeview lake circuit](autonomy_lab.md#ridgeview-circuit) connects a Python
+guidance adapter to the fixed-wing simulator. Its 3D replay includes a moving
+map, terrain clearance and an exportable flight log.
+
 `scenarios/general_open_world.json` puts the general (aerospace) mode in a 6 x 6 km
 valley, `arenas/open_world.json`, so multirotors and the fixed wing can fly long
 missions over real relief:
@@ -85,6 +89,14 @@ sim.camera(0, width=320, height=240, max_depth=2000)
 ```
 
 `tools/render_open_world.py` draws the map, a vista and onboard camera frames.
+
+## Your own drone
+
+Fly and train your own airframe here: describe it with a spec sheet, thrust-stand data, a
+URDF or a vehicle file (`tools/my_drone.py build ...`), then
+`OpenWorldNavEnv(vehicle=...)`, `aerosim.openworld.MissionEnv(vehicle=...)` or
+`tools/train_open_world.py dagger | ppo | eval | video --vehicle ...`. See
+[custom_drones.md](custom_drones.md).
 
 ## Unreal
 

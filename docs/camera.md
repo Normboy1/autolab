@@ -88,3 +88,54 @@ when moving; auto exposure settles to mid grey and runs out of gain in the dark;
 with gain; vignetting; distortion leaves the centre and bends the edges; a 2 degree tilt moves
 the view by f x tan(2 degrees); frame delay keeps order, latency and drop rate; and the race
 env reports the real image age.
+
+## Spectator rendering
+
+The headless C++ engine can shade the same camera rays in two ways. The default RGB
+image uses the reference materials that feed training and detector evaluation. Set
+`cinematic=True` for the spectator view. Both paths return the same depth, segmentation
+and camera pose. Rendering does not advance the simulation clock.
+
+```python
+import aerosim
+
+sim = aerosim.Simulation()
+sim.load_scenario("scenarios/racing_aigp_vq.json")
+onboard = sim.camera(0, width=960, height=540, cinematic=True)
+trackside = sim.render_view([-46.5, -20.5, -2.15], [1, 0, 0, 0],
+                            width=960, height=540, cinematic=True)
+```
+
+| View | Default | How to switch |
+|---|---|---|
+| `sim.camera()`, `sim.render_view()`, car and robot cameras | Reference RGB | Pass `cinematic=True` |
+| Gymnasium `reset()` and `step()` observations | Reference RGB with the configured camera model | Call `env.render()` separately to watch |
+| Race, navigation and farm `env.render()` | Fresh spectator frame at the current pose | Pass `cinematic=False` to read the cached sensor frame, which may be delayed or disabled |
+| City `env.render()` | Offset chase camera | Choose a [view](driving.md#watching-a-drive). With no explicit view, `cinematic=False` returns the original high chase. |
+| Headless frame export | Reference RGB | Add `--cinematic` alongside `--camera-every` and `--out` |
+| `tools/race_video.py` | Cinematic FPV and telemetry | Use `--reference` for reference RGB. A detector overlay automatically uses reference lighting. |
+
+The racing halls use reflective floors, emissive rails, cladding and striped posts.
+Outdoors, the sun and cloud cover drive sky colour, shadows and haze. The lake reflects
+the sky and city pavement reflects lights in wet weather.
+
+In the city and on the farm, a CPU rasterizer draws 3D details at the positions of
+the simulated objects. A depth test combines those surfaces with the original camera
+rays. A local shadow map covers nearby foliage, traffic and scenery. More distant
+shadows and reflections can still show the simplified boxes. This extra work takes
+CPU time and memory per frame. The Unreal frontend has its own renderer.
+
+**Use reference RGB for pixel-aligned training data.** A visual detail such as a
+wheel or leaf can differ from the shape recorded by depth and segmentation. A
+spectator frame also bypasses sensor noise and frame delay.
+
+To generate a gallery after building the extension, run the following command from
+the project root with OpenCV installed.
+
+```bash
+PYTHONPATH=python python tools/render_environments.py --compare --width 1600
+```
+
+Open `previews/environments/index.html` in a browser. City includes chase, front and
+daylight views. Farm includes aerial, row robot, orchard, spray drone and farmstead views.
+The slider accepts mouse, touch and keyboard input. Keep the 20 PNGs alongside the HTML file.

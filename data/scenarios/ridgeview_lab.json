@@ -1,0 +1,29 @@
+{
+  "name": "Ridgeview fixed-wing lake circuit",
+  "mode": "general",
+  "physics_rate": 500,
+  "log_rate": 20,
+  "seed": 21,
+  "geo": {"lat": 40.0, "lon": -83.0, "alt": 250.0},
+  "environment": "arenas/open_world.json",
+  "weather": {"preset": "breezy"},
+  "vehicles": [{
+    "config": "vehicles/aerosonde.json",
+    "name": "ridgeview_survey",
+    "position": [-1950, 1660, 0],
+    "airborne": true,
+    "altitude_agl": 150,
+    "velocity": [25, 0, 0],
+    "mode": "autopilot",
+    "setpoint": {"altitude": 185, "airspeed": 25, "heading_deg": 0},
+    "camera": {"max_depth": 4000, "hfov_deg": 88, "uptilt_deg": -12},
+    "mission": {
+      "altitude": "agl", "min_agl": 105, "speed": 25, "loop": true,
+      "waypoints": [
+        [-650, 1660, 165], [250, 1420, 175], [1080, 940, 192], [1350, -240, 170],
+        [450, -950, 165], [-900, -900, 190], [-1790, -150, 180], [-2090, 1170, 165],
+        [-1950, 1660, 150]
+      ]
+    }
+  }]
+}

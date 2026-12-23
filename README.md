@@ -1,18 +1,24 @@
 # AeroSim Lab
 
-A personal aerospace simulation laboratory with an integrated drone racing
-environment: **one repository, one shared C++20 simulation engine, two modes.**
+A simulation lab for flight, drone racing, city driving and agricultural robots.
+All four environments share a C++20 simulation engine.
 
 * **General aerospace**: fixed-wing and multirotor aircraft at an outdoor airfield,
   configurable weather, onboard sensors, telemetry, recording and replay.
 * **Drone racing**: an indoor arena inspired by AI Grand Prix and A2RL venues,
   illuminated gates, a 3D circuit with a tunnel, split-S and banked turns, ordered
   checkpoint validation, lap timing, collision detection and race statistics.
+* **City driving** with generated street networks, traffic, cameras, lidar and a
+  [paired braking experiment](docs/autonomy_lab.md#city-braking).
+* **Agricultural robotics** with a [field robot, orchards and crop rows](docs/farm.md).
 
 The engine (`core/`) has no dependency on Unreal, a GPU or CUDA. It runs headless
 (`aerosim-headless`), from Python (`import aerosim`), and inside the Unreal Engine 5
 application (`unreal/AeroSimLab`). Inspired by publicly demonstrated simulators; it
 contains no proprietary code and no combat features.
+
+**New here?** The [engineering guide](docs/guide.md) covers the design decisions,
+measured results, what is and isn't verified yet, and how to reproduce each result.
 
 | Part | State |
 |---|---|
@@ -26,6 +32,17 @@ contains no proprietary code and no combat features.
 | Run scoring: gate margins and sequence, path tracking, estimator error, freezes, latency, strikes, repeat-run aggregates | built and tested in the lab ([docs/scoring.md](docs/scoring.md)) |
 | Autonomous driving: generated city with lanes, signals, traffic and pedestrians; two Gymnasium envs, lidar + camera and camera only; car with tyre slip; road paint and moving objects in the engine | built and tested in the lab; road paint and moving objects not drawn in Unreal yet ([docs/driving.md](docs/driving.md)) |
 | AI Grand Prix match-up: published camera, gates, MAVLink + video protocol, Gymnasium training envs (race + open world), reference camera-only flyer | built and tested in the lab; not tried against the official sim ([docs/aigp.md](docs/aigp.md)) |
+
+## City braking and Ridgeview flight
+
+| [Compare two braking planners](docs/autonomy_lab.md#city-braking) | [Fly the lake circuit with a Python adapter](docs/autonomy_lab.md#ridgeview-circuit) |
+|---|---|
+| ![Crossing forecast, camera and speed traces](docs/city-braking.jpg) | ![Flight path, 3D replay and terrain clearance](docs/ridgeview-flight.jpg) |
+
+Across 160 paired straight-road encounters, the predictive planner finished 159
+with zero contacts. The reactive planner finished 126 with 26 contacts.
+Replay the predictive timeout, inspect the [trial data](docs/braking-trials.csv),
+or [build the offline viewer](docs/autonomy_lab.md#reproduce-the-replay).
 
 ## Quick start (core, tests, Python)
 
@@ -48,6 +65,27 @@ PYTHONPATH=python python tools/render_open_world.py --out previews
 
 Windows (Developer PowerShell): the same commands; the binaries land in
 `build/release/apps/headless/Release/`.
+
+## Spectator graphics
+
+![Onboard race camera and instruments during a VQ2 run](docs/vq2-spectator.jpg)
+
+The CPU renderer has cinematic views for racing, Ridgeview, [city driving](docs/driving.md#watching-a-drive)
+and the [farm](docs/farm.md#watching-a-field-run).
+
+| Wet city streets | Under the corn canopy |
+|---|---|
+| ![Chase camera in traffic](docs/city-spectator.jpg) | ![Robot between corn rows](docs/rows-spectator.jpg) |
+
+After building the Python module, install OpenCV and render the comparison gallery.
+
+```bash
+PYTHONPATH=python python tools/render_environments.py --compare
+```
+
+Open `previews/environments/index.html` and drag the divider to compare the same camera
+pose in both modes. [Rendering options](docs/camera.md#spectator-rendering) cover Python,
+the headless executable, race video and the training camera.
 
 ## Repository
 

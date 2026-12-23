@@ -261,6 +261,8 @@ class Traffic:
             dv = a.v - v_lead
             s_star = s0 + a.v * T + a.v * dv / (2 * math.sqrt(amax * b))
             acc = amax * (1 - (a.v / max(a.v0, 0.1)) ** 4 - (s_star / max(gap, 0.1)) ** 2)
+            if a.v0 == 0.0:  # scripted lead braking continues to a full stop
+                acc = -7.5
             if gap < 0.3:
                 acc = -8.0
             acc = float(np.clip(acc, -8.0, amax))

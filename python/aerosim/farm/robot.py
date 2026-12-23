@@ -215,10 +215,10 @@ class GroundRobot:
         return None, crop
 
     # ---------------------------------------------------------------- sensors
-    def camera(self, width=320, height=240):
+    def camera(self, width=320, height=240, *, cinematic=False):
         s = self.spec
         return self.sim.render_view(self.position.tolist(), self.quaternion, width, height, s.camera_hfov,
-                                    s.camera_tilt_deg, 120.0, list(s.camera_mount))
+                                    s.camera_tilt_deg, 120.0, list(s.camera_mount), cinematic=cinematic)
 
     def lidar(self, fov_deg=270.0, step_deg=0.5, max_range=20.0, noise=0.01):
         """2D scanning lidar in the body's x-y plane (tilts with the body). Returns ranges, angles."""

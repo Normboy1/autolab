@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>AeroSim Lab · Autonomy review</title>
+<style>/* CSS */</style>
+<!-- THREE_LICENSE -->
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="logo"><svg viewBox="0 0 44 38" aria-hidden="true"><path d="M1 3h42L22 36l-6-9L29 10H6zM9 15h11l-6 8z"/></svg>AEROSIM <i>LAB</i></div>
+    <nav><a href="#city">City driving</a><a href="#ridge">Ridgeview flight</a></nav>
+    <div class="stamp"><b></b> SIMULATION REPLAY</div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading">
+    <div><div class="eyebrow" id="category"></div><h1 id="title"></h1></div>
+    <div class="controls" id="cityControls">
+      <select aria-label="Scenario" id="scenario">
+        <option value="crossing">Pedestrian crossing</option>
+        <option value="braking">Lead car brakes</option>
+        <option value="waiting">Pedestrian waiting</option>
+        <option value="clear">Clear lane</option>
+      </select>
+      <div class="tabs" id="policy"><button data-id="reactive">Reactive</button><button data-id="predictive">Predictive</button></div>
+    </div>
+    <div class="controls" id="flightControls" hidden>
+      <div class="tabs" id="view"><button data-id="chase">Chase</button><button data-id="wing">Wing</button><button data-id="map">Overhead</button></div>
+    </div>
+  </div>
+  <div class="console">
+    <div class="deck">
+      <section id="screen" aria-label="Simulated camera view">
+        <img id="camera" alt="City street recorded from the simulator">
+        <canvas id="sky" hidden aria-label="3D Ridgeview flight. Drag to orbit or scroll to zoom."></canvas>
+        <div id="unsupported" hidden>WebGL 2 is unavailable. Use the route map and timeline to inspect the flight.</div>
+        <div class="topline"><span id="feed"></span><span id="clock"></span></div>
+        <div class="bottomline"><div><strong id="speed"></strong><span id="unit"></span></div><span id="decision"></span></div>
+      </section>
+      <aside>
+        <div class="panelhead"><span id="sensor"></span><span id="rate"></span></div>
+        <div id="mapPanel"><canvas id="map"></canvas></div>
+        <div class="key" id="legend"></div>
+        <div class="readings" id="readings"></div>
+      </aside>
+    </div>
+    <div class="transport">
+      <button id="play" aria-label="Play"></button>
+      <button id="restart" aria-label="Restart" title="Restart">↺</button>
+      <span id="elapsed"></span>
+      <input id="scrub" type="range" step="0.01" min="0" value="0" aria-label="Replay time">
+      <span id="duration"></span>
+      <select id="speedFactor" aria-label="Playback rate"></select>
+    </div>
+    <div class="graphhead"><span id="chartTitle"></span><div class="key" id="chartKey"></div></div>
+    <canvas id="graph" aria-label="Time series, select a time to seek"></canvas>
+  </div>
+  <p id="caption"></p>
+  <section id="cityReport">
+    <div class="reporthead">
+      <div><h2>Paired braking trials</h2><p id="study"></p></div>
+      <div class="controls"><button id="review" hidden></button><select id="conditions" aria-label="Conditions"><option value="all">All conditions</option><option value="dry">Dry road</option><option value="wet">Wet road</option></select><button id="export">Export CSV ↓</button></div>
+    </div>
+    <div class="tablebox"><table><thead><tr><th>Scenario</th><th>Planner</th><th>Completed</th><th>Contacts</th><th>Timeouts</th><th>Median P95 jerk</th></tr></thead><tbody id="results"></tbody></table></div>
+    <details><summary id="failed"></summary><div class="tablebox"><table><thead><tr><th>City seed</th><th>Scenario</th><th>Road</th><th>Planner</th><th>Outcome</th><th>Clearance</th></tr></thead><tbody id="failures"></tbody></table></div></details>
+    <p class="notes">Both planners control braking on a single straight lane. The predictive variant estimates crossing motion and allows for lead-car braking. The only inputs are simulated bumper lidar, wheel speed and a cruise setting. The rendered camera is for review. Dotted vertical lines mark the first brake requests. A trial must clear the encounter or stop behind the lead car within eight seconds. Jerk uses a 250 ms smoothing window and excludes collision impulses. The results describe these synthetic cases only.</p>
+  </section>
+  <section id="flightReport" hidden>
+    <div class="reporthead"><div><h2>Flight adapter</h2><p id="adapter"></p></div><button id="log">Export flight log ↓</button></div>
+    <div class="summary" id="summary"></div>
+    <p class="notes">An original unarmed, Fury-inspired visual flies the measured Aerosonde trajectory. The visual model has no effect on dynamics. This offline lab uses a local adapter with simulated telemetry. It includes no Shield AI Hivemind SDK or validated Anduril aircraft model. The native mission pilot supplies the setpoint if an adapter response is invalid.</p>
+    <details id="faults" hidden><summary>Adapter errors</summary><pre id="faultLog"></pre></details>
+  </section>
+  <footer>AEROSIM LAB &nbsp; / &nbsp; LOCAL SIMULATION &nbsp; · &nbsp; SI UNITS</footer>
+</main>
+<script id="cityData" type="application/json">CITY_DATA</script>
+<script id="flightData" type="application/json">FLIGHT_DATA</script>
+<script type="module">
+/* RENDER */
+/* PLAYER */
+</script>
+</body></html>

@@ -228,7 +228,6 @@ class CityDrivingEnv(_Base):
             m.reset()
         self._ego_objects()
         self.car.ego_ids = {self.sim.dynamic_object_id(h) for h in self.ego_handles}
-        self.car.wet = (1.0 if weather == "rain" else 0.0) if self.randomize else 0.0
         if self.randomize:
             self.car.spec = CarSpec(mu=float(rng.uniform(0.85, 1.0)))
         # route and start
@@ -237,6 +236,8 @@ class CityDrivingEnv(_Base):
         self._route_info()
         p, yaw = self.route.at(4.0)
         self.car.reset(p[0], p[1], yaw, speed=0.0)
+        # reset() clears the tyre wetness along with the previous motion.
+        self.car.wet = float(self.randomize and weather == "rain")
         self._pose_ego()
         self.traffic = Traffic(self.sim, self.city, rng, self.n_cars, self.n_peds, ego=self.car)
         self.scenario = {}
@@ -301,11 +302,8 @@ class CityDrivingEnv(_Base):
                 sc["done"] = True
         if self.task == "lead_brake" and "lead" in sc and self.t >= sc["brake_at"]:
             lead = sc["lead"]
-            lead.v0 = 0.0                                   # IDM then brakes; force it hard for 2 s
-            if self.t < sc["brake_at"] + 2.0:
-                lead.v = max(0.0, lead.v - 7.5 * self.dt)
-            elif self.t > sc["brake_at"] + 5.0:
-                lead.v0 = sc.setdefault("v0", 11.0)          # and drives on after a few seconds
+            # Traffic.update integrates the velocity once, including the stop and hold.
+            lead.v0 = 0.0 if self.t < sc["brake_at"] + 5.0 else sc["v0"]
 
     # ------------------------------------------------------------------ sensing
     def _sense(self, cameras, lidar):
@@ -471,13 +469,25 @@ class CityDrivingEnv(_Base):
                 "speeding_s": round(self.speeding_s, 2), "city_seed": self.city.seed, "task": self.task}
 
     # ------------------------------------------------------------------ rendering
-    def render(self, width=640, height=360):
-        """Chase view from behind and above the car (for people, not for the policy)."""
-        c = self.car
-        back = np.array([c.n, c.e]) - 9.0 * np.array([math.cos(c.yaw), math.sin(c.yaw)])
+    def render(self, width=640, height=360, *, cinematic=True, view=None):
+        """Spectator chase, original high chase, or a named car camera at the current pose."""
         from .car import yaw_quat
-        img = self.sim.render_view([float(back[0]), float(back[1]), 0.0], yaw_quat(c.yaw), width, height, 80.0, -14.0, 300.0,
-                                   [0.0, 0.0, -4.2])
+
+        c = self.car
+        if view is None:
+            view = "chase" if cinematic else "high"
+        if view in c.spec.sensors:
+            return c.camera(view, width, height, cinematic=cinematic)["rgb"]
+        if view == "chase":
+            back, side, up, angle, tilt, fov = 7.65, -1.96, 2.31, 10.8, -7.1, 70.0
+        elif view == "high":
+            back, side, up, angle, tilt, fov = 9.0, 0.0, 4.2, 0.0, -14.0, 80.0
+        else:
+            raise ValueError(f"Unknown camera {view!r}. Choose chase, high or one of {tuple(c.spec.sensors)}")
+        north = c.n - back * math.cos(c.yaw) - side * math.sin(c.yaw)
+        east = c.e - back * math.sin(c.yaw) + side * math.cos(c.yaw)
+        img = self.sim.render_view([north, east, 0.0], yaw_quat(c.yaw + math.radians(angle)), width, height,
+                                   fov, tilt, 300.0, [0.0, 0.0, -up], cinematic=cinematic)
         return np.asarray(img["rgb"], np.uint8)
 
     def close(self):

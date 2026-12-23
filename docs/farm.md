@@ -24,10 +24,19 @@ product or farm), **class estimate** (a guess for a kind of machine) or
 `data/farm/farm_layout.json` lists every lane, row, tree, weed and rock, for
 building tasks and rewards.
 
-Limits: plants are boxes, so a corn row is a wall of stalks with a ceiling of
-leaves, not individual plants, and leaves do not move. Rendering is the lab's
-CPU ray-caster (flat shading, no shadows or textures); the Unreal app has not
-been set up for the farm yet.
+## Watching a field run
+
+![Ground robot travelling under the corn canopy](rows-spectator.jpg)
+
+Call `env.render()` after a reset or step to see the current robot or drone view.
+For a larger frame, use `env.robot.camera(960, 540, cinematic=True)["rgb"]` on a robot
+or `env.sim.camera(0, width=960, height=540, cinematic=True)["rgb"]` on a drone.
+
+The [spectator renderer](camera.md#spectator-rendering) grows corn and soy plants along
+the planted segments. It adds orchard branches, fruit, grass, machinery, barn roofs and
+round grain bins. Plants are static and simplify with distance. Physics, lidar, depth,
+segmentation and policy observations use the original boxes. A visible gap between
+stalks may still count as crop contact. The Unreal app has no farm-specific renderer.
 
 ## Ground robot (`aerosim.farm.robot`)
 

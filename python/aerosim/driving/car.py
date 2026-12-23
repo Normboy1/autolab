@@ -239,14 +239,14 @@ class Car:
         return any(x in (PAINT["sidewalk"], PAINT["park"], -1) for x in k)
 
     # ------------------------------------------------------------------ sensors
-    def camera(self, name="front", width=320, height=240, max_depth=150.0):
+    def camera(self, name="front", width=320, height=240, max_depth=150.0, *, cinematic=False):
         mount, yaw_off, tilt, hfov = self.spec.sensors[name]
         y = math.radians(yaw_off)
         # render_view has no camera yaw: turn the body frame instead and express the mount in it
         c, s_ = math.cos(y), math.sin(y)
         m = (c * mount[0] + s_ * mount[1], -s_ * mount[0] + c * mount[1], mount[2])
         return self.sim.render_view([self.n, self.e, 0.0], yaw_quat(self.yaw + y), width, height, hfov, tilt, max_depth,
-                                    [float(v) for v in m])
+                                    [float(v) for v in m], cinematic=cinematic)
 
     def lidar(self, spec=None, intensity_of=None):
         """One full turn ending now. Returns dict: points (N, 4: x, y, z, intensity) in the sensor frame

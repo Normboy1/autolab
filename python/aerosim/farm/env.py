@@ -280,7 +280,10 @@ class FarmRobotEnv(_Base):
                                                               self.robot.roll, self.robot.pitch, self.robot.yaw]}
         return obs, float(reward), bool(terminated), bool(truncated), info
 
-    def render(self):
+    def render(self, *, cinematic=True):
+        """Render a fresh spectator frame, or return the cached sensor image with cinematic=False."""
+        if cinematic:
+            return self.robot.camera(*self.image_size, cinematic=True)["rgb"]
         return None if self._img is None else np.asarray(self._img["rgb"], np.uint8)
 
     def close(self):
@@ -453,7 +456,10 @@ class FarmDroneEnv(_Base):
                 "sprayed_m": self.sprayed_m, "true_state": st}
         return self._obs(st), float(reward), bool(terminated), bool(truncated), info
 
-    def render(self):
+    def render(self, *, cinematic=True):
+        """Render a fresh spectator frame, or return the cached sensor image with cinematic=False."""
+        if cinematic:
+            return self.sim.camera(0, cinematic=True)["rgb"]
         return None if self._img is None else np.asarray(self._img["rgb"], np.uint8)
 
     def close(self):
