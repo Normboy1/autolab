@@ -14,3 +14,9 @@ unreal/AeroSimLab/Plugins/*/Binaries/
 unreal/AeroSimLab/Plugins/*/Intermediate/
 unreal/AeroSimLab/.vs/
 unreal/AeroSimLab/*.sln
+
+# downloaded model weights
+*.pt
+# meshes derived from a purchased model pack: keep local, never publish
+data/vehicles/stork_cad/stork_render.npz
+data/vehicles/stork_vtol_cad/stork_vtol_render.npz

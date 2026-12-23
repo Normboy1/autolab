@@ -1,0 +1,8 @@
+# Example: a drone from a URDF (mass, inertia, rotor layout and motor model from the file),
+# plus what the URDF does not say (prop size, battery, camera).
+# Build:  python tools/my_drone.py build data/vehicles/examples/urdf_quad.yaml
+name: urdf_quad
+urdf: urdf_quad.urdf
+prop: {diameter_in: 10, pitch_in: 4.5}
+battery: {cells: 4, capacity_mah: 5000}
+camera: {width: 640, height: 480, hfov_deg: 90, uptilt_deg: 0, max_depth: 1500}

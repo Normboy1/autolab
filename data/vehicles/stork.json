@@ -1,0 +1,121 @@
+{
+  "type": "fixed_wing",
+  "name": "stork",
+  "description": "Flightory Stork: assembled from the owner's STL/STEP pack (tools/cad/stork_uav.py). Geometry and airfoil measured from the parts, printed-part masses from area/volume (Bambu PLA Aero, foamed), electronics after the wiring diagram, aero from AeroSandbox about the CG.",
+  "mass": 1.9935,
+  "inertia": [
+    [
+      0.07473,
+      0.0,
+      -0.00915
+    ],
+    [
+      0.0,
+      0.1487,
+      0.0
+    ],
+    [
+      -0.00915,
+      0.0,
+      0.21869
+    ]
+  ],
+  "geometry": {
+    "S": 0.27954,
+    "b": 1.6201,
+    "c": 0.18064,
+    "e": 0.7381
+  },
+  "aero": {
+    "CL0": 0.39114,
+    "CLa": 5.21533,
+    "CLq": 30.27944,
+    "CLde": 0.81363,
+    "CD0": 0.03324,
+    "CDa": 0.0,
+    "CDq": 0.0,
+    "CDde": 0.0,
+    "CDp": 0.03324,
+    "Cm0": -0.0576,
+    "Cma": -0.77309,
+    "Cmq": -12.57171,
+    "Cmde": -2.33818,
+    "CY0": 0.0,
+    "CYb": -0.22956,
+    "CYp": -0.03496,
+    "CYr": 0.22456,
+    "CYda": 0.00101,
+    "CYdr": 0.60296,
+    "Cl0": 0.0,
+    "Clb": -0.05653,
+    "Clp": -0.5098,
+    "Clr": 0.10476,
+    "Clda": 0.18503,
+    "Cldr": 0.10823,
+    "Cn0": 0.0,
+    "Cnb": 0.02465,
+    "Cnp": -0.02373,
+    "Cnr": -0.07001,
+    "Cnda": 0.00249,
+    "Cndr": -0.19187,
+    "stall_M": 50.0,
+    "stall_alpha0": 0.24435
+  },
+  "max_deflection_deg": 20.0,
+  "propulsion": {
+    "S_prop": 0.05067,
+    "C_prop": 0.8607,
+    "k_motor": 26.67,
+    "motor": {
+      "max_speed": 1099.6,
+      "tau_up": 0.05
+    }
+  },
+  "battery": {
+    "cells": 4,
+    "capacity_mah": 13500,
+    "internal_resistance": 0.03,
+    "avionics_power": 4.0
+  },
+  "contact": {
+    "radius": 0.061,
+    "crash_vertical_speed": 2.0,
+    "crash_tilt_deg": 35,
+    "ground_friction": 0.45,
+    "max_ground_pitch_deg": 15
+  },
+  "gains": {
+    "trim_throttle": 0.737,
+    "trim_elevator": -0.0849
+  },
+  "visual": {
+    "render": "stork_cad/stork_render.npz",
+    "tail": "v-tail",
+    "launch": "hand"
+  },
+  "design": {
+    "cruise_speed": 16.0,
+    "stall_speed": 9.29,
+    "static_margin": 0.1555,
+    "cg_from_nose_m": 0.388,
+    "neutral_point_from_nose_m": 0.4161,
+    "battery_z_assembly_mm": -147.5,
+    "nose_ballast_g": 0.0,
+    "cg_behind_root_le_mm": 47.0,
+    "manual_cg_behind_root_le_mm": 47.0,
+    "trim": {
+      "V": 16.0,
+      "CL": 0.4462,
+      "alpha_deg": 0.8694,
+      "elevator_deg": -1.699,
+      "elevator_cmd": -0.0849,
+      "drag_N": 1.902,
+      "LD": 10.2816,
+      "throttle": 0.7372
+    },
+    "LD_max": 13.18,
+    "CL_max": 1.323,
+    "airfoil_thickness": 0.0977,
+    "measured_span_m": 1.62
+  }
+}

@@ -1,0 +1,95 @@
+{
+ "type": "multirotor",
+ "name": "stork_vtol_hover",
+ "description": "Flightory Stork VTOL on its four lift rotors (hover/transition model); wing-borne flight is stork_vtol.json",
+ "mass": 2.336,
+ "inertia": [
+  0.09538,
+  0.17479,
+  0.26445
+ ],
+ "arm_length": 0.3836,
+ "rotors": [
+  {
+   "position": [
+    0.2767,
+    0.2601,
+    -0.0585
+   ],
+   "spin": 1
+  },
+  {
+   "position": [
+    -0.2873,
+    -0.2599,
+    -0.0585
+   ],
+   "spin": 1
+  },
+  {
+   "position": [
+    0.2767,
+    -0.2599,
+    -0.0585
+   ],
+   "spin": -1
+  },
+  {
+   "position": [
+    -0.2873,
+    0.2601,
+    -0.0585
+   ],
+   "spin": -1
+  }
+ ],
+ "motor": {
+  "max_speed": 1948.38,
+  "tau_up": 0.0276,
+  "tau_down": 0.0386
+ },
+ "prop": {
+  "model": "ideal",
+  "diameter": 0.1778,
+  "max_thrust": 11.772,
+  "torque_ratio": 0.00877
+ },
+ "drag_linear": [
+  0.05,
+  0.1,
+  0.35
+ ],
+ "drag_quadratic": 0.0135,
+ "angular_damping": 0.00859,
+ "ground_effect": {
+  "enabled": true,
+  "model": "cheeseman_bennett",
+  "gear_height": 0.14589607442004016
+ },
+ "battery": {
+  "cells": 4,
+  "capacity_mah": 13500.0,
+  "internal_resistance": 0.0178,
+  "avionics_power": 4.0
+ },
+ "contact": {
+  "radius": 0.134,
+  "crash_vertical_speed": 2.5,
+  "crash_tilt_deg": 40,
+  "ground_friction": 0.45,
+  "max_ground_pitch_deg": 15
+ },
+ "gains": {
+  "max_tilt_deg": 25.0,
+  "max_speed": 14.0
+ },
+ "source": {
+  "rotors": "spec",
+  "thrust": "spec (max thrust)",
+  "inertia": "spec"
+ },
+ "estimated": [
+  "motor time constant 28 ms up / 39 ms down",
+  "drag 0.302 N/(m/s) linear, 0.0656 N/(m/s)^2 quadratic (from the span)"
+ ]
+}
