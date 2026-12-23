@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<robot name="inspection_gate">
+  <material name="frame"><color rgba="0.95 0.45 0.1 1"/></material>
+  <link name="base">
+    <visual><origin xyz="0 -2.5 3"/><geometry><box size="0.3 0.3 6"/></geometry><material name="frame"/></visual>
+    <visual><origin xyz="0 2.5 3"/><geometry><box size="0.3 0.3 6"/></geometry><material name="frame"/></visual>
+    <visual><origin xyz="0 0 6"/><geometry><box size="0.3 5.3 0.3"/></geometry><material name="frame"/></visual>
+  </link>
+</robot>

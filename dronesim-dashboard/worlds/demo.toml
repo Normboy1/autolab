@@ -1,0 +1,60 @@
+# Demo world: three X500s on pads, a building, a radio tower and an inspection gate.
+# Run:  flightsim world worlds/demo.toml      then open http://127.0.0.1:8080
+#
+# Coordinates: pos = [north, east, altitude] metres from home; yaw_deg clockwise from north.
+
+[world]
+name = "demo"
+seed = 1
+speed = 1.0
+model_dirs = ["../models"]          # URDFs/meshes may only be loaded from here
+# fsw = "cmd:./build/my_autopilot --sitl"   # default flight software (reference FSW if omitted)
+
+[environment]
+wind = [2.0, 1.0, 0.0]              # m/s, NED
+turbulence = 0.4
+
+[[vehicle]]
+name = "alpha"
+model = "x500/x500.urdf"
+pos = [0, 0, 0]
+
+[[vehicle]]
+name = "bravo"
+model = "x500/x500.urdf"
+pos = [0, 6, 0]
+
+[[vehicle]]
+name = "charlie"
+model = "x500/x500.urdf"
+pos = [0, -6, 0]
+yaw_deg = 90
+
+[[model]]
+path = "scenery/landing_pad.urdf"
+name = "pad_alpha"
+pos = [0, 0, 0]
+
+[[model]]
+path = "scenery/landing_pad.urdf"
+name = "pad_bravo"
+pos = [0, 6, 0]
+
+[[model]]
+path = "scenery/landing_pad.urdf"
+name = "pad_charlie"
+pos = [0, -6, 0]
+
+[[model]]
+path = "scenery/building.urdf"
+pos = [45, 25, 0]
+yaw_deg = 20
+
+[[model]]
+path = "scenery/radio_tower.urdf"
+pos = [-30, 40, 0]
+
+[[model]]
+path = "scenery/inspection_gate.urdf"
+pos = [25, -10, 0]
+yaw_deg = 0

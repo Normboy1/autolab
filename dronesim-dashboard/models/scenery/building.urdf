@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<robot name="building">
+  <material name="wall"><color rgba="0.55 0.57 0.6 1"/></material>
+  <material name="glass"><color rgba="0.25 0.38 0.5 1"/></material>
+  <material name="roof"><color rgba="0.3 0.31 0.33 1"/></material>
+  <link name="base">
+    <visual><origin xyz="0 0 9"/><geometry><box size="16 12 18"/></geometry><material name="wall"/></visual>
+    <visual><origin xyz="8.02 0 9"/><geometry><box size="0.05 10 15"/></geometry><material name="glass"/></visual>
+    <visual><origin xyz="-8.02 0 9"/><geometry><box size="0.05 10 15"/></geometry><material name="glass"/></visual>
+    <visual><origin xyz="3 2 18.75"/><geometry><box size="4 3 1.5"/></geometry><material name="roof"/></visual>
+    <visual><origin xyz="-4 -3 19"/><geometry><cylinder radius="0.15" length="2"/></geometry><material name="roof"/></visual>
+  </link>
+</robot>

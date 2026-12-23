@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<robot name="landing_pad">
+  <material name="pad"><color rgba="0.16 0.17 0.19 1"/></material>
+  <material name="mark"><color rgba="0.95 0.78 0.15 1"/></material>
+  <link name="base">
+    <visual><origin xyz="0 0 0.01"/><geometry><cylinder radius="1.5" length="0.02"/></geometry><material name="pad"/></visual>
+    <visual><origin xyz="0 0.35 0.022"/><geometry><box size="1.2 0.15 0.005"/></geometry><material name="mark"/></visual>
+    <visual><origin xyz="0 -0.35 0.022"/><geometry><box size="1.2 0.15 0.005"/></geometry><material name="mark"/></visual>
+    <visual><origin xyz="0 0 0.022"/><geometry><box size="0.15 0.7 0.005"/></geometry><material name="mark"/></visual>
+  </link>
+</robot>
