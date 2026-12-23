@@ -4,7 +4,9 @@
 Starts the lab's AIGP server (a separate process: MAVLink 2 on UDP 14550, JPEG video on
 UDP 5600) and runs the policy as the team client. The policy gets only what crosses the
 wire: ATTITUDE, HIGHRES_IMU and camera frames. Position and velocity come from the
-camera + IMU gate-map estimator; it sends SET_ATTITUDE_TARGET (CTBR) at 100 Hz.
+camera + IMU gate-map estimator; it sends SET_ATTITUDE_TARGET (attitude or CTBR, per the policy) at 100 Hz.
+
+    ... runs/my_ppo --detector models/gates-pose.onnx    your own policy and YOLO detector
 
     PYTHONPATH=python AEROSIM_DATA=data .venv/bin/python tools/race_mavlink.py runs/race_ppo/best
     ... --server-only / --client-only   to run the two halves in separate terminals or machines
@@ -28,7 +30,10 @@ from train_race import TRACKS  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("policy", nargs="?", help="trained policy directory (model.zip + vecnormalize.pkl)")
+    ap.add_argument("policy", nargs="?", help="policy: a directory, a model (.zip .onnx .pt .ts) or a config "
+                    "(.json .yaml); see aerosim/aigp/policies.py; or controller:pid|lqr|mpc|<tuned best.json>")
+    ap.add_argument("--detector", default="classic", help="gate detector: classic, a YOLO .pt/.onnx, or a "
+                    "config (.json .yaml); see aerosim/aigp/detectors.py")
     ap.add_argument("--track", default="vq2", choices=TRACKS)
     ap.add_argument("--rate", type=float, default=0.25, help="server real-time factor")
     ap.add_argument("--max-wall", type=float, default=900.0)
@@ -39,12 +44,16 @@ def main():
         ap.error("policy directory required")
 
     from aerosim.aigp.client import AigpClient
-    from aerosim.aigp.rl import Policy, PolicyRacer
-    from aerosim.aigp.vision import GateDetector
+    from aerosim.aigp.detectors import load_detector
+    from aerosim.aigp.rl import PolicyRacer
 
     track_rel, scenario = TRACKS[a.track]
     track = json.load(open(os.path.join(ROOT, "data", track_rel)))
-    racer = PolicyRacer(track, Policy(a.policy), detector=GateDetector())
+    from aerosim.control.teacher import load_any
+    policy = load_any(a.policy, track)
+    detector = load_detector(a.detector)
+    print(policy.describe(), "\n" + detector.describe(), flush=True)
+    racer = PolicyRacer(track, policy, detector=detector)
     client = AigpClient(racer)                      # binds UDP 14550 (MAVLink) and 5600 (video) first
     server = None
     if not a.client_only:

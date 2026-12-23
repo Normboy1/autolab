@@ -1,4 +1,5 @@
-"""DAgger: distil the privileged expert (`race_expert.py`) into the PPO network.
+"""DAgger: distil the privileged expert (`race_expert.py`, or a tuned PID/LQR/MPC racing controller
+with --teacher) into the PPO network.
 
 The student sees exactly what the deployed policy sees: the 25-vector of `build_obs`, with
 estimator noise on position and velocity. The expert sees the true state. Each iteration flies
@@ -34,14 +35,18 @@ def _student_act(w, mean, var, x):
 
 def rollout(job):
     """One episode; returns (obs, expert labels, stats)."""
-    track, seed, beta, w, mean, var, segments, speed, clean = job
+    track, seed, beta, w, mean, var, segments, speed, clean, teacher = job
     rng = np.random.default_rng(seed + 777)
     env = make_env(track, seed, randomize=not clean, noise=not clean, segment_prob=segments)()
     o, _ = env.reset(seed=seed)
     laps = env.env.track.get("laps", 1)
+    if teacher:
+        from aerosim.control.teacher import ControllerTeacher
+        tc = ControllerTeacher(teacher, env.env.track)
+        tc.reset(env.raw)
     X, Y = [], []
     while True:
-        ae = expert_action(env.raw, laps, speed)
+        ae = tc.act(env.raw) if teacher else expert_action(env.raw, laps, speed)
         X.append(o)
         Y.append(ae)
         a = ae if (w is None or rng.random() < beta) else _student_act(w, mean, var, o)
@@ -65,6 +70,8 @@ def main():
     ap.add_argument("--speed", type=float, default=9.0, help="expert cruise speed, m/s")
     ap.add_argument("--segments", type=float, default=0.5)
     ap.add_argument("--eval-episodes", type=int, default=18)
+    ap.add_argument("--teacher", default="", help="a racing controller instead of race_expert: pid, lqr, mpc "
+                    "or a tools/tune_controllers.py best.json (flown on the engine's attitude loop)")
     args = ap.parse_args()
 
     import torch
@@ -97,7 +104,7 @@ def main():
     with ctx.Pool(args.workers) as pool:
         for it in range(args.iters):
             beta = 1.0 if it == 0 else 0.5 ** it
-            jobs = [(args.track, 1000 * it + e, beta, w, mean, var, args.segments, args.speed, False)
+            jobs = [(args.track, 1000 * it + e, beta, w, mean, var, args.segments, args.speed, False, args.teacher)
                     for e in range(args.episodes)]
             res = pool.map(rollout, jobs)
             Xi = np.concatenate([r[0] for r in res])
@@ -122,7 +129,7 @@ def main():
             w = weights()
 
             # evaluate the student alone (beta 0): clean seed 0 plus randomized, noisy starts
-            ev = pool.map(rollout, [(args.track, 50_000 + s, 0.0, w, mean, var, 0.0, args.speed, s == 0)
+            ev = pool.map(rollout, [(args.track, 50_000 + s, 0.0, w, mean, var, 0.0, args.speed, s == 0, args.teacher)
                                     for s in range(args.eval_episodes)])
             stats = [e[2] for e in ev]
             fin = [s["time"] for s in stats if s["finished"]]

@@ -68,10 +68,12 @@ class AigpRaceEnv(_Base):
 
     def __init__(self, track="random", scenario="scenarios/racing_aigp_vq.json", control="ctbr",
                  image_mode="rgb", privileged=(), control_hz=100.0, max_episode_s=60.0, randomize=True,
-                 reward_fn=default_reward, course_kwargs=None, camera=None, frame_delay=None, seed=None):
+                 reward_fn=default_reward, course_kwargs=None, camera=None, frame_delay=None, seed=None, vehicle=None):
         """
         track:        "random" (new course every reset, in the VQ hall), a track JSON path, or a dict
         scenario:     hall and vehicle; the Archer-like AIGP drone by default
+        vehicle:      fly your own drone instead of the scenario's: a name in data/vehicles, a vehicle
+                      file, a spec sheet, a URDF or a dict (see aerosim.vehicles, tools/my_drone.py)
         control:      "ctbr" (4 actions: roll/pitch/yaw rate, thrust) or "attitude" (5: quaternion, thrust)
         image_mode:   "rgb" (rendered, as the competition) or "none"
         privileged:   any of "state", "depth", "mask" to add priv_* observations
@@ -115,7 +117,17 @@ class AigpRaceEnv(_Base):
         self.course_kwargs = dict(avoid=VQ_PILLARS, **(course_kwargs or {}))
         self.rng = np.random.default_rng(seed)
         self.sim = aerosim.Simulation()
-        self.sim.load_scenario(scenario)
+        if vehicle is None:
+            self.sim.load_scenario(scenario)
+        else:
+            from aerosim.vehicles.resolve import scenario_with_vehicle
+            sc = scenario_with_vehicle(scenario, vehicle)
+            self.sim.load_scenario_json(json.dumps(sc))
+            v = sc["vehicles"][0]["vehicle"]
+            self._mass, self._n_motors = float(v["mass"]), len(v.get("rotors") or [0] * 4)
+        if vehicle is None:
+            self._mass, self._n_motors = spec.MASS, 4
+        self.vehicle = vehicle
         self.steps_per_action = max(1, int(round(self.control_dt / self.sim.dt)))
         self.frame_dt = 1.0 / spec.FRAME_RATE
         self.track = None
@@ -163,9 +175,9 @@ class AigpRaceEnv(_Base):
     def _randomize(self):
         r = self.rand
         if r["mass"]:
-            self.sim.set_mass_delta(0, float(self.rng.uniform(-r["mass"], r["mass"]) * spec.MASS))
+            self.sim.set_mass_delta(0, float(self.rng.uniform(-r["mass"], r["mass"]) * self._mass))
         if r["motor"]:
-            for m in range(4):
+            for m in range(self._n_motors):
                 self.sim.set_motor_efficiency(0, m, float(1.0 + self.rng.uniform(-r["motor"], r["motor"])))
         if r["start_xy"] or r["start_yaw_deg"]:
             st = self.track["start"]
@@ -300,7 +312,10 @@ class AigpRaceEnv(_Base):
         truncated = (self.sim.time - self.t0) >= self.max_episode_s
         return self._obs(st), reward, terminated, bool(truncated and not terminated), info
 
-    def render(self):
+    def render(self, *, cinematic=True):
+        """Render a fresh spectator frame, or return the cached sensor image with cinematic=False."""
+        if cinematic:
+            return self.sim.camera(0, cinematic=True)["rgb"]
         return None if self._img is None else np.asarray(self._img["rgb"], np.uint8)
 
     def close(self):
@@ -313,6 +328,8 @@ class OpenWorldNavEnv(_Base):
     Same control interface as AigpRaceEnv (CTBR or attitude + thrust, 100 Hz). The world
     (terrain, town, roads, forests, lakes, wind turbines, power lines) comes from
     data/arenas/open_world.json; weather and wind come from the preset.
+
+    vehicle: any drone aerosim.vehicles.load_vehicle takes (default the X500); see tools/my_drone.py.
 
     Observations: image (forward camera), imu, attitude, baro_alt, agl (downward
     rangefinder), goal (next waypoint, NED metres) and, unless gps=False, gps_pos
@@ -332,7 +349,9 @@ class OpenWorldNavEnv(_Base):
         self.n_wp, self.leg, self.agl, self.radius, self.area = n_waypoints, leg_m, agl_m, radius_m, area_m
         self.max_episode_s = max_episode_s
         self.rng = np.random.default_rng(seed)
-        veh = {"config": vehicle, "name": "agent", "position": [0, 0, 0], "mode": control if control == "ctbr"
+        from aerosim.vehicles import load_vehicle
+        self.vehicle = load_vehicle(vehicle)      # a name, vehicle file, spec sheet, URDF or dict
+        veh = {"vehicle": self.vehicle, "name": "agent", "position": [0, 0, 0], "mode": control if control == "ctbr"
                else "attitude_thrust", "camera": camera or {"width": 320, "height": 240, "hfov_deg": 90,
                                                             "uptilt_deg": 0, "max_depth": 1500}}
         sc = {"name": "open world training", "mode": "general", "physics_rate": 500, "seed": 1,
@@ -471,7 +490,10 @@ class OpenWorldNavEnv(_Base):
         self.k = k
         return o
 
-    def render(self):
+    def render(self, *, cinematic=True):
+        """Render a fresh spectator frame, or return the cached sensor image with cinematic=False."""
+        if cinematic:
+            return self.sim.camera(0, cinematic=True)["rgb"]
         return None if self._img is None else np.asarray(self._img["rgb"], np.uint8)
 
     def close(self):

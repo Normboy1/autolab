@@ -181,9 +181,15 @@ class PolicyRacer:
         self._advance(p)
         k = self.seq[min(self.i, len(self.seq) - 1)]
         k2 = gate_after(k, len(self.gates), self.laps)
+        self.log.append((t, *p, *v, k))
+        if hasattr(self.policy, "act"):              # policies.LoadedPolicy: any format / layout
+            from .policies import PolicyContext
+            ctx = PolicyContext(self.q, p, v, self.gyro, self.centers, self.axes, k, k2, self.policy.last_action)
+            a = self.policy.act(ctx)
+            self.last_a = a
+            return self.policy.command(a, self.q)
         a = self.policy(build_obs(self.q, p, v, self.gyro, self.centers, self.axes, k, k2, self.last_a))
         self.last_a = np.clip(a, -1, 1)
-        self.log.append((t, *p, *v, k))
         if self.control == "attitude":
             q_sp, thrust = action_to_attitude(self.last_a, self.q)
             return "attitude", q_sp, thrust
