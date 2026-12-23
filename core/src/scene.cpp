@@ -1,6 +1,9 @@
 #include "aerosim/scene.hpp"
 
+#include "cinematic.hpp"
+
 #include <algorithm>
+#include <optional>
 #include <cstdlib>
 #include <limits>
 #include <thread>
@@ -184,6 +187,8 @@ void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_
   const double f = 0.5 * cam.width / std::tan(0.5 * deg2rad(cam.hfov_deg));
   const double cx = 0.5 * cam.width, cy = 0.5 * cam.height;
 
+  std::optional<Cinematic> lighting;
+  if (cam.cinematic) lighting.emplace(scene, weather, f, cam, origin, cq);
   const bool indoor = weather.indoor;
   const Vec3 sun = indoor ? Vec3(0.2, 0.3, -1.0).normalized() : weather.sun_direction();
   const double sun_i = indoor ? 0.55 : weather.sun_intensity();
@@ -217,7 +222,7 @@ void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_
           const int gj = static_cast<int>(std::lround(clamp((h.point.y() + scene.terrain->half_size()) / scene.terrain->resolution(), 0.0, scene.terrain->samples() - 1.0)));
           base = Terrain::surface_color(h.surface, scene.terrain->grid_variant(gi, gj));
           base *= 0.9 + 0.2 * (0.5 + 0.5 * value_noise(17, h.point.x() / 3.0, h.point.y() / 3.0));
-          if (h.object == -4) {       // water: mix in the sky
+          if (h.object == -4 && !lighting) {  // water: mix in the sky
             const double el = clamp(-dir.z(), 0.0, 1.0);
             base = base * (0.55 + 0.45 * el) + sky_hor * 0.35 * (1.0 - el);
           }
@@ -230,15 +235,26 @@ void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_
           base = o.color;
           emit = o.emissive;
         }
-        const double lambert = std::max(0.0, h.normal.dot(sun));
-        col = base * (ambient + sun_i * lambert) + base * emit;
-        const double fogk = 1.0 - std::exp(-3.0 * h.t / vis);
-        col = col * (1.0 - fogk) + fog * fogk;
+        if (lighting) {
+          col = lighting->color(idx, h, dir, dn.x(), base);
+        } else {
+          const double lambert = std::max(0.0, h.normal.dot(sun));
+          col = base * (ambient + sun_i * lambert) + base * emit;
+          const double fogk = 1.0 - std::exp(-3.0 * h.t / vis);
+          col = col * (1.0 - fogk) + fog * fogk;
+        }
         out.depth[idx] = static_cast<float>(h.t * dn.x());
         out.object_id[idx] = h.object;
       } else {
         const double el = clamp(-dir.z(), 0.0, 1.0);
-        col = sky_hor * (1.0 - el) + sky_top * el;
+        h.object = -2;
+        h.t = cam.max_depth;
+        col = lighting ? lighting->color(idx, h, dir, dn.x(), Vec3::Zero()) : Vec3(sky_hor * (1.0 - el) + sky_top * el);
+      }
+      if (lighting) {
+        // Filmic shoulder preserves hue and rolls off bright reflections.
+        const Eigen::Array3d radiance = col.cwiseMax(0.0).array();
+        col = ((radiance * (2.51 * radiance + 0.03)) / (radiance * (2.43 * radiance + 0.59) + 0.14)).matrix();
       }
       for (int c = 0; c < 3; ++c) {
         const double g = std::pow(clamp(col[c], 0.0, 1.0), 1.0 / 2.2);   // sRGB-ish
@@ -250,6 +266,7 @@ void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_
   const int nt = render_threads(cam.height);
   if (nt <= 1) {
     rows(0, cam.height);
+    if (lighting) lighting->finish(out);
     return;
   }
   std::vector<std::thread> pool;
@@ -260,6 +277,7 @@ void render_camera(const Scene& scene, const Weather& weather, const Vec3& body_
     if (v0 < v1) pool.emplace_back(rows, v0, v1);
   }
   for (auto& t : pool) t.join();
+  if (lighting) lighting->finish(out);
 }
 
 int render_threads(int rows) {

@@ -308,9 +308,10 @@ PYBIND11_MODULE(_core, m) {
       }, "Race events since the last call.")
       .def("camera",
            [](const Simulation& s, size_t i, std::optional<int> width, std::optional<int> height, std::optional<double> hfov_deg,
-              std::optional<double> max_depth, std::optional<double> uptilt_deg) {
+              std::optional<double> max_depth, std::optional<double> uptilt_deg, bool cinematic) {
              check_index(s, i);
              CameraSpec cam = s.slot(i).spec.sensors.camera;
+             cam.cinematic = cinematic;
              if (width) cam.width = *width;
              if (height) cam.height = *height;
              if (hfov_deg) cam.hfov_deg = *hfov_deg;
@@ -332,15 +333,16 @@ PYBIND11_MODULE(_core, m) {
              d["rgb"] = rgb; d["depth"] = depth; d["segmentation"] = seg;
              return d;
            }, py::arg("vehicle") = 0, py::arg("width") = py::none(), py::arg("height") = py::none(),
-           py::arg("hfov_deg") = py::none(), py::arg("max_depth") = py::none(), py::arg("uptilt_deg") = py::none(),
+           py::arg("hfov_deg") = py::none(), py::arg("max_depth") = py::none(), py::arg("uptilt_deg") = py::none(), py::arg("cinematic") = false,
            "Render the onboard RGB / depth / segmentation camera (CPU, headless). Segmentation: object id, "
            "-1 ground, -2 sky, -3 trees, -4 water.")
       .def("render_view",
            [](const Simulation& s, const std::vector<double>& position, const std::vector<double>& quaternion, int width,
-              int height, double hfov_deg, double uptilt_deg, double max_depth, const std::vector<double>& mount) {
+              int height, double hfov_deg, double uptilt_deg, double max_depth, const std::vector<double>& mount, bool cinematic) {
              if (position.size() != 3 || quaternion.size() != 4 || mount.size() != 3)
                throw py::value_error("position [n, e, d], quaternion [w, x, y, z], mount [x, y, z]");
              CameraSpec cam;
+             cam.cinematic = cinematic;
              cam.width = width; cam.height = height; cam.hfov_deg = hfov_deg; cam.uptilt_deg = uptilt_deg;
              cam.max_depth = max_depth; cam.mount_position = Vec3(mount[0], mount[1], mount[2]);
              const Vec3 p(position[0], position[1], position[2]);
@@ -362,7 +364,7 @@ PYBIND11_MODULE(_core, m) {
              return d;
            }, py::arg("position"), py::arg("quaternion"), py::arg("width") = 320, py::arg("height") = 240,
            py::arg("hfov_deg") = 90.0, py::arg("uptilt_deg") = 0.0, py::arg("max_depth") = 100.0,
-           py::arg("mount") = std::vector<double>{0.0, 0.0, 0.0},
+           py::arg("mount") = std::vector<double>{0.0, 0.0, 0.0}, py::arg("cinematic") = false,
            "Render the CPU camera from any body pose (for vehicles simulated outside the core, e.g. ground robots).")
       .def("raycast",
            [](const Simulation& s, py::array_t<double, py::array::c_style | py::array::forcecast> origins,

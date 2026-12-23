@@ -18,6 +18,8 @@
 #include "../../../../../../../core/src/sensors.cpp"
 #include "../../../../../../../core/src/terrain.cpp"
 #include "../../../../../../../core/src/scene.cpp"
+#include "../../../../../../../core/src/scenery.cpp"
+#include "../../../../../../../core/src/cinematic.cpp"
 #include "../../../../../../../core/src/racing.cpp"
 #include "../../../../../../../core/src/telemetry.cpp"
 #include "../../../../../../../core/src/simulation.cpp"

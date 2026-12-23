@@ -96,6 +96,7 @@ struct CameraSpec {
   Vec3 mount_position = Vec3(0.1, 0.0, -0.03);   // body FRD
   double uptilt_deg = 20.0;                     // FPV camera tilt (nose-up positive)
   double max_depth = 100.0;                     // m
+  bool cinematic = false;                       // spectator lighting, RGB only
 };
 
 struct CameraImage {

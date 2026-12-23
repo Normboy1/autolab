@@ -27,6 +27,7 @@ static void usage() {
       "  --autopilot MODE    none | gates (multirotor racing baseline) | waypoints (fixed wing, uses setpoint)\n"
       "                      | mission (every vehicle flies the mission in its scenario, terrain following)\n"
       "  --out DIR           write telemetry.jsonl, telemetry.csv, events.json, summary.json\n"
+      "  --cinematic         use spectator lighting in saved RGB frames\n"
       "  --camera-every S    also save the vehicle 0 camera (PPM + depth PGM) every S seconds\n"
       "  --realtime          pace the simulation to wall-clock time\n"
       "  --time-scale X      with --realtime: run X times faster than real time\n"
@@ -59,6 +60,7 @@ static void write_depth_pgm(const std::string& path, const CameraImage& img, dou
 int main(int argc, char** argv) {
   std::string scenario, out, autopilot = "none";
   double duration = 60.0, camera_every = 0.0, time_scale = 1.0;
+  bool cinematic = false;
   bool realtime = false, expect_finish = false, expect_no_crash = false, duration_given = false;
   long seed = -1;
   bool use_px4 = false, use_gcs = false;
@@ -101,6 +103,7 @@ int main(int argc, char** argv) {
     else if (a == "--gcs-port") gcs_cfg.local_port = static_cast<uint16_t>(std::stoi(next()));
     else if (a == "--autopilot") autopilot = next();
     else if (a == "--out") out = next();
+    else if (a == "--cinematic") cinematic = true;
     else if (a == "--camera-every") camera_every = std::stod(next());
     else if (a == "--realtime") realtime = true;
     else if (a == "--time-scale") time_scale = std::stod(next());
@@ -199,7 +202,9 @@ int main(int argc, char** argv) {
     if (camera_every > 0 && !out.empty() && sim.time() >= next_cam) {
       next_cam += camera_every;
       CameraImage img;
-      sim.render_camera(0, img);
+      auto camera = sim.slot(0).spec.sensors.camera;
+      camera.cinematic = cinematic;
+      sim.render_camera(0, camera, img);
       char name[64];
       std::snprintf(name, sizeof name, "camera_%04d", frame++);
       write_ppm((fs::path(out) / (std::string(name) + ".ppm")).string(), img);

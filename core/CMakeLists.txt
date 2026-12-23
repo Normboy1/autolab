@@ -7,6 +7,8 @@ add_library(aerosim STATIC
   src/sensors.cpp
   src/terrain.cpp
   src/scene.cpp
+  src/cinematic.cpp
+  src/scenery.cpp
   src/racing.cpp
   src/telemetry.cpp
   src/simulation.cpp
