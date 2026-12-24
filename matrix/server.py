@@ -2,17 +2,25 @@
 
     .venv/bin/python -m matrix.server            # http://127.0.0.1:8090/
 
-Routes
-  GET  /                 the command center (globe, fleet, commands)
-  GET  /api/state        fleet snapshot
-  GET  /api/log          recent events
-  POST /api/<op>         spawn | remove | command | warp | console | trails | elevation  (JSON body)
-  GET  /ws               WebSocket: {"id", "op", "params"} requests, streamed state + events
+The world is Ridgeview, the aerosim open world: a 6 x 6 km valley with hills, a 400 m peak, lakes, forest,
+fields, an airfield, a town, roads, a wind farm and a radio mast. Positions are local metres: n (north)
+and e (east) from the centre of the valley; altitudes are metres above the ground (AGL).
 
-Text console (also POST /api/console {"text": ...}):
-  spawn NAME LAT LON [ALT]      goto NAME LAT LON [ALT]      orbit NAME [LAT LON] [RADIUS]
+Routes
+  GET  /                  the command center (3D valley, fleet, commands)
+  GET  /world/meta.json   world description: size, places, objects, surface colours
+  GET  /world/terrain.bin terrain grid: ground f32, canopy f32, surface u8, variant u8 (row = north)
+  GET  /api/state         fleet snapshot
+  GET  /api/log           recent events
+  POST /api/<op>          spawn | remove | command | warp | console | trails | probe  (JSON body)
+  GET  /ws                WebSocket: {"id", "op", "params"} requests, streamed state + events
+
+Text console (also POST /api/console {"text": ...}). WHERE is a place name (airfield, town, lake,
+south_peak, wind_farm, radio_tower, quarry, ...) or two numbers N E in metres:
+  spawn NAME [WHERE] [ALT]   launch NAME [WHERE]   goto NAME WHERE   orbit NAME [WHERE] [RADIUS]
   hold NAME    rtl NAME    alt NAME METRES    speed NAME M/S    follow NAME LEADER
-  mission NAME LAT,LON[,ALT] LAT,LON ...    remove NAME    warp X    recharge NAME
+  mission NAME WHERE WHERE ... (N,E[,ALT] or place names) [loop]    remove NAME    warp X
+  recharge NAME    places
   ("all" works as NAME for hold, rtl, alt, speed, orbit, recharge)
 
 Security: binds to 127.0.0.1 by default; cross-origin browser requests are refused; --token requires
@@ -41,14 +49,23 @@ from flightsim.world.websocket import ConnectionClosed, WebSocket, accept_key  #
 from .fleet import Fleet, FleetError  # noqa: E402
 
 WEB = os.path.join(HERE, "web")
-DATA = os.path.join(HERE, "data")
 VENDOR = os.path.join(ROOT, "dronesim-dashboard", "flightsim", "world", "viewer", "vendor")
 TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg",
          ".png": "image/png", ".json": "application/json", ".woff2": "font/woff2", ".ttf": "font/ttf"}
 
-DEMO = [("alpha", 39.7392, -104.9903, 120, 0), ("bravo", 39.7450, -104.9800, 140, 90),
-        ("charlie", 46.5580, 7.9800, 200, 45), ("delta", 37.8080, -122.4750, 150, 270),
-        ("echo", 35.3606, 138.7274, 300, 180)]
+
+
+def demo(fleet):
+    """A small fleet busy around the valley."""
+    fleet.spawn("alpha", at="town", alt=120, heading=0)
+    fleet.command("alpha", "orbit", place="town", radius=250)
+    fleet.spawn("bravo", at="town", alt=120, heading=0)
+    fleet.command("bravo", "follow", leader="alpha")
+    fleet.spawn("charlie", at="lake", alt=100, heading=90)
+    fleet.command("charlie", "mission", waypoints=["lake", "radio_tower", "south_peak", "quarry", "airfield"], loop=True)
+    fleet.spawn("delta", at="wind_farm", alt=150, heading=200)
+    fleet.command("delta", "orbit", place="wind_farm", radius=400)
+    fleet.spawn("echo", at="airfield", heading=60, launch=True)
 
 
 class Api:
@@ -66,8 +83,9 @@ class Api:
             if op == "trails":
                 return f.trails()
             if op == "spawn":
-                return f.spawn(p.get("name"), float(p["lat"]), float(p["lon"]), float(p.get("alt", 120)),
-                               float(p.get("heading", 0)))
+                n, e = (float(p["n"]), float(p["e"])) if "n" in p else (None, None)
+                return f.spawn(p.get("name"), n, e, float(p.get("alt") or 120), float(p.get("heading", 0)),
+                               launch=bool(p.get("launch", False)), at=p.get("place"))
             if op == "remove":
                 return f.remove(str(p["name"]))
             if op == "command":
@@ -78,9 +96,13 @@ class Api:
                 return f.command(name, cmd, **q)
             if op == "warp":
                 return f.set_warp(float(p["warp"]))
-            if op == "elevation":
-                return {"lat": p["lat"], "lon": p["lon"], "ground": f.elev.ground(float(p["lat"]), float(p["lon"])),
-                        "raw": f.elev.raw(float(p["lat"]), float(p["lon"]))}
+            if op == "probe":
+                n, e = float(p["n"]), float(p["e"])
+                w = f.world
+                return {"n": n, "e": e, "ground": round(w.ground(n, e), 2), "top": round(w.top(n, e), 2),
+                        "surface": w.surface(n, e), "inside": w.inside(n, e)}
+            if op == "places":
+                return {k: [round(v[0], 1), round(v[1], 1)] for k, v in sorted(f.world.places.items())}
             if op == "console":
                 return self.console(str(p.get("text", "")))
         except FleetError as e:
@@ -98,10 +120,28 @@ class Api:
             raise ApiError("bad_request", "empty command")
         c, a = w[0].lower(), w[1:]
         num = lambda i, d=None: float(a[i]) if len(a) > i else d  # noqa: E731
+        places = self.f.world.places
+
+        def where(i):
+            """Parse WHERE starting at a[i]: a place name or N E. Returns (params, words used)."""
+            if len(a) <= i:
+                return {}, 0
+            if a[i] in places:
+                return {"place": a[i]}, 1
+            if "," in a[i]:
+                n, e = a[i].split(",")[:2]
+                return {"n": float(n), "e": float(e)}, 1
+            if len(a) > i + 1:
+                return {"n": float(a[i]), "e": float(a[i + 1])}, 2
+            raise ApiError("bad_request", f"{a[i]!r} is not a place; places: {', '.join(sorted(places))}")
+
         if c == "help":
             return {"help": __doc__.split("Text console")[1].split("Security")[0].strip()}
-        if c == "spawn":
-            return self.call("spawn", {"name": a[0], "lat": num(1), "lon": num(2), "alt": num(3, 120)})
+        if c == "places":
+            return self.call("places")
+        if c in ("spawn", "launch"):
+            p, k = where(1)
+            return self.call("spawn", {"name": a[0], **p, "alt": num(1 + k, 120), "launch": c == "launch"})
         if c == "warp":
             return self.call("warp", {"warp": num(0)})
         if c == "remove":
@@ -109,16 +149,18 @@ class Api:
         if c in ("hold", "rtl", "recharge"):
             return self.call("command", {"name": a[0], "cmd": c})
         if c == "goto":
-            return self.call("command", {"name": a[0], "cmd": "goto", "lat": num(1), "lon": num(2), "alt": num(3)})
+            p, k = where(1)
+            if not k:
+                raise ApiError("bad_request", "goto NAME WHERE")
+            return self.call("command", {"name": a[0], "cmd": "goto", **p})
+        if c == "sethome":
+            return self.call("command", {"name": a[0], "cmd": "sethome", **where(1)[0]})
         if c == "orbit":
-            p = {"name": a[0], "cmd": "orbit"}
-            if len(a) >= 3:
-                p.update(lat=num(1), lon=num(2))
-                if len(a) >= 4:
-                    p["radius"] = num(3)
-            elif len(a) == 2:
-                p["radius"] = num(1)
-            return self.call("command", p)
+            p, k = where(1) if len(a) > 1 and (a[1] in places or "," in a[1] or len(a) > 2) else ({}, 0)
+            q = {"name": a[0], "cmd": "orbit", **p}
+            if len(a) > 1 + k:
+                q["radius"] = num(1 + k)
+            return self.call("command", q)
         if c in ("alt", "altitude"):
             return self.call("command", {"name": a[0], "cmd": "altitude", "alt": num(1)})
         if c == "speed":
@@ -126,8 +168,9 @@ class Api:
         if c == "follow":
             return self.call("command", {"name": a[0], "cmd": "follow", "leader": a[1]})
         if c == "mission":
-            wps = [[float(x) for x in s.split(",")] for s in a[1:]]
-            return self.call("command", {"name": a[0], "cmd": "mission", "waypoints": wps})
+            loop = a[-1] == "loop"
+            wps = [s if s in places else [float(x) for x in s.split(",")] for s in a[1:len(a) - loop]]
+            return self.call("command", {"name": a[0], "cmd": "mission", "waypoints": wps, "loop": loop})
         raise ApiError("bad_request", f"unknown command {c!r} (try: help)")
 
 
@@ -165,6 +208,8 @@ class MatrixServer:
     def __init__(self, fleet, host="127.0.0.1", port=8090, token=None):
         self.fleet, self.api, self.token = fleet, Api(fleet), token
         self.clients, self.lock = [], threading.Lock()
+        meta, blob = fleet.world.export()
+        self.world_meta, self.world_blob = json.dumps(meta, separators=(",", ":")).encode(), blob
         fleet.listeners.append(self._broadcast)
         srv = self
 
@@ -252,8 +297,10 @@ class _Handler(BaseHTTPRequestHandler):
             return self._static(WEB, "index.html")
         if path.startswith("/web/"):
             return self._static(WEB, path[5:])
-        if path.startswith("/data/") and os.path.basename(path) in ("earth.jpg", "elevation_web.png"):
-            return self._static(DATA, path[6:])
+        if path == "/world/meta.json":
+            return self._send(200, self.server_ref.world_meta, "application/json")
+        if path == "/world/terrain.bin":
+            return self._send(200, self.server_ref.world_blob, "application/octet-stream")
         if path.startswith("/vendor/"):
             return self._static(VENDOR, path[8:])
         if not self._auth_ok(q):
@@ -299,7 +346,7 @@ class _Handler(BaseHTTPRequestHandler):
         with srv.lock:
             srv.clients.append(c)
         threading.Thread(target=c.sender, daemon=True).start()
-        c.push({"type": "hello", "server": "matrix", "elevation": srv.fleet.elev.source,
+        c.push({"type": "hello", "server": "matrix", "world": "ridgeview",
                 "log": list(srv.fleet.log)[-30:], "trails": srv.fleet.trails()})
         try:
             while c.alive:
@@ -342,13 +389,10 @@ def main():
         sys.exit("refusing to listen beyond localhost without --token")
     fleet = Fleet(wind_ms=a.wind)
     if not a.no_demo:
-        for name, lat, lon, alt, hdg in DEMO:
-            fleet.spawn(name, lat, lon, alt, hdg)
-        fleet.command("bravo", "follow", leader="alpha")
-        fleet.command("alpha", "orbit", lat=39.7392, lon=-104.9903, radius=300)
+        demo(fleet)
     fleet.start()
     srv = MatrixServer(fleet, a.host, a.port, a.token)
-    print(f"Matrix command center: http://{a.host}:{srv.port}/  (elevation: {fleet.elev.source})", flush=True)
+    print(f"Matrix command center: http://{a.host}:{srv.port}/  (world: Ridgeview valley)", flush=True)
     srv.serve_forever()
 
 

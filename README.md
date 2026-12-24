@@ -2,15 +2,15 @@
 
 A lab for **making, training and testing autonomous systems** in simulation: build a vehicle, give it a
 flight model grounded in real component data, train or write its autonomy, test it against real
-autopilot firmware and in Monte Carlo campaigns, and command whole fleets on a simulated Earth.
+autopilot firmware and in Monte Carlo campaigns, and command whole fleets in a simulated valley.
 
 | Make | Train | Test | Operate |
 |---|---|---|---|
-| Vehicles from CAD (Stork, Kestrel), bring-your-own drone, URDF models | Racing policies (DAgger, PPO), vision detectors (YOLO), controllers (MPC, LQR, PID) | ArduPlane SITL in the loop, deterministic flight-software harness, Monte Carlo with randomised physics, autotune | Matrix: a web command center for a fleet flying anywhere on Earth |
+| Vehicles from CAD (Stork, Kestrel), bring-your-own drone, URDF models | Racing policies (DAgger, PPO), vision detectors (YOLO), controllers (MPC, LQR, PID) | ArduPlane SITL in the loop, deterministic flight-software harness, Monte Carlo with randomised physics, autotune | Matrix: a web command center for a fleet flying over a simulated valley |
 
 | Folder | What it is |
 |---|---|
-| [`matrix/`](matrix/) | Matrix command center: globe with NASA imagery and elevation, real-time fleet sim, web UI, WebSocket/REST API |
+| [`matrix/`](matrix/) | Matrix command center: real-time fleet sim over the 6 × 6 km Ridgeview valley, 3D web UI, WebSocket/REST API |
 | [`aerosim-lab/`](aerosim-lab/) | Simulation lab (C++ engine + Python): flight physics, ArduPilot SITL, racing, control, surveillance autonomy, dogfight game. Imported from `aerosim-lab` with history |
 | [`dronesim-dashboard/`](dronesim-dashboard/) | flightsim: deterministic SITL harness for flight software, 3D world viewer and API. Imported from `DroneSIMDashboard` with history |
 
@@ -24,7 +24,6 @@ SITL-oriented (see `aerosim-lab/docs/flight_physics.md` before flying hardware).
 ## Matrix quick start
 
 ```
-.venv/bin/python matrix/tools/fetch_earth.py     # once: NASA Earth imagery + elevation (~130 MB)
 .venv/bin/python -m matrix.server                # http://127.0.0.1:8090/
 ```
 

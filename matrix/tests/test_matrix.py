@@ -1,5 +1,5 @@
-"""Matrix: globe geometry, elevation, fleet autopilot and the command API."""
-import math
+"""Matrix: the Ridgeview world, fleet autopilot and the command API."""
+import json
 import os
 import sys
 
@@ -7,68 +7,115 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from matrix import globe  # noqa: E402
 from matrix.fleet import DT, Fleet, FleetError  # noqa: E402
 from matrix.server import Api, ApiError  # noqa: E402
+from matrix.world import World  # noqa: E402
 
 
-def test_offset_and_local_round_trip():
-    lat, lon = globe.offset(46.5, 8.0, 12000.0, -7000.0)
-    n, e = globe.local(46.5, 8.0, lat, lon)
-    assert n == pytest.approx(12000.0, abs=1.0) and e == pytest.approx(-7000.0, abs=1.0)
+@pytest.fixture(scope="module")
+def world():
+    return World()
 
 
-def test_distance_and_bearing():
-    # London -> Paris, about 344 km, bearing ~148 deg
-    assert globe.distance(51.5074, -0.1278, 48.8566, 2.3522) == pytest.approx(343.5e3, rel=0.01)
-    assert math.degrees(globe.bearing(51.5074, -0.1278, 48.8566, 2.3522)) % 360 == pytest.approx(148, abs=2)
-
-
-def test_offset_wraps_the_dateline():
-    lat, lon = globe.offset(0.0, 179.99, 0.0, 5000.0)
-    assert -180 <= lon < -179.9
-
-
-@pytest.mark.skipif(not os.path.exists(os.path.join(globe.DATA, "elevation.npy")), reason="run matrix/tools/fetch_earth.py")
-def test_elevation_known_places():
-    e = globe.Elevation()
-    assert e.raw(39.74, -104.99) == pytest.approx(1609, abs=150)      # Denver
-    assert e.raw(19.43, -99.13) == pytest.approx(2240, abs=200)       # Mexico City
-    assert e.raw(30.0, -40.0) < 0                                     # mid-Atlantic
-    assert e.ground(30.0, -40.0) == 0.0
-
-
-def test_drone_flies_to_target_and_orbits():
-    f = Fleet(wind_ms=0.0)
-    f.spawn("a", 39.74, -104.99, 120, 0)
-    f.command("a", "goto", lat=39.75, lon=-104.99, alt=120)
-    for _ in range(int(120 / DT)):
+def run(f, seconds):
+    for _ in range(int(seconds / DT)):
         f.step()
+
+
+def test_world_is_flat_and_earth_like(world):
+    assert world.size == 6000 and world.half == 3000
+    for k in ("airfield", "town", "lake", "south_peak", "wind_farm", "radio_tower", "quarry"):
+        assert k in world.places
+    assert world.surface(*world.places["lake"]) == "water"
+    assert world.ground(*world.places["lake"]) == pytest.approx(world.water_level)
+    assert world.ground(*world.places["south_peak"]) > world.ground(*world.places["airfield"]) + 250
+    assert world.inside(0, 0) and not world.inside(3100, 0)
+
+
+def test_export_layout(world):
+    meta, blob = world.export()
+    n = meta["samples"]
+    assert len(blob) == n * n * 10
+    assert meta["surface_names"][5] == "water" and len(meta["objects"]) > 300
+    json.dumps(meta)
+
+
+def test_objects_are_solid(world):
+    mast = next(o for o in world.objects if "radio" in o["group"] and o["kind"] == "box")
+    c = mast["center"]
+    assert world.hit_object(c[0], c[1], -c[2])
+    assert not world.hit_object(0.0, 0.0, 2000.0)
+
+
+def test_goto_place_then_orbit(world):
+    f = Fleet(world, wind_ms=0.0)
+    f.spawn("a", at="airfield", alt=120)
+    f.command("a", "goto", place="town")
+    run(f, 150)
     s = f.state()["drones"][0]
+    tn, te = world.places["town"]
     assert s["status"] == "flying" and s["mode"] == "ORBIT"
-    assert globe.distance(s["lat"], s["lon"], 39.75, -104.99) < 250
-    assert 60 < s["agl"] < 200
+    assert ((s["n"] - tn) ** 2 + (s["e"] - te) ** 2) ** 0.5 < 300
+    assert 60 < s["agl"] < 220
 
 
-def test_bad_commands_are_rejected():
-    f = Fleet()
-    f.spawn("a", 0.0, 0.0, 100, 0)
+def test_hand_launch_climbs_out(world):
+    f = Fleet(world, wind_ms=2.0)
+    f.spawn("l", at="airfield", heading=0, launch=True)
+    run(f, 40)
+    s = f.state()["drones"][0]
+    assert s["status"] == "flying" and s["agl"] > 40
+
+
+def test_terrain_following_over_the_peak(world):
+    f = Fleet(world, wind_ms=0.0)
+    f.spawn("p", at="quarry", alt=80, heading=0)
+    f.command("p", "goto", place="south_peak")
+    run(f, 300)
+    s = f.state()["drones"][0]
+    assert s["status"] == "flying", s
+    pn, pe = world.places["south_peak"]
+    assert ((s["n"] - pn) ** 2 + (s["e"] - pe) ** 2) ** 0.5 < 400 and s["agl"] > 30
+
+
+def test_flying_into_the_lake_ditches(world):
+    f = Fleet(world, wind_ms=0.0)
+    f.spawn("c", at="lake", alt=60)
+    run(f, 1.2)
+    f.drones["c"].fdm.p[2] = -(world.water_level + 0.1)
+    run(f, 0.1)
+    s = f.state()["drones"][0]
+    assert s["status"] == "crashed"
+    assert "water" in f.log[-1]["text"]
+
+
+def test_bad_commands_are_rejected(world):
+    f = Fleet(world)
+    f.spawn("a", at="town")
     with pytest.raises(FleetError):
-        f.spawn("a", 1.0, 1.0)
+        f.spawn("a", at="lake")
+    with pytest.raises(FleetError):
+        f.spawn("b", n=5000, e=0)
     with pytest.raises(FleetError):
         f.command("a", "selfdestruct")
     with pytest.raises(FleetError):
+        f.command("a", "goto", place="atlantis")
+    with pytest.raises(FleetError):
         f.command("a", "follow", leader="a")
-    api = Api(f)
+
+
+def test_console(world):
+    api = Api(Fleet(world))
+    assert api.console("spawn x town")["name"] == "x"
+    assert api.console("launch y airfield")["mode"] == "LAUNCH"
+    assert api.console("goto x wind_farm")["mode"] == "GOTO"
+    assert api.console("goto x 100 -200")["target"] == (100.0, -200.0)
+    assert api.console("orbit x lake 300")["orbit_r"] == 300
+    r = api.console("mission x lake -500,200,80 town loop")
+    assert r["mode"] == "MISSION" and len(r["mission"]) == 3
+    assert "airfield" in api.console("places")
+    assert len(api.console("hold all")) == 2
     with pytest.raises(ApiError):
-        api.call("console", {"text": "goto nobody 1 2"})
-
-
-def test_console_parses_commands():
-    f = Fleet()
-    api = Api(f)
-    s = api.call("console", {"text": "spawn zed 35.36 138.73 300"})
-    assert s["name"] == "zed" and s["alt"] > 300
-    assert api.call("console", {"text": "orbit zed 250"})["orbit_r"] == 250
-    assert api.call("console", {"text": "mission zed 35.37,138.74 35.38,138.75,200"})["mode"] == "MISSION"
-    assert "help" in api.call("console", {"text": "help"})
+        api.console("goto x narnia")
+    with pytest.raises(ApiError):
+        api.console("fly x")

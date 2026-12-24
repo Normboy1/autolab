@@ -11,27 +11,27 @@
 </script>
 </head>
 <body>
-<canvas id="globe"></canvas>
+<canvas id="world"></canvas>
 <div id="labels"></div>
 
 <header id="top">
   <canvas id="rain"></canvas>
-  <div class="brand">MATRIX<span>drone command center</span></div>
+  <div class="brand">MATRIX<span>drone command center · <b id="worldName">Ridgeview valley</b></span></div>
   <div class="clock"><span id="simtime">00:00:00</span><small id="rate">sim</small></div>
   <div class="warp" id="warp">
     <button data-w="0" title="pause">❚❚</button>
     <button data-w="1" class="on">1×</button>
     <button data-w="4">4×</button>
     <button data-w="16">16×</button>
-    <button data-w="64">64×</button>
+    <button data-w="32">32×</button>
   </div>
   <div class="status"><span id="conn" class="dot"></span><span id="count">0 drones</span></div>
 </header>
 
 <aside id="fleet">
-  <div class="panel-head">FLEET <button id="spawnBtn" class="small" title="click the globe to place a new drone">+ DRONE</button></div>
+  <div class="panel-head">FLEET <span><button id="spawnBtn" class="small" title="click the ground: a new drone appears in the air there">+ DRONE</button> <button id="launchBtn" class="small" title="click the ground: hand-launch a new drone from there">+ LAUNCH</button></span></div>
   <div id="fleetList"></div>
-  <div class="panel-head sub">GO TO</div>
+  <div class="panel-head sub">VIEW</div>
   <div id="places"></div>
 </aside>
 
@@ -49,9 +49,9 @@
     <button data-a="mission">MISSION ⟶ clicks</button>
     <button data-a="sethome">SET HOME ⟶ click</button>
   </div>
-  <div class="row"><label>ALT AGL</label><input id="inAlt" type="number" min="30" max="3000" step="10"><button id="setAlt" class="small">SET</button></div>
+  <div class="row"><label>ALT AGL</label><input id="inAlt" type="number" min="30" max="1500" step="10"><button id="setAlt" class="small">SET</button></div>
   <div class="row"><label>SPEED</label><input id="inSpd" type="number" min="12" max="24" step="1"><button id="setSpd" class="small">SET</button></div>
-  <div class="row"><label>RADIUS</label><input id="inRad" type="number" min="50" max="5000" step="10" value="150"><span class="hint">orbit m</span></div>
+  <div class="row"><label>RADIUS</label><input id="inRad" type="number" min="50" max="1500" step="10" value="120"><span class="hint">orbit m</span></div>
   <div class="row"><label>FOLLOW</label><select id="selLead"></select><button id="setFollow" class="small">GO</button></div>
   <div class="cmds two">
     <button id="camBtn">⌖ FOLLOW CAM</button>
@@ -66,10 +66,11 @@
 
 <section id="console">
   <div id="log"></div>
-  <form id="cmdForm"><span class="prompt">matrix&gt;</span><input id="cmd" autocomplete="off" spellcheck="false" placeholder="type 'help' · e.g. goto alpha 39.76 -104.95 150"></form>
+  <form id="cmdForm"><span class="prompt">matrix&gt;</span><input id="cmd" autocomplete="off" spellcheck="false" placeholder="type 'help' · e.g. goto alpha wind_farm · launch foxtrot airfield · orbit bravo lake 300"></form>
 </section>
 
-<div id="legend">Terrain <select id="exag"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option></select> · Light <select id="light"><option value="day" selected>daylight</option><option value="real">real sun</option></select> · Earth: NASA Blue Marble / GEBCO (public domain) · aerosim Stork flight model</div>
+<canvas id="mini" width="240" height="240" title="click: look there (or place the active command)"></canvas>
+<div id="legend">Ridgeview valley · 6 × 6 km · aerosim open world · Stork quadplane flight model · <label><input id="trees" type="checkbox" checked> trees</label> · drag: orbit · right-drag: pan · wheel: zoom</div>
 
 <script type="module" src="/web/matrix.js"></script>
 </body>
