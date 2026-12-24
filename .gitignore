@@ -7,3 +7,5 @@ out/
 .DS_Store
 *.egg-info/
 .pytest_cache/
+# downloaded Earth data (matrix/tools/fetch_earth.py)
+matrix/data/

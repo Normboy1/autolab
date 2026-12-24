@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATRIX · drone command center</title>
+<link rel="stylesheet" href="/web/style.css">
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/build/three.module.min.js",
+               "three/addons/": "/vendor/three/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="globe"></canvas>
+<div id="labels"></div>
+
+<header id="top">
+  <canvas id="rain"></canvas>
+  <div class="brand">MATRIX<span>drone command center</span></div>
+  <div class="clock"><span id="simtime">00:00:00</span><small id="rate">sim</small></div>
+  <div class="warp" id="warp">
+    <button data-w="0" title="pause">❚❚</button>
+    <button data-w="1" class="on">1×</button>
+    <button data-w="4">4×</button>
+    <button data-w="16">16×</button>
+    <button data-w="64">64×</button>
+  </div>
+  <div class="status"><span id="conn" class="dot"></span><span id="count">0 drones</span></div>
+</header>
+
+<aside id="fleet">
+  <div class="panel-head">FLEET <button id="spawnBtn" class="small" title="click the globe to place a new drone">+ DRONE</button></div>
+  <div id="fleetList"></div>
+  <div class="panel-head sub">GO TO</div>
+  <div id="places"></div>
+</aside>
+
+<aside id="detail" class="hidden">
+  <div class="panel-head"><span id="dName">—</span><span id="dMode" class="tag">—</span></div>
+  <div class="att"><canvas id="adi" width="140" height="140"></canvas>
+    <div class="grid" id="tele"></div>
+  </div>
+  <div class="batt"><div id="battBar"></div><span id="battTxt"></span></div>
+  <div class="cmds">
+    <button data-a="goto">GOTO ⟶ click</button>
+    <button data-a="orbit">ORBIT ⟶ click</button>
+    <button data-c="hold">HOLD</button>
+    <button data-c="rtl">RTL</button>
+    <button data-a="mission">MISSION ⟶ clicks</button>
+    <button data-a="sethome">SET HOME ⟶ click</button>
+  </div>
+  <div class="row"><label>ALT AGL</label><input id="inAlt" type="number" min="30" max="3000" step="10"><button id="setAlt" class="small">SET</button></div>
+  <div class="row"><label>SPEED</label><input id="inSpd" type="number" min="12" max="24" step="1"><button id="setSpd" class="small">SET</button></div>
+  <div class="row"><label>RADIUS</label><input id="inRad" type="number" min="50" max="5000" step="10" value="150"><span class="hint">orbit m</span></div>
+  <div class="row"><label>FOLLOW</label><select id="selLead"></select><button id="setFollow" class="small">GO</button></div>
+  <div class="cmds two">
+    <button id="camBtn">⌖ FOLLOW CAM</button>
+    <button data-c="recharge" title="simulation convenience: fresh battery">⚡ RECHARGE</button>
+    <button id="removeBtn" class="danger">REMOVE</button>
+  </div>
+  <div id="missionBar" class="hidden">Mission: <b id="wpCount">0</b> waypoints · <button id="wpSend" class="small">SEND</button> <button id="wpClear" class="small">CLEAR</button> <label><input id="wpLoop" type="checkbox"> loop</label></div>
+</aside>
+
+<div id="hint" class="hidden"></div>
+<div id="cursor"></div>
+
+<section id="console">
+  <div id="log"></div>
+  <form id="cmdForm"><span class="prompt">matrix&gt;</span><input id="cmd" autocomplete="off" spellcheck="false" placeholder="type 'help' · e.g. goto alpha 39.76 -104.95 150"></form>
+</section>
+
+<div id="legend">Terrain <select id="exag"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option></select> · Light <select id="light"><option value="day" selected>daylight</option><option value="real">real sun</option></select> · Earth: NASA Blue Marble / GEBCO (public domain) · aerosim Stork flight model</div>
+
+<script type="module" src="/web/matrix.js"></script>
+</body>
+</html>
