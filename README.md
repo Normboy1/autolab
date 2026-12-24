@@ -11,6 +11,7 @@ autopilot firmware and in Monte Carlo campaigns, and command whole fleets in a s
 | Folder | What it is |
 |---|---|
 | [`matrix/`](matrix/) | Matrix command center: real-time fleet sim over the 6 × 6 km Ridgeview valley, 3D web UI, WebSocket/REST API |
+| [`nav/`](nav/) | GPS-denied navigation: realistic IMU/baro/mag/pitot/GPS/camera models, flight harness, baselines (in progress) |
 | [`aerosim-lab/`](aerosim-lab/) | Simulation lab (C++ engine + Python): flight physics, ArduPilot SITL, racing, control, surveillance autonomy, dogfight game. Imported from `aerosim-lab` with history |
 | [`dronesim-dashboard/`](dronesim-dashboard/) | flightsim: deterministic SITL harness for flight software, 3D world viewer and API. Imported from `DroneSIMDashboard` with history |
 
@@ -35,7 +36,7 @@ purchased model pack and are not in the repository; the flight model works witho
 ## Tests
 
 ```
-.venv/bin/python -m pytest -q matrix/tests
+.venv/bin/python -m pytest -q matrix/tests nav/tests
 cd aerosim-lab && PYTHONPATH=python ../.venv/bin/python -m pytest -q python/tests
 cd dronesim-dashboard && ../.venv/bin/python -m pytest -q tests
 ```
