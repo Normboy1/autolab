@@ -1,5 +1,6 @@
 import http.client
 import json
+import math
 import os
 import struct
 import threading
@@ -80,6 +81,51 @@ def test_starter_flies_steadily():
         s.step()
     t = s.sim.truth()
     assert not s.error and not t["crashed"] and abs(t["roll_deg"]) < 5
+
+
+def test_flies_the_route_by_itself():
+    s = app.Session(app.REFERENCE)
+    s.call("route", {"on": True})
+    nearest, last, seen = dict.fromkeys((w[0] for w in app.ROUTE), 1e9), 0, []
+    for _ in range(int(1900 / app.DT)):
+        s.step()
+        if s.k % 100 == 0:
+            t = s.sim.truth()
+            for name, n, e, *_ in app.ROUTE:
+                nearest[name] = min(nearest[name], math.hypot(t["north_m"] / 1000 - n, t["east_m"] / 1000 - e))
+            assert not t["crashed"] and abs(t["roll_deg"]) < 32
+        if s.leg != last:
+            last = s.leg
+            seen.append(app.ROUTE[last][0])
+    assert seen[:6] == ["CEDAR", "DELTA", "EMBER", "FROST", "GROVE", "BAKER"]   # all the way round
+    assert max(nearest.values()) < 6                                            # it cuts corners to turn in time
+
+
+def test_touching_the_autopilot_takes_over_from_the_route():
+    s = app.Session(app.REFERENCE)
+    s.call("route", {"on": True})
+    s.step()
+    assert s.state()["route"]["to"] == "BAKER"
+    s.call("target", {"flaps": 5})
+    assert s.route
+    s.call("target", {"heading_deg": 200})
+    for _ in range(20):
+        s.step()
+    assert s.state()["route"] is None and s.targets["heading_deg"] == 200
+
+
+def test_starts_a_new_flight_after_a_crash_only_on_the_route():
+    s = app.Session(app.REFERENCE)
+    s.sim.crashed = "hit the ground"
+    s.tend(0.0)
+    s.tend(99.0)
+    assert s.sim.crashed                                                        # flown by hand: it waits for you
+    s.route = True
+    s.tend(100.0)
+    s.tend(114.0)
+    assert s.sim.crashed
+    s.tend(116.0)
+    assert not s.sim.crashed and s.route
 
 
 @pytest.fixture

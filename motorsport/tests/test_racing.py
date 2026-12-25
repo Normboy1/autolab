@@ -1,12 +1,15 @@
 """The sliding car, the driver and the race, on a made-up circuit (no network)."""
+import copy
 import math
+import random
 
 import numpy as np
 import pytest
 
 from motorsport.driver import SIDE, Circuit, Driver, Other
 from motorsport.dynamics import CAR_2022, AxleCar, RaceCar, axle_loads
-from motorsport.race import Race
+from motorsport.race import CONTROL_EVERY, WET_LOSS, Race
+from motorsport.sensing import MEMORY, Lookout
 from motorsport.track import Track
 from motorsport.vehicle import G, Car
 
@@ -56,9 +59,8 @@ def test_axle_model_is_never_faster_than_the_point_mass():
 def test_locate_inverts_place(circuit):
     d = Driver(circuit, RaceCar(Car(**CAR_2022)))
     d.place(500.0, 1.5, 30.0)
-    d.s += 2.0                                              # a slightly wrong guess
-    d.locate()
-    assert (d.s, d.n) == (pytest.approx(500.0, abs=0.01), pytest.approx(1.5, abs=0.01))
+    s, n = circuit.locate(d.rc.st.x, d.rc.st.y, 502.0)      # from a slightly wrong guess
+    assert (s, n) == (pytest.approx(500.0, abs=0.01), pytest.approx(1.5, abs=0.01))
 
 
 def test_solo_lap_stays_on_the_road_near_the_planned_time(circuit):
@@ -67,8 +69,8 @@ def test_solo_lap_stays_on_the_road_near_the_planned_time(circuit):
     while not r.done and r.t < 200:
         r.step()
         if r.t > 4:                                         # it is dropped mid-corner at speed: let it settle first
-            worst = max(worst, abs(e.d.n))
-    planned = circuit.ds * sum(1 / v for v in e.d.v_plan)
+            worst = max(worst, abs(e.n))
+    planned = circuit.ds * sum(1 / e.d.planned(s) for s in circuit.s)
     assert r.done and e.off_count == 0 and worst < 1.6
     assert e.best == pytest.approx(planned, rel=0.03)       # the plan leaves out tyre drag in corners and pedal delay
 
@@ -104,4 +106,62 @@ def test_same_seed_same_race(circuit):
     for _ in range(3000):
         a.step()
         b.step()
-    assert [e.d.s for e in a.entries] == [e.d.s for e in b.entries]
+    assert [e.s for e in a.entries] == [e.s for e in b.entries]
+
+
+# ---- what the car works out for itself
+
+def test_navigator_keeps_its_place_with_noisy_sensors(circuit):
+    r = Race(circuit, cars=1, laps=1, flying=True)
+    e, off, heading = r.entries[0], [], []
+    while r.t < 30:
+        sensing, now = r.k % CONTROL_EVERY == 0, copy.copy(e.d.rc.st)
+        r.step()
+        if sensing and r.t > 2:                             # compare with where the car was at the moment it looked
+            off.append(math.hypot(e.d.nav.st.x - now.x, e.d.nav.st.y - now.y))
+            heading.append(abs(math.remainder(e.d.nav.st.psi - now.psi, 2 * math.pi)))
+    assert 0 < max(off) < 0.12 and max(heading) < 0.01      # wrong, as real sensors are, but never by much
+
+
+def test_learns_that_the_road_is_slippery(circuit):
+    r = Race(circuit, cars=1, laps=9, flying=True)
+    e = r.entries[0]
+    while r.t < 20:
+        r.step()
+    assert e.d.grip.value > 0.93                            # dry: no false alarm
+    r.raining = True                                        # the car is told it rains, not how slippery it is
+    while r.t < 75:
+        r.step()
+    assert r.wet == pytest.approx(1.0) and e.d.rc.surface == pytest.approx(1 - WET_LOSS)
+    assert e.d.grip.value == pytest.approx(1 - WET_LOSS, abs=0.09)
+
+
+def test_rain_costs_time_but_not_the_car(circuit):
+    laps = {}
+    for rain in (None, 5.0):
+        r = Race(circuit, cars=1, laps=4, flying=True, rain_at=rain)
+        while not r.done and r.t < 400:
+            r.step()
+        assert r.done and r.entries[0].off_count == 0
+        laps[rain] = r.entries[0].finish
+    assert laps[5.0] > 1.05 * laps[None]
+
+
+def test_a_hidden_car_is_remembered_then_forgotten():
+    look = Lookout(random.Random(1))
+    both = {1: (15.0, 0.0, 50.0, 0.0), 2: (40.0, 3.0, 50.0, 0.0)}
+    hidden = {1: (15.0, 0.0, 50.0, 0.0), 2: (40.0, 0.0, 50.0, 0.0)}
+    assert set(look.update(50.0, both, 0.05)) == {1, 2}     # side by side: sees both
+    assert set(look.update(50.0, hidden, 0.05)) == {1, 2}   # one behind the other: still remembers it
+    for _ in range(int(MEMORY / 0.05) + 1):
+        seen = look.update(50.0, hidden, 0.05)
+    assert set(seen) == {1}
+
+
+def test_snapshot_reports_belief_and_truth(circuit):
+    r = Race(circuit, cars=3, laps=1, seed=2)
+    for _ in range(1500):
+        r.step()
+    f = r.snapshot()
+    assert len(f["cars"]) == 3 and f["surface"] == 1.0
+    assert all(c["i"] not in c["sees"] for c in f["cars"])

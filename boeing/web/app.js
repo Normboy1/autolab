@@ -46,6 +46,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && !phone.matches) p
 for (const b of all("[data-restart]")) b.onclick = () => post("restart", { start: $("start").value, turbulence: +$("turb").value });
 for (const b of all("#warp button")) b.onclick = () => post("warp", { warp: +b.dataset.w });
 for (const b of all("#views button")) b.onclick = () => { view(b.dataset.view); for (const x of all("#views button")) x.classList.toggle("on", x === b); };
+$("route").onclick = () => post("route", { on: !S.route });
 let faultKey = "";
 function faults() {
   const key = JSON.stringify(S.fsw_faults); if (key === faultKey) return; faultKey = key;
@@ -57,7 +58,8 @@ function facts(rows) { const d = $("facts"); if (d.children.length !== rows.leng
 
 function show() {
   put($("fsw"), S.fsw ? `${S.fsw}, ${S.file}` : `Not running: ${S.file}`); $("fsw").title = $("fsw").textContent; const t = Math.floor(S.t); put($("clock"), `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`);
-  for (const k in win) win[k].sync(S.targets[k]);
+  for (const k in win) win[k].sync(Math.round(S.targets[k]));
+  put($("route"), S.route ? (phone.matches ? S.route.to : `Flying to ${S.route.to}, ${Math.round(S.route.km)} km`) : phone.matches ? "Route" : "Fly route"); $("route").classList.toggle("on", !!S.route); $("route").setAttribute("aria-pressed", !!S.route);
   faults(); for (const b of all("#faults button")) { const on = S.faults.includes(b.dataset.f); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); } $("openfail").classList.toggle("alarm", S.faults.length > 0);
   for (const b of all("#warp button")) b.classList.toggle("on", +b.dataset.w === S.warp);
   const names = { ...info.faults, ...S.fsw_faults }, msgs = [...S.faults.map((f) => ["bad", names[f]]), ...S.warnings.map((w) => ["", w])], key = JSON.stringify(msgs);

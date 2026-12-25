@@ -1,13 +1,16 @@
 # motorsport
 
 Autonomous cars racing each other on 25 real circuits, on a lap-time model checked against real F1 telemetry.
+**[Watch a race in the browser](https://normboy1.github.io/autolab/)**, nothing to install.
 
-![Eight autonomous cars entering the first corner at Suzuka](../docs/media/race.jpg)
+![A car's view in the rain: its planned path, green to accelerate and red to brake, and a box around the car it has detected](../docs/media/race-rain.jpg)
 
 ```
 .venv/bin/python -m motorsport.app                 # watch a race: http://127.0.0.1:8099/
 .venv/bin/python -m motorsport.race                # one car alone on every circuit
-.venv/bin/python -m motorsport.race --cars 8 --laps 5 --first-seed 101    # the races below
+.venv/bin/python -m motorsport.race --cars 8 --laps 5 --first-seed 202    # the races below
+.venv/bin/python -m motorsport.race --cars 8 --laps 5 --first-seed 303 --rain --rain-at 75
+.venv/bin/python -m motorsport.replay --out runs/site                     # build the web page
 .venv/bin/python -m motorsport.validation          # calibrate on Spain 2022, predict the rest
 .venv/bin/python -m pytest -q motorsport/tests
 ```
@@ -20,8 +23,10 @@ Autonomous cars racing each other on 25 real circuits, on a lap-time model check
 | `lapsim.py` | Quasi-steady-state lap simulation (corner limit + forward/backward passes), ~30 ms per lap |
 | `dynamics.py` | A car that can slide: single-track model, saturating tyres, load transfer, steering and pedal lag, 200 Hz |
 | `driver.py` | The autonomous driver: steering, speed and brake balance at the limit of grip, plus overtaking |
-| `race.py` | Standing starts, slipstream, DRS, lap timing, contact detection, scoring |
-| `app.py`, `web/` | Live 3D viewer: four cameras, timing tower, any of the 25 circuits |
+| `sensing.py` | What the car knows: position from noisy sensors, other cars from lidar and radar, grip learned from its tyres |
+| `race.py` | Standing starts, rain, slipstream, DRS, lap timing, contact detection, scoring |
+| `app.py`, `web/` | Live 3D viewer: a TV director that finds the closest fight, four other cameras, a rain button, what each car sees and plans |
+| `replay.py` | The public web page: recorded races in the same viewer |
 | `telemetry.py` | Fastest qualifying laps from [FastF1](https://github.com/theOehrly/Fast-F1) (public timing data, cached in `runs/`) |
 | `validation.py` | Calibrate on one lap, predict the others, write `runs/motorsport/validation.json` and speed-trace plots |
 
@@ -31,27 +36,42 @@ Nothing keeps a car on its line except its own steering, throttle and brakes. To
 
 - **Steering:** the slip angles the tyres need for the coming corner, plus corrections, after
   [Kapania & Gerdes (2015)](https://doi.org/10.1080/00423114.2015.1055279). It countersteers when the rear goes past its grip peak.
-- **Speed:** a lap-time plan that uses 95% of the grip, worked out separately for the front and rear axles.
+- **Speed:** a lap-time plan that uses 95% of the grip it believes it has, worked out separately for the front and rear axles.
 - **Racing:** follow at a safe gap, start a pass only on a straight, leave a car's width when alongside, give way when behind.
 
-**Alone:** no trips off the road on any of the 25 circuits. The steering was tuned on 6 of them. Against the fastest dry 2022
+It is never given the simulator's true state:
+
+- **Where it is:** gyro, accelerometers and a two-antenna RTK GNSS receiver, all with noise. In the tests the position error stays
+  under 12 cm.
+- **Who is near:** lidar and radar, 120 m ahead and 45 m behind. A car hidden behind another is remembered for 0.6 s, then lost.
+- **How much grip there is:** learned from how hard the tyres push for the slip they are given. A rain sensor tells it that it is
+  raining, not how slippery it is.
+
+**Alone:** no trips off the road on any of the 25 circuits, dry or with rain starting mid-run. The steering was tuned on 6 of them.
+Rain takes away 35% of the grip over 25 seconds. In the dry, against the fastest dry 2022
 qualifying lap:
 
 | Circuit | Driver [s] | Real F1 [s] | Gap |
 |---|---|---|---|
-| Sakhir | 91.60 | 90.56 | +1.1% |
-| São Paulo | 72.43 | 70.88 | +2.2% |
-| Mexico City | 79.91 | 77.78 | +2.7% |
-| Austin | 98.02 | 94.36 | +3.9% |
-| Suzuka | 93.04 | 89.30 | +4.2% |
-| Catalunya (car model fitted here) | 82.26 | 78.75 | +4.5% |
-| Spa | 109.92 | 103.67 | +6.0% |
-| Budapest | 82.40 | 77.38 | +6.5% |
-| Spielberg | 69.81 | 64.98 | +7.4% |
-| Monza | 86.48 | 80.16 | +7.9% |
+| Sakhir | 92.37 | 90.56 | +2.0% |
+| São Paulo | 73.02 | 70.88 | +3.0% |
+| Mexico City | 80.45 | 77.78 | +3.4% |
+| Austin | 98.72 | 94.36 | +4.6% |
+| Catalunya (car model fitted here) | 82.82 | 78.75 | +5.2% |
+| Suzuka | 93.95 | 89.30 | +5.2% |
+| Spa | 110.78 | 103.67 | +6.9% |
+| Budapest | 82.85 | 77.38 | +7.1% |
+| Spielberg | 70.17 | 64.98 | +8.0% |
+| Monza | 86.92 | 80.16 | +8.4% |
 
-**Racing:** one five-lap, eight-car race on each of the 25 circuits, with a random seed not used in tuning: 200 of 200 cars finished,
-60 overtakes, 3 contacts, 1 trip off the track. The quickest cars start at the back.
+**Racing:** one five-lap, eight-car race on each of the 25 circuits, with random seeds not used in tuning. The quickest cars start at the back.
+
+| | Finished | Overtakes | Contacts | Off the track |
+|---|---|---|---|---|
+| Dry | 200 of 200 | 61 | 6 | 2 |
+| Rain after 75 s | 200 of 200 | 136 | **35** | 0 |
+
+Rain is the weak spot: every car stayed on the road, but they touched about six times as often. The cause is not traced yet.
 
 **What broke on the way**
 
@@ -60,9 +80,11 @@ qualifying lap:
 - **Slid wide, then spun tightening its line.** It now steers by its direction of travel, not where the nose points.
 - **53 contacts in the first 6 races.** Following distance, leaving room and backing out of passes the next corner can't fit
   brought that to 0 in 12 races on the same circuits.
+- **Off the road in the rain on 12 of 25 circuits.** A straight says nothing about cornering grip, so it reached the next braking
+  zone still believing the road was dry. While it rains, it now expects to lose grip until its tyres show otherwise: 0 of 25.
 
-**Limits:** flat circuits (the data has no hills), no tyre wear, pit stops, gears, rain or lost downforce in traffic. The driver knows
-its own grip and every car's position exactly. Cars that touch are counted but pass through each other.
+**Limits:** flat circuits (the data has no hills), no tyre wear, pit stops, gears or lost downforce in traffic. Every car
+uses dry tyres. Sensor delay, GNSS outages and false detections are not modelled. Cars that touch are counted but pass through each other.
 
 ## Checks
 
@@ -112,6 +134,6 @@ reports for the lap.
 
 1. Minimum-lap-time optimal control (dynamic bicycle model, Pacejka tyres, solved as one NLP), compared with
    the QSS result and the telemetry.
-2. Imperfect sensing for the driver: noisy positions, and grip it has to estimate.
+2. Fewer contacts in the rain: find out why they happen, then fix it.
 3. Set-up and strategy studies: the downforce/drag trade-off per circuit, tyre degradation and
    pit-stop timing.

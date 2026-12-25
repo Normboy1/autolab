@@ -5,10 +5,13 @@ structure Kapania & Gerdes used on Stanford's autonomous Audi ("Design of a feed
 accurate path tracking and stability at the limits of handling", Vehicle System Dynamics 53(12), 2015). Speed comes from
 the lap-time model with part of the grip held back (`push`). Against other cars it picks a gap to the left or right of its
 line, or brakes and waits.
+
+Everything it knows about itself, the road's grip and the other cars comes from sensing.py, never from the simulator.
 """
 from __future__ import annotations
 
 import math
+import random
 from dataclasses import dataclass
 
 import numpy as np
@@ -16,11 +19,13 @@ import numpy as np
 from .dynamics import B, WHEELBASE, AxleCar, C, RaceCar
 from .lapsim import simulate
 from .raceline import min_curvature
+from .sensing import GripMeter, Lookout, Navigator
 from .track import Track
 from .vehicle import Car
 
 SIDE = 2.7                                                  # room between two cars' centre lines [m]
 K_POS, K_COURSE, K_YAW, K_CATCH, CATCH = 0.6, 0.6, 0.1, 1.5, 0.085   # steering feedback gains; rear slip that needs catching [rad]
+GRIPS = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]                 # share of dry grip each speed plan is made for
 LOOK = 2.6                                                  # how far ahead there must be room for two [s]
 BESIDE = 7.0                                                # closer than this along the road counts as alongside [m]
 EDGE = 1.6                                                  # closest the car's centre goes to the track edge [m]
@@ -30,7 +35,7 @@ class Circuit:
     """A track with its racing line, sampled about every metre for fast lookups."""
 
     def __init__(self, track: Track):
-        self.track, self.name = track, track.name
+        self.track, self.name, self.plans = track, track.name, {}
         self.line = min_curvature(track, margin=0.6).line
         self.L = self.line.length
         self.s = self.line.resample(1.0)
@@ -70,9 +75,12 @@ class Circuit:
             s += (dx * math.cos(h) + dy * math.sin(h)) / max(0.3, 1 - n * self.at(self.k, s))
         return s, n
 
-    def speeds(self, car: Car, push):
-        """The speed plan: the lap-time model's profile for a car with only `push` of the real grip."""
-        return simulate(AxleCar(**{**car.as_dict(), "mu0": car.mu0 * push}), self.s, self.kappa_np).v.tolist()
+    def speeds(self, car: Car):
+        """Speed plans for a range of grip, from standing water to a perfect road, one list per entry of GRIPS."""
+        key = (car.mu0, car.rho)
+        if key not in self.plans:
+            self.plans[key] = [simulate(AxleCar(**{**car.as_dict(), "mu0": car.mu0 * g}), self.s, self.kappa_np).v.tolist() for g in GRIPS]
+        return self.plans[key]
 
 
 def slip_for(q):
@@ -88,9 +96,11 @@ class Other:
 
 
 class Driver:
-    def __init__(self, circuit: Circuit, rc: RaceCar, push=0.95):
+    def __init__(self, circuit: Circuit, rc: RaceCar, push=0.95, seed=0, pace_car=None):
         self.c, self.rc, self.push = circuit, rc, push
-        self.v_plan = circuit.speeds(rc.car, push)
+        rnd = random.Random(seed)
+        self.nav, self.grip, self.lookout = Navigator(rnd), GripMeter(), Lookout(rnd)
+        self.plans = circuit.speeds(pace_car or rc.car)
         self.s = self.n = self.goal = self.lane = self.lane_v = 0.0
         self.passing = self.straight = self.drs = False
         self.front, self.limit, self.why = 0.5, 1e9, "Racing line"
@@ -100,9 +110,19 @@ class Driver:
         st = self.rc.st
         st.x, st.y, st.psi, st.vx = x - n * math.sin(h), y + n * math.cos(h), h, v
         self.s, self.n, self.goal, self.lane = s, n, n, n
+        self.nav.start(st)
 
-    def locate(self):
-        self.s, self.n = self.c.locate(self.rc.st.x, self.rc.st.y, self.s)
+    def planned(self, s):
+        """Planned speed at s [m/s], for the grip this car believes it has."""
+        u = (min(max(self.push * self.grip.safe, GRIPS[0]), GRIPS[-1]) - GRIPS[0]) / (GRIPS[1] - GRIPS[0])
+        i = min(int(u), len(GRIPS) - 2)
+        return self.c.at(self.plans[i], s) * (1 - u + i) + self.c.at(self.plans[i + 1], s) * (u - i)
+
+    def sense(self, dt, raining=False):
+        """Read the sensors and work out where the car is on the circuit and how much grip there is."""
+        self.nav.update(self.rc.st, dt)
+        self.s, self.n = self.c.locate(self.nav.st.x, self.nav.st.y, self.s)
+        self.grip.update(self.nav.st, self.rc, self.front, dt, raining)
 
     def room(self, v, ahead=1.1):
         """How far right and left of the line the car may go, for the next `ahead` seconds."""
@@ -117,7 +137,7 @@ class Driver:
 
         The rules are those of clean racing: alongside another car, leave it a car's width all the way to the edge of the
         road; start a pass only with a straight to finish it on; otherwise follow at a distance that grows with speed."""
-        v = self.rc.st.vx
+        v, grip = self.nav.st.vx, min(1.0, self.grip.value)
         lo, hi = self.room(v)
         beside = [o for o in others if abs(o.ds) < BESIDE + 0.05 * v]
         ahead = [o for o in others if BESIDE + 0.05 * v <= o.ds < 12 + 1.1 * v]
@@ -155,8 +175,8 @@ class Driver:
             if self.passing and straight and abs(self.goal - o.n) > SIDE - 0.6 and o.ds > 11:
                 clear = True                                # pulling out: use the tow all the way
             if o.ds > 1.0 and not clear:
-                gap = o.ds - (6.5 + (0.13 if straight else 0.2) * v)
-                cap = math.sqrt(max(0.0, o.v * o.v + 2 * 8.0 * gap)) if gap > 0 else max(min(o.v, 8.0), o.v + 1.5 * gap)
+                gap = o.ds - (6.5 + (0.13 if straight else 0.2) * v / grip)
+                cap = math.sqrt(max(0.0, o.v * o.v + 2 * 8.0 * grip * gap)) if gap > 0 else max(min(o.v, 8.0), o.v + 1.5 * gap)
                 if cap < self.limit:
                     self.limit = cap
                     if cap < v + 3:
@@ -166,10 +186,10 @@ class Driver:
 
     def control(self, dt):
         """Steering angle and drive force for this moment."""
-        c, st, car = self.c, self.rc.st, self.rc.car
+        c, st, car = self.c, self.nav.st, self.rc.car
         v = max(st.vx, 3.0)
         # slide the lane towards the goal at a speed the car can follow
-        quick = 1.2 + 2.8 * max(0.0, 1 - abs(c.at(c.k, self.s)) * v * v / 25)   # gently in corners: the tyres are busy
+        quick = 1.2 + 2.8 * max(0.0, 1 - abs(c.at(c.k, self.s)) * v * v / 25 / min(1.0, self.grip.value))   # gently in corners: the tyres are busy
         want = max(-quick, min(quick, 1.6 * (self.goal - self.lane)))
         self.lane_v += max(-9 * dt, min(9 * dt, want - self.lane_v))
         self.lane += self.lane_v * dt
@@ -178,10 +198,11 @@ class Driver:
         k = k / max(0.4, 1 - self.lane * k)
         # speed: the plan, slower where the lane is tighter than the racing line
         pace = math.sqrt(max(0.3, min(1.0, 1 - self.lane * c.at(c.k, self.s + v * 0.3)))) * (1 - 0.05 * min(1.0, abs(self.lane) / 1.5))
-        v0, v1 = c.at(self.v_plan, self.s + v * 0.05), c.at(self.v_plan, self.s + v * 0.05 + 4.0)
+        v0, v1 = self.planned(self.s + v * 0.05), self.planned(self.s + v * 0.05 + 4.0)
         target = min(v0 * pace, self.limit)
         ahead = (v1 * v1 - v0 * v0) / 8.0 if target >= v0 * pace else 0.0
         fzf, fzr, mu = self.rc.loads(st.vx, st.ax)
+        mu *= self.grip.value
         force = car.mass * (ahead + 5.0 * (target - st.vx)) + car.drag(v) + car.crr * (fzf + fzr)
         ay = v * v * k
         fyf, fyr = car.mass * ay * self.rc.b / WHEELBASE, car.mass * ay * self.rc.a / WHEELBASE

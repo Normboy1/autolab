@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import threading
 import time
@@ -28,6 +27,16 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": 
 TITLES = {"IMS": "Indianapolis oval", "MexicoCity": "Mexico City", "SaoPaulo": "São Paulo", "Nuerburgring": "Nürburgring",
           "MoscowRaceway": "Moscow Raceway", "BrandsHatch": "Brands Hatch", "YasMarina": "Yas Marina", "Catalunya": "Barcelona",
           "Spielberg": "Red Bull Ring", "Sakhir": "Bahrain", "Spa": "Spa-Francorchamps"}
+
+
+def describe(c, driver):
+    """The circuit, for drawing: edges, curvature, and the racing line with its dry speed plan."""
+    s = c.track.resample(4.0)
+    r, l = c.track.boundaries(s)
+    line = [[round(c.x[j], 2), round(c.y[j], 2), round(driver.plans[-1][j], 1)] for j in range(0, c.n, 4)]
+    return dict(name=c.name, title=TITLES.get(c.name, c.name), length=c.L, left=l.round(2).tolist(), right=r.round(2).tolist(),
+                mid=c.track.position(s).round(2).tolist(), k=c.track.curvature(s).round(5).tolist(), line=line, real=REAL_2022.get(c.name),
+                tracks=[[n, TITLES.get(n, n)] for n in NAMES], start=c.pose(0.0))
 
 
 class Session:
@@ -72,32 +81,14 @@ class Session:
 
     def track(self):
         with self.lock:
-            c, i = self.race.c, self.id
-            drv = self.race.entries[-1].d
-        s = c.track.resample(4.0)
-        r, l = c.track.boundaries(s)
-        mid = c.track.position(s)
-        line = [[round(c.x[j], 2), round(c.y[j], 2), round(drv.v_plan[j], 1)] for j in range(0, c.n, 4)]
-        return dict(id=i, name=c.name, title=TITLES.get(c.name, c.name), length=c.L, left=l.round(2).tolist(), right=r.round(2).tolist(),
-                    mid=mid.round(2).tolist(), k=c.track.curvature(s).round(5).tolist(), line=line, real=REAL_2022.get(c.name),
-                    tracks=[[n, TITLES.get(n, n)] for n in NAMES], start=c.pose(0.0))
+            return dict(describe(self.race.c, self.race.entries[-1].d), id=self.id)
 
     def state(self):
         with self.lock:
             r = self.race
             if r is None:
                 return dict(id=0, error=self.error)
-            cars = []
-            lead = r.entries[r.order[0]]
-            for i in r.order:
-                e = r.entries[i]
-                d, st = e.d, e.d.rc.st
-                gap = (e.finish - lead.finish) if e.finish and lead.finish else (lead.d.s - d.s) / max(st.vx, 15)
-                cars.append(dict(i=i, x=round(st.x, 3), y=round(st.y, 3), h=round(st.psi, 4), v=round(st.vx, 2), st=round(st.steer, 3),
-                                 fx=round(st.fx), ax=round(st.ax, 1), ay=round(st.ay, 1), lap=max(0, math.floor(d.s / r.c.L)) + 1, s=round(d.s, 1),
-                                 gap=round(gap, 2), last=e.last, best=e.best, done=e.finish is not None, why=d.why, drs=d.drs))
-            return dict(id=self.id, t=round(r.t, 3), hold=r.hold, laps=r.laps, warp=self.warp, passes=r.passes, contacts=r.contacts,
-                        over=r.done, cars=cars, error=self.error)
+            return dict(r.snapshot(), id=self.id, warp=self.warp, error=self.error)
 
     def call(self, op, p):
         if op == "track":
@@ -106,6 +97,9 @@ class Session:
             self.want = p["name"]
         elif op == "restart":
             self.want = self.race.c.name
+        elif op == "rain":
+            with self.lock:
+                self.race.raining = bool(p["on"])
         elif op == "warp":
             self.warp = {0: 0, 1: 1, 2: 2, 4: 4}[int(p["x"])]
         else:

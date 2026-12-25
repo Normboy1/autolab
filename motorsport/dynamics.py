@@ -97,6 +97,7 @@ class State:
 class RaceCar:
     car: Car
     st: State = field(default_factory=State)
+    surface: float = 1.0                                    # grip of the road: 1 dry, about 0.65 wet. Drivers are not told
     tow: float = 0.0                                        # share of drag removed by the car in front
 
     def __post_init__(self):
@@ -114,6 +115,7 @@ class RaceCar:
         s.steer += rate * dt
         s.fx += (min(fx_cmd, c.power / max(s.vx, 1.0)) - s.fx) * min(1.0, dt / PEDAL_LAG)
         fzf, fzr, mu = self.loads(s.vx, s.ax)
+        mu *= self.surface
         share = 1.0 if s.fx > 0 else 1 - front              # drive goes to the rear wheels, braking to all four
         fxr = max(-mu * fzr, min(mu * fzr, s.fx * share))
         fxf = max(-mu * fzf, min(0.0, s.fx * (1 - share)))

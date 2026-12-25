@@ -14,7 +14,9 @@ leaving out `--fsw`.
 
 **[`ofp/`](ofp/) is the same autopilot as real avionics software**: C, written requirements, traced tests, one-command verification.
 **[`rtos/`](rtos/) runs that program as real-time tasks** on a simulated FreeRTOS, with task failures to try.
-[`HIRING.md`](HIRING.md) sets out what Boeing asks of flight-software candidates and how this repo lines up.
+
+The 767 flies a loop of six waypoints by itself, and starts a new flight after a crash. Change a target and you have control; **Fly
+route** gives it back. The route planner is part of the viewer, not of the flight program, and uses the exact position.
 
 ## The interface
 
