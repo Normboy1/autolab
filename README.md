@@ -1,45 +1,96 @@
 # AutoLab
 
-A lab for **making, training and testing autonomous systems** in simulation: build a vehicle, give it a
-flight model grounded in real component data, train or write its autonomy, test it against real
-autopilot firmware and in Monte Carlo campaigns, and command whole fleets in a simulated valley.
+[![tests](https://github.com/Normboy1/autolab/actions/workflows/tests.yml/badge.svg)](https://github.com/Normboy1/autolab/actions/workflows/tests.yml)
+[![767 flight software](https://github.com/Normboy1/autolab/actions/workflows/boeing.yml/badge.svg)](https://github.com/Normboy1/autolab/actions/workflows/boeing.yml)
 
-| Make | Train | Test | Operate |
-|---|---|---|---|
-| Vehicles from CAD (Stork, Kestrel), bring-your-own drone, URDF models | Racing policies (DAgger, PPO), vision detectors (YOLO), controllers (MPC, LQR, PID) | ArduPlane SITL in the loop, deterministic flight-software harness, Monte Carlo with randomised physics, autotune | Matrix: a web command center for a fleet flying over a simulated valley |
+**Flight software, self-driving and the simulators to prove them.** C and C++ where timing matters, Python for the rest,
+and every result measured against real data, real firmware or trips the software had never seen.
 
-| Folder | What it is |
+![A racing drone, a Boeing 767, a self-driving car in Los Angeles and a survey aircraft, all flying or driving themselves in simulation](docs/media/autolab.webp)
+
+*All four are flying or driving themselves: a drone race under model predictive control, a 767 on C flight software, a Civic in
+downtown Los Angeles, and a fixed-wing aircraft designed in this repo. Simulation only: nothing here has run on a real vehicle.*
+
+## Results
+
+| | Measured result | Evidence |
+|---|---|---|
+| **767 flight software in C** | 25 of 25 built requirements traced to code and passing tests, 100% MC/DC coverage, 8 of 8 test flights including an engine failure and failed sensors | [boeing/ofp](boeing/ofp/) |
+| **Real-time kernel** | A simulated FreeRTOS that gives the same task order as the real FreeRTOS 11.1 on ten comparison programs | [boeing/rtos](boeing/rtos/) |
+| **Self-driving in LA traffic** | 18 of 18 unseen trips finished with no incident; the first version finished 3 of 18, under a stricter time limit | [city](city/) |
+| **Drone racing** | Model predictive control finishes 11 of 12 races with varied drones, averaging 17.1 s. A neural network finishes 12 of 12, but takes 39.3 s | [aerosim-lab](aerosim-lab/docs/guide.md#3-results) |
+| **Lap-time model** | Fitted to one real F1 lap, then predicted 7 other circuits with a mean error of 1.65% (4.6% at worst, at low-downforce Monza, which is outside those 7) | [motorsport](motorsport/) |
+| **Airflow simulation** | Lift within 0.8% and drag within 3.7% of NASA's reference for the NACA 0012 wing section at 10° | [aerostudio](aerostudio/) |
+
+## Start here: flight software for a 767
+
+![The 767 in a turn, with flight display, engine display and live task timeline](docs/media/boeing.jpg)
+
+An autopilot built the way avionics software is built, following the shape of DO-178C (practice, not certified):
+
+- **Written requirements** trace to [C code](boeing/ofp/src/fc.c) with no heap and a fixed 50 Hz step, then to the tests that prove them.
+- **Real-time tasks** with a watchdog, priority inheritance and a 10 ms deadline. Hang a task or cause a priority inversion from the
+  viewer and watch what happens.
+- **Tests that are tested.** At 100% MC/DC coverage, the first test suite still caught only 117 of 263 planted bugs. Stall protection
+  could have pushed the nose the wrong way unnoticed. The requirements and tests were then rewritten; [the story is here](boeing/ofp/README.md).
+
+One command checks all of it: `.venv/bin/python -m boeing.ofp.verify`.
+
+## Self-driving in Los Angeles
+
+![A Civic following its planned path through downtown Los Angeles](docs/media/city.jpg)
+
+Lidar perception, tracking, prediction, planning and control through 56 real signalled junctions, with about 130 other vehicles,
+pedestrians and jaywalkers. Each version sat an exam on trips it had never seen. [What broke and how it was fixed](city/README.md)
+includes the failures, and the hardware check it still doesn't pass. Alongside it, [drive](drive/) is the C safety controller that
+decides what the computer is allowed to do to the steering and brakes.
+
+## Commanding a fleet
+
+![Matrix, a web command center with drones in formation over a valley](docs/media/matrix.jpg)
+
+[Matrix](matrix/) runs a drone fleet over a 6 × 6 km valley, live in the browser or on a phone: missions, formations and dogfights,
+on the same flight model that is tested with real ArduPilot firmware.
+
+## Checked against the real world
+
+| Simulated and real F1 lap at Suzuka | Simulated airflow against NASA and wind-tunnel data |
 |---|---|
-| [`matrix/`](matrix/) | Matrix command center: real-time fleet sim over the 6 × 6 km Ridgeview valley, 3D web UI, WebSocket/REST API |
-| [`motorsport/`](motorsport/) | Real circuits (25), minimum-curvature racing line, lap-time simulation checked against real F1 qualifying telemetry (FastF1). Autonomous driver next |
-| [`aerostudio/`](aerostudio/) | Aerospace engineering environment: ISA, panel method, C-grids, OpenFOAM RANS validated on NACA 0012 against NASA TMR data (Milestone 1) |
-| [`boeing/`](boeing/) | Boeing 767 flight-software lab: 6-DOF flight model, your autopilot in one file, live 3D viewer, scored test flights with failures |
-| [`nav/`](nav/) | GPS-denied navigation: realistic IMU/baro/mag/pitot/GPS/camera models, flight harness, baselines (in progress) |
-| [`aerosim-lab/`](aerosim-lab/) | Simulation lab (C++ engine + Python): flight physics, ArduPilot SITL, racing, control, surveillance autonomy, dogfight game. Imported from `aerosim-lab` with history |
-| [`dronesim-dashboard/`](dronesim-dashboard/) | flightsim: deterministic SITL harness for flight software, 3D world viewer and API. Imported from `DroneSIMDashboard` with history |
+| ![Speed traces of the real and simulated lap](docs/media/f1-suzuka.png) | ![Lift, drag and pressure compared with published data](docs/media/naca0012.png) |
 
-`aerosim-lab/` and `dronesim-dashboard/` keep their full git histories (merged from the
-`aerosim-lab` and `DroneSIMDashboard` repositories).
+## Run it
 
-Everything here is simulation. Nothing commands a real aircraft unless you deliberately connect a
-real autopilot, and the real-aircraft parameter files in `aerosim-lab/data/ardupilot` are
-SITL-oriented (see `aerosim-lab/docs/flight_physics.md` before flying hardware).
-
-## Matrix quick start
+Needs Python 3.11+, CMake and a C/C++ compiler. Checked from a fresh copy on macOS; GitHub runs the same commands on Linux.
 
 ```
-.venv/bin/python -m matrix.server                # http://127.0.0.1:8090/
+python3 lab.py setup          # install and build, a few minutes
+python3 lab.py demo boeing    # or: city, matrix, drive
+python3 lab.py test           # every test suite, about 2 minutes
 ```
 
-Matrix needs only the Python standard library plus numpy, and imports the aerosim flight model.
-Set up an environment with `python -m venv .venv && .venv/bin/pip install numpy opencv-python`, then
-build the aerosim engine (`aerosim-lab/README.md`, CMake). The Stork render meshes come from a
-purchased model pack and are not in the repository; the flight model works without them.
+Some 3D models have licences that don't allow sharing, so a fresh copy draws simple shapes in their place. The simulations are the same.
 
-## Tests
+## All nine projects
 
+| Project | What it is | State |
+|---|---|---|
+| [boeing](boeing/) | 767 flight model, C flight program, simulated FreeRTOS, live flight deck | Working; one requirement open |
+| [city](city/) | Self-driving stack in simulated LA traffic | Working; 7 of 8 hardware checks pass |
+| [drive](drive/) | Safety controller and in-car screen for a real Civic, with a [bench build plan](drive/bench/) | Simulation; hardware not bought yet |
+| [aerosim-lab](aerosim-lab/) | C++20 engine: aircraft, racing, sensors, control, learning, with Betaflight and ArduPilot firmware in the loop | Working; the Unreal app is not compiled yet |
+| [matrix](matrix/) | Drone fleet command center | Working |
+| [dronesim-dashboard](dronesim-dashboard/) | Repeatable fault-injection tests for any drone autopilot, in any language | Working |
+| [aerostudio](aerostudio/) | Airflow simulation with published pass criteria | Milestone 1 of 4 |
+| [motorsport](motorsport/) | 25 real circuits, racing lines and lap times | Lap model working; autonomous driver next |
+| [nav](nav/) | Flying without GPS | Step 1 of 6: sensors and baselines |
+
+```mermaid
+flowchart LR
+  E["aerosim-lab<br/>C++ engine"] --> M["matrix"] --> N["nav"]
+  F["dronesim-dashboard"] --> M
+  E -. real firmware .- A["ArduPilot, Betaflight"]
+  AS["aerostudio"] -- air model --> B["boeing"] & R["motorsport"]
+  D["drive"] --- C["city"]
 ```
-.venv/bin/python -m pytest -q matrix/tests nav/tests aerostudio/tests motorsport/tests boeing/tests
-cd aerosim-lab && PYTHONPATH=python ../.venv/bin/python -m pytest -q python/tests
-cd dronesim-dashboard && ../.venv/bin/python -m pytest -q tests
-```
+
+Map data © OpenStreetMap contributors. Car model in the images: "Honda Civic Ferio EK 2000" by Merc_TV on Sketchfab (listed CC BY), modified.
