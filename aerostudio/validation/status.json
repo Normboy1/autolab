@@ -1,0 +1,277 @@
+{
+  "milestone": "M1",
+  "checks": [
+    {
+      "id": "V-ISA-1",
+      "capability": "atmosphere",
+      "measured": "max rel. error 0.0004 %",
+      "criterion": "< 0.05 %",
+      "passed": true,
+      "detail": {
+        "max_rel": 3.918174716233125e-06
+      }
+    },
+    {
+      "id": "V-PAN-1",
+      "capability": "aero.panel2d",
+      "measured": "n=300: CL(KJ) 0.033 %, CL(p) 0.352 %, RMS dCp 0.0087; n=1200: max dCp 0.0158",
+      "criterion": "< 0.1 %, < 0.5 %, < 0.01; < 0.02",
+      "passed": true,
+      "detail": {
+        "150": {
+          "0": {
+            "cl_kj_err": -0.000785028632822482,
+            "cl_p_err": -0.007096368665812314,
+            "cp_max": 0.02789252782775703,
+            "cp_rms": 0.006610492708680835
+          },
+          "10": {
+            "cl_kj_err": -0.00024326683860564913,
+            "cl_p_err": -0.0065781520103128654,
+            "cp_max": 0.10082382099142251,
+            "cp_rms": 0.014995302963112071
+          },
+          "5": {
+            "cl_kj_err": -0.0003492769060476908,
+            "cl_p_err": -0.006478490303854723,
+            "cp_max": 0.05304459218583513,
+            "cp_rms": 0.009053468056716581
+          }
+        },
+        "300": {
+          "0": {
+            "cl_kj_err": -0.000331599933207527,
+            "cl_p_err": -0.003519604232897211,
+            "cp_max": 0.012404957082100682,
+            "cp_rms": 0.003176642957491136
+          },
+          "10": {
+            "cl_kj_err": -6.693282708136739e-05,
+            "cl_p_err": -0.003274049843682514,
+            "cp_max": 0.06506906850547978,
+            "cp_rms": 0.008716937242297378
+          },
+          "5": {
+            "cl_kj_err": -0.00011872196775075672,
+            "cl_p_err": -0.003232617821937178,
+            "cp_max": 0.03203515212402497,
+            "cp_rms": 0.004993243125618875
+          }
+        },
+        "600": {
+          "0": {
+            "cl_kj_err": -0.00012496022063390733,
+            "cl_p_err": -0.0017272234118328456,
+            "cp_max": 0.006051302840680756,
+            "cp_rms": 0.001552902584416054
+          },
+          "10": {
+            "cl_kj_err": -1.2727979476268025e-05,
+            "cl_p_err": -0.0016256486857271213,
+            "cp_max": 0.031149536715251003,
+            "cp_rms": 0.004101307464914381
+          },
+          "5": {
+            "cl_kj_err": -3.4689194869041984e-05,
+            "cl_p_err": -0.0016040353477514424,
+            "cp_max": 0.015391756254038436,
+            "cp_rms": 0.002378407781631905
+          }
+        },
+        "1200": {
+          "0": {
+            "cl_kj_err": 8.920277536850207e-06,
+            "cl_p_err": -0.0007943374530399172,
+            "cp_max": 0.003011560524696477,
+            "cp_rms": 0.0007694529991616294
+          },
+          "10": {
+            "cl_kj_err": 1.3821596191343488e-05,
+            "cl_p_err": -0.000794909686812173,
+            "cp_max": 0.015812764557735726,
+            "cp_rms": 0.002042331201527013
+          },
+          "5": {
+            "cl_kj_err": 1.286252316967662e-05,
+            "cl_p_err": -0.0007749380058089672,
+            "cp_max": 0.007738794571413132,
+            "cp_rms": 0.001177765687609773
+          }
+        }
+      }
+    },
+    {
+      "id": "V-PAN-2",
+      "capability": "aero.panel2d",
+      "measured": "order CL(p) 1.02, RMS dCp 0.97",
+      "criterion": ">= 0.9",
+      "passed": 1.0,
+      "detail": {
+        "order_cl": 1.0156519219925682,
+        "order_cp_rms": 0.9716403182028489
+      }
+    },
+    {
+      "id": "V-PAN-3",
+      "capability": "aero.panel2d",
+      "measured": "|CL| 1.5e-15, Cp asym 1.7e-12",
+      "criterion": "< 1e-6",
+      "passed": true,
+      "detail": {
+        "cl": 1.4710455076283324e-15,
+        "asym": 1.7406076580073204e-12
+      }
+    },
+    {
+      "id": "V-MESH-1",
+      "capability": "mesh.cgrid2d",
+      "measured": "checkMesh aspect-ratio only (max AR 2.6e+07; TMR grid 2.9e+07), non-ortho 51.4, skew 0.22",
+      "criterion": "no failures but aspect ratio; non-ortho < 70; skew < 4",
+      "passed": true,
+      "detail": {
+        "own": {
+          "ok": false,
+          "aspect_ratio_only": true,
+          "max_aspect": 26055495.07,
+          "max_nonortho": 51.43260699,
+          "max_skewness": 0.2231069217,
+          "cells": 57344
+        },
+        "tmr": {
+          "ok": false,
+          "aspect_ratio_only": true,
+          "max_aspect": 29487131.69,
+          "max_nonortho": 51.91859926,
+          "max_skewness": 0.5399243688,
+          "cells": 57344
+        }
+      }
+    },
+    {
+      "id": "V-MESH-2",
+      "capability": "mesh.cgrid2d",
+      "measured": "a=10: CL 1.0773 (-0.49 %), CD 0.01224 (+3.2 %) vs same solver on TMR grid",
+      "criterion": "CL within 1 %, CD within 5 %",
+      "passed": true,
+      "detail": {
+        "cl": 1.077292914137,
+        "cd": 0.012239577691194999,
+        "cm": 0.006390256086071999,
+        "cl_osc": 6.360010000006078e-05,
+        "cd_osc": 3.213872000000159e-06,
+        "cl_drift_1000": -0.00042040637849982687,
+        "cd_drift_1000": -2.1091712895000836e-05,
+        "iterations": 8000,
+        "wall_s": 1032.2778689861298,
+        "mesh": {
+          "ok": false,
+          "aspect_ratio_only": true,
+          "max_aspect": 26055495.07,
+          "max_nonortho": 51.43260699,
+          "max_skewness": 0.2231069217,
+          "cells": 57344
+        },
+        "quality": {
+          "cells": 57344,
+          "min_area": 2.9708798993703124e-09,
+          "negative": 0,
+          "max_nonortho_deg": 20.21420246816535,
+          "first_cell": 2e-06,
+          "farfield": 500.0006695859535
+        },
+        "yplus_max": 0.7527728933
+      }
+    },
+    {
+      "id": "V-N12-1",
+      "capability": "aero.openfoam (2D RANS SA)",
+      "measured": "CL 1.0826 (-0.76 %), CD 0.01185 (-3.7 %)",
+      "criterion": "CL within 2 % of 1.0909, CD within 8 % of 0.01231",
+      "passed": true,
+      "detail": {
+        "cl": 1.0825743841470001,
+        "cd": 0.011854448077875,
+        "cm": 0.0054774425555615,
+        "cl_osc": 3.602879999986541e-05,
+        "cd_osc": 3.697837000000981e-06,
+        "cl_drift_1000": -0.0002094357664996771,
+        "cd_drift_1000": -9.34906830499932e-06,
+        "iterations": 8000,
+        "wall_s": 829.3449988365173,
+        "mesh": {
+          "ok": false,
+          "aspect_ratio_only": true,
+          "max_aspect": 29487131.69,
+          "max_nonortho": 51.91859926,
+          "max_skewness": 0.5399243688,
+          "cells": 57344
+        },
+        "quality": {
+          "cells": 57344,
+          "min_area": 5.703442669003064e-10,
+          "negative": 0,
+          "max_nonortho_deg": 38.28230766604621,
+          "first_cell": 1.7186477210370231e-06,
+          "farfield": 499.167311095771
+        },
+        "yplus_max": 1.007451508
+      }
+    },
+    {
+      "id": "V-N12-2",
+      "capability": "aero.openfoam (2D RANS SA)",
+      "measured": "CL -0.00232, CD 0.00848 (+3.5 %)",
+      "criterion": "|CL| < 0.005, CD within 8 % of 0.00819",
+      "passed": true,
+      "detail": {
+        "cl": -0.002315658972976246,
+        "cd": 0.008478841609198,
+        "cm": -0.0014564274859148502,
+        "cl_osc": 0.0207335607812,
+        "cd_osc": 3.235200950000086e-05,
+        "cl_drift_1000": -0.009255174704455471,
+        "cd_drift_1000": -1.983607142149943e-05,
+        "iterations": 8000,
+        "wall_s": 1652.4871091842651,
+        "mesh": {
+          "ok": false,
+          "aspect_ratio_only": true,
+          "max_aspect": 29487131.69,
+          "max_nonortho": 51.91859926,
+          "max_skewness": 0.5399243688,
+          "cells": 57344
+        },
+        "quality": {
+          "cells": 57344,
+          "min_area": 5.703442669003064e-10,
+          "negative": 0,
+          "max_nonortho_deg": 38.28230766604621,
+          "first_cell": 1.7186477210370231e-06,
+          "farfield": 499.167311095771
+        },
+        "yplus_max": 0.295920178
+      }
+    },
+    {
+      "id": "V-N12-3",
+      "capability": "aero.openfoam (2D RANS SA)",
+      "measured": "dCL/da 0.1085/deg (+0.9 % vs McCroskey)",
+      "criterion": "within 3 %",
+      "passed": 1.0,
+      "detail": {
+        "slope": 0.10848900431199762
+      }
+    },
+    {
+      "id": "V-N12-4",
+      "capability": "aero.openfoam (2D RANS SA)",
+      "measured": "RMS dCp 0.019 vs Gregory & O'Reilly (upper, a=10)",
+      "criterion": "< 0.05",
+      "passed": true,
+      "detail": {
+        "rms": 0.0193545214824244,
+        "n": 18
+      }
+    }
+  ]
+}
