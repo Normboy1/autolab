@@ -1,0 +1,12 @@
+# Everything the simulators and tests need. `python3 lab.py setup` installs it into .venv.
+numpy
+scipy
+matplotlib
+opencv-python-headless
+gymnasium
+osqp
+pymavlink
+commonroad-vehicle-models
+pybind11
+pytest
+# Optional, for training and extra tests: torch onnxruntime stable-baselines3. For real F1 laps: fastf1
