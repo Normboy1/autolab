@@ -1,0 +1,533 @@
+{
+ "design": {
+  "span": 3200,
+  "root_chord": 240,
+  "tip_chord": 240,
+  "dihedral": 2.5,
+  "incidence": 0.5,
+  "washout": 0.0,
+  "airfoil": "sd7062",
+  "wing_x": 400,
+  "wing_z": 85,
+  "aileron": [
+   0.5,
+   1.0
+  ],
+  "aileron_hinge": 0.75,
+  "boom_y": 300,
+  "boom_x0": 500,
+  "boom_x1": 1500,
+  "boom_od": 20,
+  "tail_x": 1330,
+  "stab_chord": 170,
+  "elevator_hinge": 0.65,
+  "fin_height": 250,
+  "fin_root": 170,
+  "fin_tip": 170,
+  "fin_sweep": 0,
+  "rudder_hinge": 0.65,
+  "tail_airfoil": "naca0009",
+  "spar_od": 20,
+  "spar_id": 18,
+  "spar_len": 2000,
+  "prop_in": [
+   16.0,
+   10.0
+  ],
+  "prop_rpm": 8000,
+  "static_thrust": 34.0,
+  "battery_cells": 6,
+  "battery_mah": 16000,
+  "cruise": 17.0,
+  "static_margin": 0.12,
+  "load_factor": 4.0,
+  "max_deflection": 22.0
+ },
+ "mass_kg": 5.057170579587356,
+ "cg_cad_m": [
+  0.510417340940371,
+  0.0015010364688245153,
+  0.016615242732389898
+ ],
+ "parts": [
+  {
+   "part": "pod",
+   "mass_kg": 0.5572,
+   "com_cad_m": [
+    0.3889,
+    -0.0002,
+    0.001
+   ],
+   "note": "PETG, 1 mm wall, four pieces, + 90 g ribs, hatch, wing saddle"
+  },
+  {
+   "part": "wing_R",
+   "mass_kg": 0.2532,
+   "com_cad_m": [
+    0.49,
+    0.7824,
+    0.1262
+   ],
+   "note": "XPS 30 kg/m3, laminating film 0.09 kg/m2"
+  },
+  {
+   "part": "aileron_R",
+   "mass_kg": 0.0185,
+   "com_cad_m": [
+    0.6,
+    1.2,
+    0.1396
+   ],
+   "note": "cut from the outer wing panel"
+  },
+  {
+   "part": "wing_L",
+   "mass_kg": 0.2532,
+   "com_cad_m": [
+    0.49,
+    -0.7824,
+    0.1262
+   ],
+   "note": "XPS 30 kg/m3, laminating film 0.09 kg/m2"
+  },
+  {
+   "part": "aileron_L",
+   "mass_kg": 0.0185,
+   "com_cad_m": [
+    0.6,
+    -1.2,
+    0.1396
+   ],
+   "note": "cut from the outer wing panel"
+  },
+  {
+   "part": "stab",
+   "mass_kg": 0.0341,
+   "com_cad_m": [
+    1.3855,
+    0.0,
+    0.092
+   ],
+   "note": "XPS, film"
+  },
+  {
+   "part": "elevator",
+   "mass_kg": 0.0128,
+   "com_cad_m": [
+    1.4609,
+    -0.0,
+    0.0921
+   ],
+   "note": "XPS, film"
+  },
+  {
+   "part": "boom_R",
+   "mass_kg": 0.1255,
+   "com_cad_m": [
+    1.0,
+    0.3,
+    0.0921
+   ],
+   "note": "carbon tube 20 x 18 mm + 30 g printed saddle"
+  },
+  {
+   "part": "fin_R",
+   "mass_kg": 0.0156,
+   "com_cad_m": [
+    1.3862,
+    0.3,
+    0.2158
+   ],
+   "note": "XPS, film"
+  },
+  {
+   "part": "rudder_R",
+   "mass_kg": 0.0053,
+   "com_cad_m": [
+    1.4609,
+    0.3,
+    0.2231
+   ],
+   "note": "XPS, film"
+  },
+  {
+   "part": "boom_L",
+   "mass_kg": 0.1255,
+   "com_cad_m": [
+    1.0,
+    -0.3,
+    0.0921
+   ],
+   "note": "carbon tube 20 x 18 mm + 30 g printed saddle"
+  },
+  {
+   "part": "fin_L",
+   "mass_kg": 0.0156,
+   "com_cad_m": [
+    1.3862,
+    -0.3,
+    0.2158
+   ],
+   "note": "XPS, film"
+  },
+  {
+   "part": "rudder_L",
+   "mass_kg": 0.0053,
+   "com_cad_m": [
+    1.4609,
+    -0.3,
+    0.2231
+   ],
+   "note": "XPS, film"
+  },
+  {
+   "part": "spar_R",
+   "mass_kg": 0.0955,
+   "com_cad_m": [
+    0.472,
+    0.4995,
+    0.1148
+   ],
+   "note": "carbon tube"
+  },
+  {
+   "part": "spar_tip_R",
+   "mass_kg": 0.028,
+   "com_cad_m": [
+    0.472,
+    1.1484,
+    0.1431
+   ],
+   "note": "carbon tube 12 x 10"
+  },
+  {
+   "part": "spar_L",
+   "mass_kg": 0.0955,
+   "com_cad_m": [
+    0.472,
+    -0.4995,
+    0.1148
+   ],
+   "note": "carbon tube"
+  },
+  {
+   "part": "spar_tip_L",
+   "mass_kg": 0.028,
+   "com_cad_m": [
+    0.472,
+    -1.1484,
+    0.1431
+   ],
+   "note": "carbon tube 12 x 10"
+  },
+  {
+   "part": "joiner",
+   "mass_kg": 0.138,
+   "com_cad_m": [
+    0.472,
+    -0.0,
+    0.093
+   ],
+   "note": "18 mm aluminium rod, bent to the dihedral"
+  },
+  {
+   "part": "motor",
+   "mass_kg": 0.29,
+   "com_cad_m": [
+    0.8225,
+    0.0,
+    0.02
+   ],
+   "note": "50 mm outrunner, 6S"
+  },
+  {
+   "part": "prop",
+   "mass_kg": 0.05,
+   "com_cad_m": [
+    0.856,
+    0.0001,
+    0.0206
+   ],
+   "note": "16x10"
+  },
+  {
+   "part": "spinner",
+   "mass_kg": 0.02,
+   "com_cad_m": [
+    0.8656,
+    0.0,
+    0.02
+   ],
+   "note": "print"
+  },
+  {
+   "part": "battery",
+   "mass_kg": 1.95,
+   "com_cad_m": [
+    0.4113,
+    0.0,
+    -0.022
+   ],
+   "note": "catalogue mass"
+  },
+  {
+   "part": "autopilot",
+   "mass_kg": 0.055,
+   "com_cad_m": [
+    0.27,
+    0.0,
+    0.028
+   ],
+   "note": "catalogue mass"
+  },
+  {
+   "part": "esc",
+   "mass_kg": 0.095,
+   "com_cad_m": [
+    0.68,
+    0.0,
+    0.01
+   ],
+   "note": "catalogue mass"
+  },
+  {
+   "part": "telemetry",
+   "mass_kg": 0.04,
+   "com_cad_m": [
+    0.25,
+    0.0,
+    -0.03
+   ],
+   "note": "catalogue mass"
+  },
+  {
+   "part": "receiver",
+   "mass_kg": 0.015,
+   "com_cad_m": [
+    0.19,
+    0.0,
+    -0.028
+   ],
+   "note": "catalogue mass"
+  },
+  {
+   "part": "airspeed",
+   "mass_kg": 0.012,
+   "com_cad_m": [
+    0.27,
+    0.04,
+    -0.028
+   ],
+   "note": "catalogue mass"
+  },
+  {
+   "part": "wiring",
+   "mass_kg": 0.15,
+   "com_cad_m": [
+    0.4,
+    0.0,
+    0.045
+   ],
+   "note": "catalogue mass"
+  },
+  {
+   "part": "camera",
+   "mass_kg": 0.09,
+   "com_cad_m": [
+    0.1,
+    0.0,
+    -0.066
+   ],
+   "note": "fixed camera, looking down and ahead"
+  },
+  {
+   "part": "gps",
+   "mass_kg": 0.045,
+   "com_cad_m": [
+    0.33,
+    0.0,
+    0.086
+   ],
+   "note": ""
+  },
+  {
+   "part": "servo_ail_R",
+   "mass_kg": 0.024,
+   "com_cad_m": [
+    0.55,
+    1.13,
+    0.1423
+   ],
+   "note": ""
+  },
+  {
+   "part": "servo_ail_L",
+   "mass_kg": 0.024,
+   "com_cad_m": [
+    0.55,
+    -1.13,
+    0.1423
+   ],
+   "note": ""
+  },
+  {
+   "part": "servo_rud_R",
+   "mass_kg": 0.024,
+   "com_cad_m": [
+    1.27,
+    0.3,
+    0.0761
+   ],
+   "note": ""
+  },
+  {
+   "part": "servo_rud_L",
+   "mass_kg": 0.024,
+   "com_cad_m": [
+    1.27,
+    -0.3,
+    0.0761
+   ],
+   "note": ""
+  },
+  {
+   "part": "servo_elev",
+   "mass_kg": 0.024,
+   "com_cad_m": [
+    1.23,
+    0.3,
+    0.0761
+   ],
+   "note": ""
+  },
+  {
+   "part": "wheel_nose",
+   "mass_kg": 0.045,
+   "com_cad_m": [
+    0.2,
+    -0.0,
+    -0.2
+   ],
+   "note": ""
+  },
+  {
+   "part": "leg_nose",
+   "mass_kg": 0.055,
+   "com_cad_m": [
+    0.2,
+    -0.0,
+    -0.126
+   ],
+   "note": "spring steel wire"
+  },
+  {
+   "part": "wheel_R",
+   "mass_kg": 0.045,
+   "com_cad_m": [
+    0.6,
+    0.19,
+    -0.193
+   ],
+   "note": ""
+  },
+  {
+   "part": "leg_R",
+   "mass_kg": 0.055,
+   "com_cad_m": [
+    0.6,
+    0.1187,
+    -0.1225
+   ],
+   "note": "spring steel wire"
+  },
+  {
+   "part": "wheel_L",
+   "mass_kg": 0.045,
+   "com_cad_m": [
+    0.6,
+    -0.19,
+    -0.193
+   ],
+   "note": ""
+  },
+  {
+   "part": "leg_L",
+   "mass_kg": 0.055,
+   "com_cad_m": [
+    0.6,
+    -0.1188,
+    -0.1225
+   ],
+   "note": "spring steel wire"
+  }
+ ],
+ "aero_info": {
+  "S": 0.7687316622054299,
+  "b": 3.2030485925226246,
+  "c": 0.24,
+  "AR": 13.346035802177603,
+  "e": 0.6100490201413149,
+  "CL_max": 1.6311070338179552,
+  "alpha_stall_deg": 16.0,
+  "LD_max": 13.71241587743649,
+  "alpha_deg": [
+   -4.0,
+   -3.0,
+   -2.0,
+   -1.0,
+   0.0,
+   1.0,
+   2.0,
+   3.0,
+   4.0,
+   5.0,
+   6.0,
+   7.0,
+   8.0
+  ],
+  "CL": [
+   0.020200250069425933,
+   0.11864893438244418,
+   0.2158388394501087,
+   0.31313444680559466,
+   0.4147583719501454,
+   0.5213448453228479,
+   0.6310189658515075,
+   0.7379341050622513,
+   0.8395740934213304,
+   0.9372529791352874,
+   1.0322158162347508,
+   1.1244631346185152,
+   1.212948273061014
+  ],
+  "CD": [
+   0.02574739502263759,
+   0.02468624951608709,
+   0.02433508433089615,
+   0.024815668724678788,
+   0.02655788981870599,
+   0.02928537810243537,
+   0.03285507910167738,
+   0.037126701436922795,
+   0.04195598906852798,
+   0.047299245498894804,
+   0.053151422318913615,
+   0.05949789691477467,
+   0.06629001321787927
+  ],
+  "estimate_before_cfd": {
+   "CLa": 5.62395,
+   "CL0": 0.42664,
+   "CDp": 0.02271,
+   "Cma": -0.58245,
+   "Cm0": 0.04003
+  },
+  "cfd_static_margin": 0.10205496578845673
+ },
+ "extra_drag_area_m2": {
+  "wheels and legs": 0.0022,
+  "camera window": 0.0003,
+  "GPS mast, antennas": 0.0005,
+  "gaps, horns, cooling": 0.0014
+ }
+}

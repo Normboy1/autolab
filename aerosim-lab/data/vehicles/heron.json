@@ -1,0 +1,136 @@
+{
+  "type": "fixed_wing",
+  "name": "heron",
+  "description": "Heron: 3.2 m twin-boom pusher endurance UAV designed in build123d (tools/cad/heron_uav.py). Mass, CG and inertia from the CAD solids; aerodynamics from AeroSandbox; motor and prop figures assumed, not measured.",
+  "mass": 5.0572,
+  "inertia": [
+    [
+      0.74525,
+      0.0,
+      -0.03541
+    ],
+    [
+      0.0,
+      0.3592,
+      0.0
+    ],
+    [
+      -0.03541,
+      0.0,
+      1.04236
+    ]
+  ],
+  "geometry": {
+    "S": 0.76873,
+    "b": 3.20305,
+    "c": 0.24,
+    "e": 0.61005
+  },
+  "aero": {
+    "CL0": 0.37022,
+    "CLa": 5.27892,
+    "CLq": 7.05177,
+    "CLde": 0.29012,
+    "CD0": 0.03401,
+    "CDa": 0.0,
+    "CDq": 0.0,
+    "CDde": 0.0,
+    "CDp": 0.03401,
+    "Cm0": -0.01162,
+    "Cma": -0.53874,
+    "Cmq": -15.94273,
+    "Cmde": -1.01796,
+    "CY0": 0.0,
+    "CYb": -0.3649,
+    "CYp": -0.04693,
+    "CYr": 0.17922,
+    "CYda": 0.05528,
+    "CYdr": 0.08582,
+    "Cl0": 0.0,
+    "Clb": -0.09277,
+    "Clp": -0.65285,
+    "Clr": 0.13971,
+    "Clda": 0.47653,
+    "Cldr": 0.00644,
+    "Cn0": 0.0,
+    "Cnb": 0.07943,
+    "Cnp": -0.05199,
+    "Cnr": -0.04526,
+    "Cnda": -0.01104,
+    "Cndr": -0.02563,
+    "stall_M": 50.0,
+    "stall_alpha0": 0.27925
+  },
+  "max_deflection_deg": 22.0,
+  "propulsion": {
+    "S_prop": 0.12972,
+    "C_prop": 0.3731,
+    "k_motor": 33.86667,
+    "motor": {
+      "max_speed": 837.7580409572781,
+      "tau_up": 0.08
+    }
+  },
+  "battery": {
+    "cells": 6,
+    "capacity_mah": 16000,
+    "internal_resistance": 0.015,
+    "avionics_power": 15.0
+  },
+  "contact": {
+    "radius": 0.252,
+    "crash_vertical_speed": 2.0,
+    "crash_tilt_deg": 30,
+    "ground_friction": 0.04,
+    "max_ground_pitch_deg": 12
+  },
+  "gains": {
+    "trim_throttle": 0.695,
+    "trim_elevator": -0.0291
+  },
+  "sensors": {
+    "camera": {
+      "width": 640,
+      "height": 480,
+      "hfov_deg": 60,
+      "uptilt_deg": -45,
+      "mount_position": [
+        0.39,
+        0,
+        0.079
+      ]
+    }
+  },
+  "visual": {
+    "mesh": "heron_cad/heron_body_frd.ply",
+    "step": "heron_cad/heron.step"
+  },
+  "design": {
+    "cruise_speed": 17.0,
+    "stall_speed": 8.04,
+    "static_margin": 0.1202,
+    "battery_x_m": 0.4113,
+    "cg_from_nose_m": 0.5104,
+    "neutral_point_from_nose_m": 0.5393,
+    "spar": {
+      "root_moment_Nm": 67.4,
+      "stress_MPa": 249,
+      "allowable_MPa": 450,
+      "safety_factor": 1.8,
+      "joiner_stress_MPa": 118,
+      "joiner_yield_MPa": 240
+    },
+    "cost_usd": 764,
+    "LD_max": 13.71,
+    "CL_max": 1.631,
+    "trim": {
+      "V": 17.0,
+      "CL": 0.3646,
+      "alpha_deg": -0.026,
+      "elevator_deg": -0.6403,
+      "drag_N": 5.3351,
+      "LD": 9.299,
+      "throttle": 0.695
+    }
+  }
+}

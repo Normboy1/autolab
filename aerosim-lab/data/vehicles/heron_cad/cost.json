@@ -1,0 +1,203 @@
+{
+ "aircraft": "heron",
+ "summary": {
+  "total_usd": 764,
+  "airframe_usd": 213,
+  "flight_kit_usd": 551,
+  "share_from_seen_prices": 0.45,
+  "different_made_parts": 10,
+  "made_pieces": 18,
+  "print_hours_at_25_g_per_h": 25.0
+ },
+ "lines": [
+  {
+   "item": "tube 20x18",
+   "qty": 4,
+   "unit": "1 m tube",
+   "unit_usd": 19.25,
+   "usd": 77.0,
+   "source": "seen: alofthobbies.com",
+   "group": "airframe"
+  },
+  {
+   "item": "XPS board 2 in, 610 x 1220 mm",
+   "qty": 2,
+   "unit": "sheet",
+   "unit_usd": 22,
+   "usd": 44,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "consumables (wire, plugs, screws, glue)",
+   "qty": 1,
+   "unit": "set",
+   "unit_usd": 25,
+   "usd": 25,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "laminating film and tape",
+   "qty": 1,
+   "unit": "set",
+   "unit_usd": 15,
+   "usd": 15,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "PETG filament",
+   "qty": 0.62,
+   "unit": "kg",
+   "unit_usd": 20,
+   "usd": 12.47,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "wheel set",
+   "qty": 1,
+   "unit": "set",
+   "unit_usd": 12,
+   "usd": 12,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "tube 12x10",
+   "qty": 1,
+   "unit": "1 m tube",
+   "unit_usd": 11,
+   "usd": 11,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "steel wire 4 mm",
+   "qty": 3,
+   "unit": "leg",
+   "unit_usd": 3,
+   "usd": 9,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "aluminium rod 18 mm",
+   "qty": 1,
+   "unit": "piece",
+   "unit_usd": 8,
+   "usd": 8,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "LiPo 6S 16 Ah",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 138.99,
+   "usd": 138.99,
+   "source": "seen: hobbyking.com",
+   "group": "flight kit"
+  },
+  {
+   "item": "Matek H743-WING V3",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 130.99,
+   "usd": 130.99,
+   "source": "seen: racedayquads.com",
+   "group": "flight kit"
+  },
+  {
+   "item": "motor 5055 400KV",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 45,
+   "usd": 45,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "servo 17 g metal gear",
+   "qty": 5,
+   "unit": "each",
+   "unit_usd": 8,
+   "usd": 40,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "ESC 60A",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 35,
+   "usd": 35,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "fixed camera",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 35,
+   "usd": 35,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "airspeed sensor",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 30,
+   "usd": 30,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "telemetry radio",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 25,
+   "usd": 25,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "GPS + compass",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 25,
+   "usd": 25,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "power module + regulator",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 20,
+   "usd": 20,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "ELRS receiver",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 14,
+   "usd": 14,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "prop 16x10",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 12,
+   "usd": 12,
+   "source": "estimate",
+   "group": "flight kit"
+  }
+ ]
+}

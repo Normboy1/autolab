@@ -1,0 +1,375 @@
+{
+ "design": {
+  "name": "wren",
+  "title": "Wren: 7 in long-range quad",
+  "frame": "quad_x",
+  "arm": 160,
+  "plate": 130,
+  "plate_t": 3,
+  "gap": 26,
+  "arm_od": 10,
+  "arm_bar": 10,
+  "motor": [
+   34,
+   20,
+   0.047
+  ],
+  "prop_in": [
+   7.0,
+   4.0
+  ],
+  "prop_kg": 0.007,
+  "max_thrust_g": 1500,
+  "kv": 1300,
+  "cells": 6,
+  "mah": 3300,
+  "battery": [
+   120,
+   44,
+   40,
+   0.5
+  ],
+  "battery_top": true,
+  "esc_kg": 0.01,
+  "electronics": [
+   42,
+   42,
+   18,
+   0.06
+  ],
+  "camera": [
+   12,
+   0.03
+  ],
+  "legs": 20,
+  "payload": null,
+  "max_speed": 20,
+  "plate_kind": "print",
+  "stack": true,
+  "shop": {
+   "motor": "motor 2806.5 1300KV",
+   "prop": "prop 7x4",
+   "battery": "LiPo 6S 3.3 Ah",
+   "camera": "fixed camera",
+   "electronics": "SpeedyBee F405 V4 stack (autopilot + 4 ESCs)"
+  },
+  "extra": [
+   [
+    "GPS + compass",
+    1
+   ],
+   [
+    "ELRS receiver",
+    1
+   ]
+  ]
+ },
+ "mass_kg": 1.0174949970676412,
+ "cg_cad_m": [
+  -8.523507610680868e-19,
+  6.048700729817644e-06,
+  0.0197314369681027
+ ],
+ "parts": [
+  {
+   "part": "plate_top",
+   "mass_kg": 0.0455,
+   "com_cad_m": [
+    -0.0,
+    -0.0,
+    0.0145
+   ],
+   "note": "PETG print"
+  },
+  {
+   "part": "plate_bottom",
+   "mass_kg": 0.0455,
+   "com_cad_m": [
+    -0.0,
+    -0.0,
+    -0.0145
+   ],
+   "note": "PETG print"
+  },
+  {
+   "part": "arm_0",
+   "mass_kg": 0.0079,
+   "com_cad_m": [
+    -0.0764,
+    0.0764,
+    -0.008
+   ],
+   "note": "carbon tube"
+  },
+  {
+   "part": "mount_0",
+   "mass_kg": 0.01,
+   "com_cad_m": [
+    -0.1131,
+    0.1131,
+    -0.006
+   ],
+   "note": "PETG motor mount and body clamp"
+  },
+  {
+   "part": "motor_0",
+   "mass_kg": 0.047,
+   "com_cad_m": [
+    -0.1131,
+    0.1131,
+    0.007
+   ],
+   "note": "motor"
+  },
+  {
+   "part": "prop_0",
+   "mass_kg": 0.007,
+   "com_cad_m": [
+    -0.1133,
+    0.1132,
+    0.0223
+   ],
+   "note": "7x4, spin +1"
+  },
+  {
+   "part": "arm_1",
+   "mass_kg": 0.0079,
+   "com_cad_m": [
+    0.0764,
+    -0.0764,
+    -0.008
+   ],
+   "note": "carbon tube"
+  },
+  {
+   "part": "mount_1",
+   "mass_kg": 0.01,
+   "com_cad_m": [
+    0.1131,
+    -0.1131,
+    -0.006
+   ],
+   "note": "PETG motor mount and body clamp"
+  },
+  {
+   "part": "motor_1",
+   "mass_kg": 0.047,
+   "com_cad_m": [
+    0.1131,
+    -0.1131,
+    0.007
+   ],
+   "note": "motor"
+  },
+  {
+   "part": "prop_1",
+   "mass_kg": 0.007,
+   "com_cad_m": [
+    0.1132,
+    -0.1131,
+    0.0223
+   ],
+   "note": "7x4, spin +1"
+  },
+  {
+   "part": "arm_2",
+   "mass_kg": 0.0079,
+   "com_cad_m": [
+    -0.0764,
+    -0.0764,
+    -0.008
+   ],
+   "note": "carbon tube"
+  },
+  {
+   "part": "mount_2",
+   "mass_kg": 0.01,
+   "com_cad_m": [
+    -0.1131,
+    -0.1131,
+    -0.006
+   ],
+   "note": "PETG motor mount and body clamp"
+  },
+  {
+   "part": "motor_2",
+   "mass_kg": 0.047,
+   "com_cad_m": [
+    -0.1131,
+    -0.1131,
+    0.007
+   ],
+   "note": "motor"
+  },
+  {
+   "part": "prop_2",
+   "mass_kg": 0.007,
+   "com_cad_m": [
+    -0.1129,
+    -0.1128,
+    0.0223
+   ],
+   "note": "7x4, spin -1"
+  },
+  {
+   "part": "arm_3",
+   "mass_kg": 0.0079,
+   "com_cad_m": [
+    0.0764,
+    0.0764,
+    -0.008
+   ],
+   "note": "carbon tube"
+  },
+  {
+   "part": "mount_3",
+   "mass_kg": 0.01,
+   "com_cad_m": [
+    0.1131,
+    0.1131,
+    -0.006
+   ],
+   "note": "PETG motor mount and body clamp"
+  },
+  {
+   "part": "motor_3",
+   "mass_kg": 0.047,
+   "com_cad_m": [
+    0.1131,
+    0.1131,
+    0.007
+   ],
+   "note": "motor"
+  },
+  {
+   "part": "prop_3",
+   "mass_kg": 0.007,
+   "com_cad_m": [
+    0.1132,
+    0.1136,
+    0.0223
+   ],
+   "note": "7x4, spin -1"
+  },
+  {
+   "part": "battery",
+   "mass_kg": 0.5,
+   "com_cad_m": [
+    0.0047,
+    0.0,
+    0.038
+   ],
+   "note": "LiPo pack"
+  },
+  {
+   "part": "electronics",
+   "mass_kg": 0.06,
+   "com_cad_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "note": "autopilot, radio, GPS, regulator"
+  },
+  {
+   "part": "camera",
+   "mass_kg": 0.03,
+   "com_cad_m": [
+    -0.078,
+    0.0,
+    -0.0
+   ],
+   "note": "fixed camera"
+  },
+  {
+   "part": "foot_0",
+   "mass_kg": 0.004,
+   "com_cad_m": [
+    -0.1041,
+    0.1041,
+    -0.023
+   ],
+   "note": "printed foot"
+  },
+  {
+   "part": "foot_1",
+   "mass_kg": 0.004,
+   "com_cad_m": [
+    0.1041,
+    -0.1041,
+    -0.023
+   ],
+   "note": "printed foot"
+  },
+  {
+   "part": "foot_2",
+   "mass_kg": 0.004,
+   "com_cad_m": [
+    -0.1041,
+    -0.1041,
+    -0.023
+   ],
+   "note": "printed foot"
+  },
+  {
+   "part": "foot_3",
+   "mass_kg": 0.004,
+   "com_cad_m": [
+    0.1041,
+    0.1041,
+    -0.023
+   ],
+   "note": "printed foot"
+  },
+  {
+   "part": "standoff_0",
+   "mass_kg": 0.003,
+   "com_cad_m": [
+    0.052,
+    -0.0,
+    -0.0
+   ],
+   "note": "aluminium standoff"
+  },
+  {
+   "part": "standoff_1",
+   "mass_kg": 0.003,
+   "com_cad_m": [
+    -0.052,
+    0.0,
+    -0.0
+   ],
+   "note": "aluminium standoff"
+  },
+  {
+   "part": "standoff_2",
+   "mass_kg": 0.003,
+   "com_cad_m": [
+    -0.0,
+    0.052,
+    0.0
+   ],
+   "note": "aluminium standoff"
+  },
+  {
+   "part": "standoff_3",
+   "mass_kg": 0.003,
+   "com_cad_m": [
+    0.0,
+    -0.052,
+    0.0
+   ],
+   "note": "aluminium standoff"
+  },
+  {
+   "part": "wiring",
+   "mass_kg": 0.0206,
+   "com_cad_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "note": "wires, fasteners: 3 % allowance"
+  }
+ ]
+}

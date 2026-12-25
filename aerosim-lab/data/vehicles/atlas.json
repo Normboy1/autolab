@@ -1,0 +1,132 @@
+{
+ "type": "multirotor",
+ "name": "atlas",
+ "description": "Atlas: heavy-lift hexacopter, designed in build123d (tools/cad/multirotors.py). Mass, CG, inertia and rotor positions from the CAD solids; motor thrust and drag assumed, not measured.",
+ "mass": 8.1284,
+ "inertia": [
+  [
+   0.360062,
+   -4.7e-05,
+   -0.00067
+  ],
+  [
+   -4.7e-05,
+   0.36703,
+   -6e-06
+  ],
+  [
+   -0.00067,
+   -6e-06,
+   0.624313
+  ]
+ ],
+ "arm_length": 0.52,
+ "rotors": [
+  {
+   "position": [
+    0.4503,
+    0.26,
+    -0.0688
+   ],
+   "spin": 1
+  },
+  {
+   "position": [
+    0.0,
+    0.52,
+    -0.0688
+   ],
+   "spin": -1
+  },
+  {
+   "position": [
+    -0.4503,
+    0.26,
+    -0.0688
+   ],
+   "spin": 1
+  },
+  {
+   "position": [
+    -0.4503,
+    -0.26,
+    -0.0688
+   ],
+   "spin": -1
+  },
+  {
+   "position": [
+    -0.0,
+    -0.52,
+    -0.0688
+   ],
+   "spin": 1
+  },
+  {
+   "position": [
+    0.4503,
+    -0.26,
+    -0.0688
+   ],
+   "spin": -1
+  }
+ ],
+ "motor": {
+  "max_speed": 587.37,
+  "tau_up": 0.0584,
+  "tau_down": 0.0818
+ },
+ "prop": {
+  "model": "ideal",
+  "diameter": 0.4572,
+  "max_thrust": 39.24,
+  "torque_ratio": 0.02102
+ },
+ "drag_linear": [
+  0.4791,
+  0.4791,
+  0.6737
+ ],
+ "drag_quadratic": 0.05996,
+ "angular_damping": 0.05494,
+ "ground_effect": {
+  "enabled": true,
+  "model": "cheeseman_bennett",
+  "gear_height": 0.17999520659821133
+ },
+ "battery": {
+  "cells": 6,
+  "capacity_mah": 16000.0,
+  "internal_resistance": 0.0225
+ },
+ "contact": {
+  "radius": 0.749,
+  "crash_vertical_speed": 3.0,
+  "crash_tilt_deg": 60
+ },
+ "gains": {
+  "max_tilt_deg": 40.0,
+  "max_speed": 14.0
+ },
+ "visual": {
+  "mesh": "atlas_cad/atlas_body_frd.ply",
+  "step": "atlas_cad/atlas.step"
+ },
+ "source": {
+  "rotors": "spec",
+  "thrust": "spec (max thrust)",
+  "inertia": "spec"
+ },
+ "estimated": [
+  "motor time constant 58 ms up / 82 ms down",
+  "drag 0.479 N/(m/s) linear, 0.0600 N/(m/s)^2 quadratic (from the span)"
+ ],
+ "design": {
+  "cost_usd": 1268,
+  "payload_kg": 2.5,
+  "prop_gap_mm": 62.8,
+  "disc_to_frame_mm": 30.2,
+  "full_thrust_rpm": 5609,
+  "no_load_rpm": 7326
+ }
+}

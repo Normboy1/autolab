@@ -1,0 +1,140 @@
+{
+ "aircraft": "atlas",
+ "summary": {
+  "total_usd": 1268,
+  "airframe_usd": 135,
+  "flight_kit_usd": 1133,
+  "share_from_seen_prices": 0.7,
+  "different_made_parts": 5,
+  "made_pieces": 18,
+  "print_hours_at_25_g_per_h": 12.0
+ },
+ "lines": [
+  {
+   "item": "tube 25x23",
+   "qty": 4,
+   "unit": "1 m tube",
+   "unit_usd": 20.99,
+   "usd": 83.96,
+   "source": "seen: walmart.com",
+   "group": "airframe"
+  },
+  {
+   "item": "consumables (wire, plugs, screws, glue)",
+   "qty": 1,
+   "unit": "set",
+   "unit_usd": 25,
+   "usd": 25,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "birch ply 4 mm, 300 x 600 mm",
+   "qty": 2,
+   "unit": "sheet",
+   "unit_usd": 10,
+   "usd": 20,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "PETG filament",
+   "qty": 0.29,
+   "unit": "kg",
+   "unit_usd": 20,
+   "usd": 5.83,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "motor MAD 5010 330KV",
+   "qty": 6,
+   "unit": "each",
+   "unit_usd": 88,
+   "usd": 528,
+   "source": "seen: madcomponentsusa.com",
+   "group": "flight kit"
+  },
+  {
+   "item": "LiPo 6S 16 Ah",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 138.99,
+   "usd": 138.99,
+   "source": "seen: hobbyking.com",
+   "group": "flight kit"
+  },
+  {
+   "item": "ESC 40A",
+   "qty": 6,
+   "unit": "each",
+   "unit_usd": 22,
+   "usd": 132,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "Matek H743-WING V3",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 130.99,
+   "usd": 130.99,
+   "source": "seen: racedayquads.com",
+   "group": "flight kit"
+  },
+  {
+   "item": "prop 18x6.1",
+   "qty": 6,
+   "unit": "each",
+   "unit_usd": 14,
+   "usd": 84,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "fixed camera",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 35,
+   "usd": 35,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "GPS + compass",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 25,
+   "usd": 25,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "telemetry radio",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 25,
+   "usd": 25,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "power module + regulator",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 20,
+   "usd": 20,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "ELRS receiver",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 14,
+   "usd": 14,
+   "source": "estimate",
+   "group": "flight kit"
+  }
+ ]
+}

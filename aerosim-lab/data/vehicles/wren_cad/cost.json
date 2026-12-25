@@ -1,0 +1,104 @@
+{
+ "aircraft": "wren",
+ "summary": {
+  "total_usd": 363,
+  "airframe_usd": 36,
+  "flight_kit_usd": 327,
+  "share_from_seen_prices": 0.55,
+  "different_made_parts": 4,
+  "made_pieces": 14,
+  "print_hours_at_25_g_per_h": 6.0
+ },
+ "lines": [
+  {
+   "item": "consumables (wire, plugs, screws, glue)",
+   "qty": 1,
+   "unit": "set",
+   "unit_usd": 25,
+   "usd": 25,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "square tube 10x8",
+   "qty": 1,
+   "unit": "1 m tube",
+   "unit_usd": 8,
+   "usd": 8,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "PETG filament",
+   "qty": 0.16,
+   "unit": "kg",
+   "unit_usd": 20,
+   "usd": 3.18,
+   "source": "estimate",
+   "group": "airframe"
+  },
+  {
+   "item": "motor 2806.5 1300KV",
+   "qty": 4,
+   "unit": "each",
+   "unit_usd": 29.9,
+   "usd": 119.6,
+   "source": "seen: T-Motor F90 listing",
+   "group": "flight kit"
+  },
+  {
+   "item": "SpeedyBee F405 V4 stack (autopilot + 4 ESCs)",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 79,
+   "usd": 79,
+   "source": "seen: shop listings $70-140",
+   "group": "flight kit"
+  },
+  {
+   "item": "LiPo 6S 3.3 Ah",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 48,
+   "usd": 48,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "fixed camera",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 35,
+   "usd": 35,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "GPS + compass",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 25,
+   "usd": 25,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "ELRS receiver",
+   "qty": 1,
+   "unit": "each",
+   "unit_usd": 14,
+   "usd": 14,
+   "source": "estimate",
+   "group": "flight kit"
+  },
+  {
+   "item": "prop 7x4",
+   "qty": 4,
+   "unit": "each",
+   "unit_usd": 1.5,
+   "usd": 6.0,
+   "source": "estimate",
+   "group": "flight kit"
+  }
+ ]
+}
