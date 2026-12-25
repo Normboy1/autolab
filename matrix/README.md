@@ -21,6 +21,9 @@ buildings on a street grid, roads, a power line, a wind farm on the eastern ridg
   - selected drone: attitude indicator, telemetry, battery, commands
   - minimap (click it to look there)
   - event log and console
+- **The aircraft:** the Stork's CAD mesh (`airframe.py`). Ailerons and V-tail move with the simulated servo angles and the propeller turns
+  with the throttle (slowed down). Distant drones use a version with about a tenth of the faces. It comes from a purchased model pack: git-ignored, and through a tunnel or proxy only
+  served with a token. Without the file, a simple stand-in is drawn.
 - **Camera controls:**
   - drag to orbit, right-drag to pan, wheel to zoom
   - FOLLOW CAM (or double-click a drone) for a chase view
@@ -44,6 +47,25 @@ buildings on a street grid, roads, a power line, a wind farm on the eastern ridg
 - **Crashes:** a drone that touches the ground, flies into the trees, ditches in a lake or hits a building, turbine or mast is lost.
 - **Not modelled yet:** landing, VTOL hover in Matrix, other airframes.
 
+## Formations and combat
+
+Two squads of four, **Blue** and **Red**, fly alongside the other drones.
+
+- **Formations:** V, echelon, line, column, diamond and ring, with 10–80 m spacing, for a squad, the other drones ("fleet") or everyone.
+  Wingmen match the velocity of their moving slot and close the remaining error, on the full flight model. In the default wind they stay within
+  6 m of it (tested), typically 1–2 m.
+- **Combat ON:** both squads start fresh (full strength, health, ammunition, battery) and dogfight near the airfield, using the AI pilots, fictional gun and
+  part-by-part damage of `aerosim.combat`. Parts are weaker and hit areas larger than in that game, so rounds are short.
+- **Combat OFF:** ceasefire; the survivors form up again. A round also ends by itself when a side is out, or after 4 minutes.
+- **Bystanders:** only squad drones can shoot or be hit. Drones in combat refuse other commands.
+- **Not modelled:** collisions between drones outside combat.
+
+## On a phone
+
+Below 820 px wide (or 500 px high) the page becomes a full-screen view with a tab bar: SQUADS, FLEET, DRONE, MAP, LOG. Drag to orbit, pinch to zoom,
+two fingers to pan. COMBAT is always in the top bar. To reach it from outside, run the server with `--token SECRET` behind a tunnel, for example
+`cloudflared tunnel --url http://127.0.0.1:8090`, and open `https://<address>/?token=SECRET`.
+
 ## Commands
 
 You can command drones in four ways:
@@ -65,6 +87,8 @@ three pads (`places` lists them).
 | `hold NAME` / `rtl NAME` | orbit where it is / return home and orbit |
 | `mission NAME WHERE ... [loop]` | waypoints as place names or `N,E[,ALT]` (UI: MISSION, click each waypoint, SEND) |
 | `follow NAME LEADER` | formation: 40 m behind, 25 m right of the leader |
+| `formation SHAPE [GROUP] [SPACING]` | `v`, `echelon`, `line`, `column`, `diamond`, `ring` or `off`; GROUP: `all` (default), `fleet`, `blue`, `red` |
+| `combat on` / `combat off` | Blue and Red dogfight / ceasefire |
 | `alt NAME M` / `speed NAME M/S` | height above ground 30–1500 / airspeed 12–24 |
 | `sethome NAME WHERE` | change home |
 | `recharge NAME` | sim convenience: fresh battery |

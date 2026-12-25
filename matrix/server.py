@@ -10,9 +10,10 @@ Routes
   GET  /                  the command center (3D valley, fleet, commands)
   GET  /world/meta.json   world description: size, places, objects, surface colours
   GET  /world/terrain.bin terrain grid: ground f32, canopy f32, surface u8, variant u8 (row = north)
+  GET  /models/stork.bin  the Stork's CAD mesh (404 if it has not been built here)
   GET  /api/state         fleet snapshot
   GET  /api/log           recent events
-  POST /api/<op>          spawn | remove | command | warp | console | trails | probe  (JSON body)
+  POST /api/<op>          spawn | remove | command | formation | combat | warp | console | trails | probe  (JSON body)
   GET  /ws                WebSocket: {"id", "op", "params"} requests, streamed state + events
 
 Text console (also POST /api/console {"text": ...}). WHERE is a place name (airfield, town, lake,
@@ -21,6 +22,8 @@ south_peak, wind_farm, radio_tower, quarry, ...) or two numbers N E in metres:
   hold NAME    rtl NAME    alt NAME METRES    speed NAME M/S    follow NAME LEADER
   mission NAME WHERE WHERE ... (N,E[,ALT] or place names) [loop]    remove NAME    warp X
   recharge NAME    places
+  formation SHAPE [GROUP] [SPACING]   v, echelon, line, column, diamond, ring or off; GROUP: all, fleet, blue, red
+  combat on|off    Blue and Red squads dogfight / ceasefire and form up again
   ("all" works as NAME for hold, rtl, alt, speed, orbit, recharge)
 
 Security: binds to 127.0.0.1 by default; cross-origin browser requests are refused; --token requires
@@ -46,6 +49,7 @@ sys.path.insert(0, os.path.join(ROOT, "dronesim-dashboard"))
 
 from flightsim.world.websocket import ConnectionClosed, WebSocket, accept_key  # noqa: E402
 
+from . import airframe  # noqa: E402
 from .fleet import Fleet, FleetError  # noqa: E402
 
 WEB = os.path.join(HERE, "web")
@@ -66,6 +70,7 @@ def demo(fleet):
     fleet.spawn("delta", at="wind_farm", alt=150, heading=200)
     fleet.command("delta", "orbit", place="wind_farm", radius=400)
     fleet.spawn("echo", at="airfield", heading=60, launch=True)
+    fleet.squads()
 
 
 class Api:
@@ -92,8 +97,15 @@ class Api:
                 q = dict(p)
                 name, cmd = str(q.pop("name")), str(q.pop("cmd"))
                 if name == "all":
-                    return [f.command(n, cmd, **q) for n in list(f.drones) if f.drones[n].status == "flying"]
+                    return [f.command(n, cmd, **q) for n in list(f.drones)
+                            if f.drones[n].status == "flying" and f.drones[n].fighter is None]
                 return f.command(name, cmd, **q)
+            if op == "formation":
+                return f.formation(str(p["shape"]), p.get("group") or "all", p.get("leader"), float(p.get("spacing") or 20))
+            if op == "combat":
+                if not isinstance(p.get("on"), bool):
+                    raise ValueError("on must be true or false")
+                return f.set_combat(p["on"])
             if op == "warp":
                 return f.set_warp(float(p["warp"]))
             if op == "probe":
@@ -142,6 +154,13 @@ class Api:
         if c in ("spawn", "launch"):
             p, k = where(1)
             return self.call("spawn", {"name": a[0], **p, "alt": num(1 + k, 120), "launch": c == "launch"})
+        if c == "formation":
+            return self.call("formation", {"shape": a[0] if a else "", "group": a[1] if len(a) > 1 else "all",
+                                           "spacing": num(2, 20)})
+        if c == "combat":
+            if a not in (["on"], ["off"]):
+                raise ApiError("bad_request", "combat on|off")
+            return self.call("combat", {"on": a[0] == "on"})
         if c == "warp":
             return self.call("warp", {"warp": num(0)})
         if c == "remove":
@@ -208,6 +227,7 @@ class MatrixServer:
     def __init__(self, fleet, host="127.0.0.1", port=8090, token=None):
         self.fleet, self.api, self.token = fleet, Api(fleet), token
         self.clients, self.lock = [], threading.Lock()
+        self.stork = airframe.pack()
         meta, blob = fleet.world.export()
         self.world_meta, self.world_blob = json.dumps(meta, separators=(",", ":")).encode(), blob
         fleet.listeners.append(self._broadcast)
@@ -305,6 +325,13 @@ class _Handler(BaseHTTPRequestHandler):
             return self._static(VENDOR, path[8:])
         if not self._auth_ok(q):
             return self._err(401, "unauthorized", "missing or bad token")
+        if path == "/models/stork.bin":
+            # purchased model: never hand it out openly, even if someone tunnels a server that has no token
+            proxied = any(self.headers.get(h) for h in ("X-Forwarded-For", "Cf-Connecting-Ip", "Forwarded"))
+            if proxied and not self.server_ref.token:
+                return self._err(403, "forbidden", "the Stork mesh needs a token when served through a proxy")
+            blob = self.server_ref.stork
+            return self._send(200, blob, "application/octet-stream") if blob else self._err(404, "not_found", path)
         if path == "/ws":
             return self._ws()
         if path in ("/api/state", "/api/log", "/api/trails"):

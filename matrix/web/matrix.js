@@ -2,6 +2,7 @@
 // World axes in three.js: x = east, y = up, z = south (so north is -z). Units: metres.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 
 const $ = (id) => document.getElementById(id);
 const D2R = Math.PI / 180;
@@ -12,7 +13,8 @@ const pretty = (k) => k.replace(/_/g, " ");
 // ------------------------------------------------------------------ renderer, camera, light
 const canvas = $("world");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const phone = matchMedia("(max-width: 820px), (max-height: 500px)");
+renderer.setPixelRatio(Math.min(devicePixelRatio, phone.matches ? 1.5 : 2));
 const scene = new THREE.Scene();
 const SKY = new THREE.Color(0xa9c6da);
 scene.background = SKY;
@@ -22,7 +24,7 @@ const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.09;
 controls.screenSpacePanning = false;
-controls.minDistance = 6;
+controls.minDistance = 2;
 controls.maxDistance = 11000;
 controls.maxPolarAngle = 88 * D2R;
 scene.add(new THREE.HemisphereLight(0xdcecff, 0x45533a, 1.35));
@@ -198,11 +200,11 @@ function drawMinimap() {
   drones.forEach((d) => {
     const [x, y] = m2p(d.s.n, d.s.e);
     if (d.trailPts.length > 1) {
-      mc.strokeStyle = "rgba(0,255,156,.45)"; mc.beginPath();
+      mc.strokeStyle = colour(d.s.team); mc.globalAlpha = 0.45; mc.beginPath();
       d.trailPts.forEach((p, i) => { const [a, b] = m2p(p[0], p[1]); i ? mc.lineTo(a, b) : mc.moveTo(a, b); });
-      mc.stroke();
+      mc.stroke(); mc.globalAlpha = 1;
     }
-    mc.fillStyle = d.s.status !== "flying" ? "#ff4d5e" : d.s.name === selected ? "#fff" : "#00ff9c";
+    mc.fillStyle = d.s.status !== "flying" ? "#777" : d.s.name === selected ? "#fff" : colour(d.s.team);
     mc.save(); mc.translate(x, y); mc.rotate(d.s.heading * D2R);
     mc.beginPath(); mc.moveTo(0, -6); mc.lineTo(4, 4); mc.lineTo(0, 2); mc.lineTo(-4, 4); mc.closePath(); mc.fill();
     mc.restore();
@@ -213,14 +215,89 @@ function miniPick(ev) {
   const r = mini.getBoundingClientRect();
   return [HALF - (ev.clientY - r.top) / r.height * 2 * HALF, -HALF + (ev.clientX - r.left) / r.width * 2 * HALF];
 }
-mini.addEventListener("click", (ev) => { const [n, e] = miniPick(ev); action ? act(n, e) : flyTo(n, e); });
+mini.addEventListener("click", (ev) => { const [n, e] = miniPick(ev); if (action) act(n, e); else { flyTo(n, e); if (phone.matches) openSheet(null); } });
 
 // ------------------------------------------------------------------ drones
-function droneModel() {
-  // Stork-like silhouette in metres, body axes: x forward, y right, z down
+const TEAM = { blue: 0x4da3ff, red: 0xff5a4d }, colour = (t) => (t ? `#${TEAM[t].toString(16)}` : "#00ff9c");
+let stork = null;                 // the real airframe from its CAD mesh: [full, light] lists of parts; null = not built on this machine
+async function loadStork() {      // layout: matrix/airframe.py
+  const r = await fetch(`/models/stork.bin${location.search}`);
+  if (!r.ok) { console.warn("Stork mesh unavailable, drawing the simple silhouette:", r.status); return; }
+  const buf = await r.arrayBuffer(), hl = new DataView(buf).getUint32(0, true);
+  const { lods } = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
+  let o = 4 + hl;
+  stork = lods.map((parts) => parts.map((g) => {
+    const v = new Float32Array(buf, o, 3 * g.nv), f = new Uint32Array(buf, o + 12 * g.nv, 3 * g.nf);
+    o += 12 * (g.nv + g.nf);
+    const rgb = new Uint8Array(buf, o, 3 * g.nf), accent = new Uint8Array(buf, o + 3 * g.nf, g.nf);
+    o += 4 * g.nf;
+    const pivot = g.pivot || [0, 0, 0], pos = new Float32Array(9 * g.nf);      // about the hinge, one vertex per corner
+    for (let i = 0; i < 3 * g.nf; i++) for (let k = 0; k < 3; k++) pos[3 * i + k] = v[3 * f[i] + k] - pivot[k];
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    return { ...g, pivot, axis: g.axis && new THREE.Vector3(...g.axis), geo: toCreasedNormals(geo, 35 * D2R), rgb, accent, teams: {} };
+  }));
+}
+const storkMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 40, specular: 0x222222 });
+const storkLight = storkMat.clone();
+storkLight.side = THREE.DoubleSide;                   // merging vertices can leave small gaps
+const discMat = new THREE.MeshBasicMaterial({ color: 0x202020, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false });
+function storkGeo(g, team) {      // one shared geometry per part and team: CAD colours, with squad paint on control surfaces and hatches
+  const key = team || "";
+  if (!g.teams[key]) {
+    const col = new Float32Array(9 * g.nf), c = new THREE.Color();
+    for (let i = 0; i < g.nf; i++) {
+      if (team && g.accent[i]) c.set(TEAM[team]);
+      else c.setRGB(g.rgb[3 * i] / 255, g.rgb[3 * i + 1] / 255, g.rgb[3 * i + 2] / 255, THREE.SRGBColorSpace);
+      for (let v = 0; v < 3; v++) c.toArray(col, 9 * i + 3 * v);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", g.geo.attributes.position);
+    geo.setAttribute("normal", g.geo.attributes.normal);
+    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    g.teams[key] = geo;
+  }
+  return g.teams[key];
+}
+function storkMesh(team) {
+  const root = new THREE.Group();
+  root.lods = stork.map((parts, l) => {
+    const lod = new THREE.Group();
+    lod.parts = {};
+    for (const g of parts) {
+      const m = new THREE.Mesh(storkGeo(g, team), l ? storkLight : storkMat);
+      m.position.fromArray(g.pivot); m.axis = g.axis;
+      lod.parts[g.name] = m; lod.add(m);
+      if (g.name === "prop") {
+        lod.disc = new THREE.Mesh(new THREE.CircleGeometry(g.radius, 32), discMat);
+        lod.disc.rotation.y = Math.PI / 2; lod.disc.position.fromArray(g.pivot);
+        lod.add(lod.disc);
+      }
+    }
+    root.add(lod);
+    return lod;
+  });
+  return root;
+}
+const SURFACES = ["aileron_L", "aileron_R", "ruddervator_L", "ruddervator_R"];
+function animateStork(d, dt) {    // pose the level of detail in use: servo angles from the simulator, propeller from the throttle
+  const [full, light] = d.body.lods, s = d.s, near = d.px > 110, lod = near ? full : light;
+  full.visible = near; light.visible = !near;
+  SURFACES.forEach((n, i) => {
+    d.surf[i] += (s.surfaces[i] - d.surf[i]) * (1 - Math.exp(-dt * 15));
+    lod.parts[n].quaternion.setFromAxisAngle(lod.parts[n].axis, d.surf[i] * D2R);
+  });
+  const turning = s.status === "flying" && s.throttle > 0.02 && warp > 0;
+  if (turning) d.spin = (d.spin + dt * (15 + 25 * s.throttle)) % (2 * Math.PI);    // slowed down: the real one is a blur
+  lod.parts.prop.rotation.x = d.spin;
+  lod.disc.visible = turning;
+}
+function droneModel(team) {
+  // metres, body axes: x forward, y right, z down
+  if (stork) return storkMesh(team);
   const g = new THREE.Group();
-  const m = new THREE.MeshPhongMaterial({ color: 0xeef3ef, emissive: 0x0a2a1a, shininess: 40 });
-  const acc = new THREE.MeshPhongMaterial({ color: 0x00ff9c, emissive: 0x00994f });
+  const m = new THREE.MeshPhongMaterial({ color: team === "blue" ? 0xbcd9ff : team === "red" ? 0xffc4bd : 0xeef3ef, emissive: 0x0a2a1a, shininess: 40 });
+  const acc = new THREE.MeshPhongMaterial({ color: TEAM[team] || 0x00ff9c, emissive: TEAM[team] || 0x00994f, emissiveIntensity: team ? 0.6 : 1 });
   const box = (sx, sy, sz, x, y, z, mat = m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat); b.position.set(x, y, z); g.add(b); return b; };
   box(1.1, 0.11, 0.11, -0.1, 0, 0);
   box(0.19, 1.62, 0.025, 0.02, 0, -0.02);
@@ -232,38 +309,41 @@ function droneModel() {
   return g;
 }
 
-const drones = new Map();
+const drones = new Map(), attQ = new THREE.Quaternion();
+let watch = null, watchZoom = true, flySeq = 0, sheet = null;
 let selected = null, followCam = false, lastState = null, warp = 1;
-const trailMat = new THREE.LineBasicMaterial({ color: 0x00ff9c, transparent: true, opacity: 0.8 });
+const trailMats = Object.fromEntries([["", 0x00ff9c], ["blue", TEAM.blue], ["red", TEAM.red], ["down", 0x333333]]
+  .map(([k, c]) => [k, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0.8 })]));
 const dropMat = new THREE.LineBasicMaterial({ color: 0x00ff9c, transparent: true, opacity: 0.35 });
 
 function ensureDrone(s) {
   let d = drones.get(s.name);
-  if (d) return d;
+  if (d && d.s.id === s.id) return d;
+  if (d) { const keep = selected; dropDrone(s.name); if (keep === s.name) selected = keep; }   // same name, new aircraft
   const frame = new THREE.Group();
   frame.matrixAutoUpdate = false;
   frame.matrix.copy(NED);
-  const body = droneModel();
+  const body = droneModel(s.team);
   frame.add(body);
   const holder = new THREE.Group();
   holder.add(frame);
   scene.add(holder);
   const lbl = document.createElement("div");
   lbl.className = "lbl";
-  lbl.onclick = () => select(s.name);
+  lbl.onclick = () => select(s.name, true);
   lbl.ondblclick = () => { select(s.name); setFollow(true); };
   $("labels").appendChild(lbl);
   const tg = new THREE.BufferGeometry();
   tg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3 * 1200), 3));
   tg.setDrawRange(0, 0);
-  const trail = new THREE.Line(tg, trailMat);
+  const trail = new THREE.Line(tg, trailMats[s.team || ""]);
   trail.frustumCulled = false;
   scene.add(trail);
   const dg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
   const drop = new THREE.Line(dg, dropMat);
   drop.frustumCulled = false;
   scene.add(drop);
-  d = { s, lbl, holder, body, trail, drop, trailPts: [], pos: V(s.n, s.e, s.alt), vel: new THREE.Vector3(), at: performance.now() };
+  d = { s, lbl, holder, body, trail, drop, trailPts: [], surf: [0, 0, 0, 0], spin: 0, err: new THREE.Vector3(), px: 0, pos: V(s.n, s.e, s.alt), vel: new THREE.Vector3(), at: performance.now() };
   drones.set(s.name, d);
   return d;
 }
@@ -275,22 +355,62 @@ function dropDrone(name) {
   if (selected === name) select(null);
 }
 function rebuildTrail(d) {
-  const a = d.trail.geometry.attributes.position, pts = d.trailPts.slice(-1200);
+  const a = d.trail.geometry.attributes.position, pts = d.trailPts.slice(d.s.fighting ? -30 : -1200);      // short in a fight, or it is a tangle
   pts.forEach((p, i) => a.setXYZ(i, p[1], p[2], -p[0]));
   a.needsUpdate = true;
   d.trail.geometry.setDrawRange(0, pts.length);
 }
-function placeDrone(d, now) {
+function placeDrone(d, now, fdt) {
   const s = d.s;
   // dead-reckon between 10 Hz updates so the follow camera stays smooth
-  const dt = s.status === "flying" ? Math.min((now - d.at) / 1000 * warp, 0.4 * Math.max(warp, 1)) : 0;
-  d.pos.copy(V(s.n, s.e, s.alt)).addScaledVector(d.vel, dt);
+  const dt = s.status !== "crashed" ? Math.min((now - d.at) / 1000 * warp, 0.4 * Math.max(warp, 1)) : 0;
+  d.err.multiplyScalar(Math.exp(-fdt * 6));            // each update's correction fades in instead of jumping
+  d.pos.copy(V(s.n, s.e, s.alt)).addScaledVector(d.vel, dt).add(d.err);
   d.holder.position.copy(d.pos);
-  d.body.rotation.set(s.roll * D2R, s.pitch * D2R, s.heading * D2R, "ZYX");
+  attQ.set(s.q[1], s.q[2], s.q[3], s.q[0]);
+  d.body.quaternion.slerp(attQ, d.placed ? 1 - Math.exp(-fdt * 12) : 1); d.placed = true;
   const dist = camera.position.distanceTo(d.pos);
-  d.body.scale.setScalar(Math.max(1, dist * (followCam && s.name === selected ? 0.004 : 0.011)));
+  const scale = Math.max(1, dist * (followCam && s.name === selected ? 0.004 : watch ? 0.028 : 0.014));
+  d.body.scale.setScalar(scale);
+  d.px = 1.62 * scale / dist * innerHeight / (2 * Math.tan(camera.fov / 2 * D2R));   // wingspan on screen
+  if (d.body.lods) animateStork(d, fdt);
   const a = d.drop.geometry.attributes.position;
   a.setXYZ(0, d.pos.x, d.pos.y, d.pos.z); a.setXYZ(1, d.pos.x, top(-d.pos.z, d.pos.x), d.pos.z); a.needsUpdate = true;
+}
+
+// tracers (extrapolated between updates) and the flash of a kill
+const MAXR = 120, tracerGeo = new THREE.BufferGeometry();
+tracerGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(MAXR * 6), 3));
+tracerGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(MAXR * 6), 3));
+const tracers = new THREE.LineSegments(tracerGeo, new THREE.LineBasicMaterial({ vertexColors: true }));
+tracers.frustumCulled = false;
+scene.add(tracers);
+let rounds = [], roundsAt = 0;
+function drawTracers(now) {
+  const p = tracerGeo.attributes.position, c = tracerGeo.attributes.color, t = Math.min((now - roundsAt) / 1000, 0.25) * warp;
+  const n = Math.min(rounds.length, MAXR);
+  for (let i = 0; i < n; i++) {
+    const r = rounds[i], red = r[6] === 1;
+    [t, t - 0.05].forEach((k, j) => {
+      p.setXYZ(2 * i + j, r[1] + r[4] * k, r[2] + r[5] * k, -(r[0] + r[3] * k));
+      red ? c.setXYZ(2 * i + j, 1, 0.45, 0.1) : c.setXYZ(2 * i + j, 0.3, 0.8, 1);
+    });
+  }
+  tracerGeo.setDrawRange(0, 2 * n);
+  p.needsUpdate = c.needsUpdate = true;
+}
+const flashes = [];
+function flash(n, e, alt) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, depthWrite: false }));
+  m.position.copy(V(n, e, alt)); scene.add(m);
+  flashes.push({ m, t0: performance.now(), r: Math.max(3, camera.position.distanceTo(m.position) * 0.035) });
+}
+function drawFlashes(now) {
+  for (let i = flashes.length - 1; i >= 0; i--) {
+    const f = flashes[i], k = (now - f.t0) / 1100;
+    if (k >= 1) { scene.remove(f.m); f.m.geometry.dispose(); f.m.material.dispose(); flashes.splice(i, 1); continue; }
+    f.m.scale.setScalar(f.r * (0.3 + 0.7 * Math.sqrt(k))); f.m.material.opacity = 0.9 * (1 - k);
+  }
 }
 
 // overlays for the selected drone: target, orbit ring, mission, home
@@ -347,7 +467,7 @@ function connect() {
     } else if (msg.type === "hello") {
       log("connected to Matrix · world: Ridgeview valley · type 'help'", "ok");
       for (const [n, pts] of Object.entries(msg.trails || {})) trailSeed[n] = pts;
-      (msg.log || []).forEach(onEvent);
+      (msg.log || []).forEach((ev) => onEvent(ev, true));
     }
   };
 }
@@ -376,7 +496,9 @@ function onState(st) {
     const d = ensureDrone(s), prev = d.s;
     const dts = st.t - lastT;
     if (prev !== s && dts > 0 && dts < 5) d.vel.copy(V(s.n, s.e, s.alt)).sub(V(prev.n, prev.e, prev.alt)).divideScalar(dts);
+    if (prev !== s) { d.err.copy(d.pos).sub(V(s.n, s.e, s.alt)); if (d.err.length() > 40) d.err.set(0, 0, 0); }
     d.s = s; d.at = now;
+    d.trail.material = trailMats[s.status === "flying" ? s.team || "" : "down"];
     if (trailSeed[s.name]) { d.trailPts = trailSeed[s.name].slice(); delete trailSeed[s.name]; }
     const last = d.trailPts[d.trailPts.length - 1];
     if (!last || Math.hypot(last[0] - s.n, last[1] - s.e) > 8) {
@@ -387,6 +509,8 @@ function onState(st) {
   }
   lastT = st.t;
   $("count").textContent = `${st.drones.length} drone${st.drones.length === 1 ? "" : "s"}`;
+  renderCombat(st.combat);
+  document.querySelectorAll("#warp button").forEach((b) => b.classList.toggle("on", +b.dataset.w === st.warp));
   renderFleet(st.drones);
   if (selected) renderDetail();
   drawOverlay();
@@ -396,20 +520,46 @@ function where(s) {
   if (W) for (const [k, [n, e]] of Object.entries(W.places)) { const dd = Math.hypot(s.n - n, s.e - e); if (dd < bd) { bd = dd; best = k; } }
   return best && bd < 700 ? `near ${pretty(best)}` : `${s.n.toFixed(0)} N ${s.e.toFixed(0)} E`;
 }
+const cards = new Map();                     // kept between updates, so a tap never lands on a replaced element
 function renderFleet(list) {
-  const el = $("fleetList");
-  el.innerHTML = list.map((s) => `<div class="card ${s.name === selected ? "sel" : ""} ${s.status !== "flying" ? "crashed" : ""}" data-n="${esc(s.name)}">
-      <span class="n">${esc(s.name.toUpperCase())}</span><span class="m">${s.status === "flying" ? s.mode : s.status.toUpperCase()}</span>
-      <div class="s">${s.agl.toFixed(0)} m AGL · ${s.airspeed.toFixed(1)} m/s · ${esc(where(s))}</div>
-      <div class="bb"><i style="width:${s.battery}%;background:${s.battery < 20 ? "var(--bad)" : s.battery < 40 ? "var(--warn)" : ""}"></i></div></div>`).join("");
-  el.querySelectorAll(".card").forEach((c) => { c.onclick = () => select(c.dataset.n); c.ondblclick = () => { select(c.dataset.n); setFollow(true); }; });
+  const el = $("fleetList"), names = new Set(list.map((s) => s.name));
+  for (const [n, c] of cards) if (!names.has(n)) { c.remove(); cards.delete(n); }
+  for (const s of list) {
+    let c = cards.get(s.name);
+    if (!c) {
+      c = document.createElement("div");
+      c.onclick = () => select(s.name, true);
+      c.ondblclick = () => { select(s.name); setFollow(true); };
+      c.innerHTML = `<span class="n">${esc(s.name.toUpperCase())}</span><span class="m"></span><div class="s"></div><div class="bb"><i></i></div>`;
+      cards.set(s.name, c); el.appendChild(c);
+    }
+    c.className = `card ${s.team || ""} ${s.name === selected ? "sel" : ""} ${s.status !== "flying" ? "crashed" : ""}`;
+    c.children[1].textContent = s.status === "flying" ? modeText(s) : s.status.toUpperCase();
+    c.children[2].textContent = `${s.agl.toFixed(0)} m AGL · ${s.airspeed.toFixed(1)} m/s · ${where(s)}`;
+    const i = c.children[3].firstChild;
+    i.style.width = `${s.battery}%`; i.style.background = s.battery < 20 ? "var(--bad)" : s.battery < 40 ? "var(--warn)" : "";
+  }
 }
-function select(name) {
+const modeText = (s) => (s.shape && !s.fighting ? `${SHAPES[s.shape]}${s.leading ? " LEAD" : ""}` : s.mode);
+let fighting = false;
+function renderCombat(c) {
+  fighting = !!(c && c.active);
+  const b = $("combatBtn");
+  b.classList.toggle("on", fighting); b.setAttribute("aria-checked", fighting);
+  b.querySelector("b").textContent = fighting ? "ON" : "OFF";
+  $("score").classList.toggle("hidden", !c);
+  if (c) $("score").innerHTML = `<i style="color:${colour("blue")}">${c.alive.blue}</i> : <i style="color:${colour("red")}">${c.alive.red}</i>`
+    + (fighting ? "" : ` <small>${c.winner ? `${c.winner.toUpperCase()} WINS` : "ENDED"}</small>`);
+  rounds = c ? c.rounds : []; roundsAt = performance.now();
+  if (!fighting && watch === "fight") setWatch(c && c.winner ? c.winner : "blue");
+}
+function select(name, show = false) {
   selected = name;
+  if (show && phone.matches) openSheet("drone");
   $("detail").classList.toggle("hidden", !name);
   if (!name) { setFollow(false); drawOverlay(); return; }
   const d = drones.get(name);
-  if (d) { $("inAlt").value = d.s.alt_cmd; $("inSpd").value = d.s.speed_cmd; }
+  if (d) { $("detail").scrollTop = 0; $("inAlt").value = d.s.alt_cmd; $("inSpd").value = d.s.speed_cmd; }
   $("selLead").innerHTML = [...drones.keys()].filter((n) => n !== name).map((n) => `<option>${esc(n)}</option>`).join("");
   if (lastState) renderFleet(lastState.drones);
   renderDetail(); drawOverlay();
@@ -423,6 +573,8 @@ function renderDetail() {
   const rows = [["NORTH", `${s.n.toFixed(0)} m`], ["EAST", `${s.e.toFixed(0)} m`], ["ALT", `${s.alt.toFixed(0)} m`], ["AGL", `${s.agl.toFixed(0)} m`],
     ["AIRSPD", `${s.airspeed.toFixed(1)} m/s`], ["GND SPD", `${s.groundspeed.toFixed(1)} m/s`], ["V/S", `${s.vs.toFixed(1)} m/s`],
     ["HDG", `${s.heading.toFixed(0)}°`], ["THR", `${(s.throttle * 100).toFixed(0)} %`], ["BATT V", `${s.volts.toFixed(2)} V`]];
+  if (s.ammo != null || s.health < 100) rows.push(["HEALTH", `${s.health} %`], ["AMMO", s.ammo ?? "–"]);
+  $("detail").classList.toggle("locked", s.fighting || s.status !== "flying");
   $("tele").innerHTML = rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("");
   $("battBar").style.width = `${s.battery}%`;
   $("battTxt").textContent = `battery ${s.battery.toFixed(0)} %`;
@@ -447,9 +599,16 @@ function drawADI(roll, pitch) {
   c.beginPath(); c.arc(0, 0, r, 0, 2 * Math.PI); c.strokeStyle = "rgba(0,255,156,.5)"; c.lineWidth = 2; c.stroke();
   c.restore();
 }
-function onEvent(ev) {
+function onEvent(ev, replay = false) {
   const t = `<span class="t">[${fmtT(ev.t)}]</span> `;
   if (ev.kind === "drone") log(`${t}<b>${esc(ev.drone)}</b>: ${esc(ev.text)}`, /crash/.test(ev.text) ? "err" : "drone", true);
+  else if (ev.kind === "kill") {
+    log(`${t}<b>${esc(ev.drone)}</b> down: ${esc(ev.cause)}${ev.by ? ` (${esc(ev.by)})` : ""}`, "err", true);
+    if (!replay) flash(ev.n, ev.e, ev.alt);
+  } else if (ev.kind === "combat") {
+    log(`${t}${esc(ev.text)}`, "drone", true);
+    if (!replay) toast(ev.text);
+  } else if (ev.kind === "formation") log(`${t}${esc(ev.group)}: ${ev.shape === "off" ? "formation broken up" : `${esc(ev.shape)} formation, ${ev.n} drones`}`, "ev", true);
   else if (ev.kind === "spawn") log(`${t}${esc(ev.drone)} ${ev.launch ? "hand-launched" : "spawned"} at ${esc(where(ev))}`, "ev", true);
   else if (ev.kind === "remove") log(`${t}${esc(ev.drone)} removed`, "ev", true);
   else if (ev.kind === "command") log(`${t}${esc(ev.drone)} ← ${esc(ev.cmd)} ${esc(JSON.stringify(ev.params))}`, "ev", true);
@@ -470,10 +629,12 @@ function setAction(a) {
   document.querySelectorAll("[data-a]").forEach((b) => b.classList.toggle("active", b.dataset.a === a));
   $("spawnBtn").classList.toggle("active", a === "spawn");
   $("launchBtn").classList.toggle("active", a === "launch");
-  const hints = { goto: "click the ground: fly there", orbit: "click the ground: orbit there", mission: "click to add waypoints, then SEND",
-    sethome: "click the ground: new home", spawn: "click the ground: a new drone appears 120 m above it",
-    launch: "click the ground: hand-launch a new drone from there" };
-  $("hint").textContent = (hints[a] || "") + "  ·  Esc to cancel";
+  const tap = phone.matches ? "tap" : "click";
+  const hints = { goto: `${tap} the ground: fly there`, orbit: `${tap} the ground: orbit there`, mission: `${tap} to add waypoints, then SEND`,
+    sethome: `${tap} the ground: new home`, spawn: `${tap} the ground: a new drone appears 120 m above it`,
+    launch: `${tap} the ground: hand-launch a new drone from there` };
+  $("hintTxt").textContent = hints[a] || "";
+  if (a && phone.matches) openSheet(null);
   $("hint").classList.toggle("hidden", !a);
   $("missionBar").classList.toggle("hidden", a !== "mission");
   if (!a) { pendingWps = []; $("wpCount").textContent = 0; drawOverlay(); }
@@ -506,27 +667,129 @@ $("wpSend").onclick = async () => {
 $("wpClear").onclick = () => { pendingWps = []; $("wpCount").textContent = 0; drawOverlay(); };
 $("trees").onchange = () => { if (trees) trees.visible = $("trees").checked; };
 addEventListener("keydown", (e) => { if (e.key === "Escape") setAction(null); });
+$("hintCancel").onclick = () => setAction(null);
+
+// ------------------------------------------------------------------ squads: formation, combat, watch cameras
+const SHAPES = { v: "V", echelon: "ECHELON", line: "LINE", column: "COLUMN", diamond: "DIAMOND", ring: "RING", off: "BREAK UP" };
+$("shapes").innerHTML = Object.entries(SHAPES).map(([k, l]) => `<button data-s="${k}">${l}</button>`).join("");
+let group = "blue", shape = null;
+async function form(s) {
+  try {
+    await send("formation", { shape: s, group, spacing: +$("spacing").value });
+    shape = s === "off" ? null : s;
+    if (shape) setWatch(group);
+  } catch (e) { log(e.message, "err"); toast(e.message); }
+}
+document.querySelectorAll("#shapes button").forEach((b) => b.onclick = () => form(b.dataset.s));
+document.querySelectorAll("#groups button").forEach((b) => b.onclick = () => {
+  group = b.dataset.g; shape = null;
+  document.querySelectorAll("#groups button").forEach((x) => x.classList.toggle("on", x === b));
+});
+$("spacing").oninput = () => { $("spacingTxt").textContent = `${$("spacing").value} m`; };
+$("spacing").onchange = () => { if (shape) form(shape); };
+document.querySelectorAll("#watch button").forEach((b) => b.onclick = () => {
+  if (b.dataset.w2 === "fight" && !fighting) return toast("turn combat on first");
+  setWatch(b.dataset.w2 === "fight" ? "fight" : group);
+});
+$("combatBtn").onclick = async () => {
+  const on = !fighting;
+  try { await send("combat", { on }); if (on) { fighting = true; setWatch("fight"); if (phone.matches) openSheet(null); } }
+  catch (e) { log(e.message, "err"); toast(e.message); }
+};
+let toastT = 0;
+function toast(text) {
+  let el = $("toast");
+  if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); }
+  el.textContent = text; el.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 3500);
+}
+
+// watch: the camera tracks a formation's leader, or the middle of the fight; zooming by hand takes over the distance
+function setWatch(w) {
+  watch = w; watchZoom = true; flySeq++;
+  followCam = false; $("camBtn").classList.remove("on");
+}
+controls.addEventListener("start", () => { watchZoom = false; });
+function watched() {
+  const all = [...drones.values()].filter((d) => d.s.status === "flying");
+  if (watch === "fight") return all.filter((d) => d.s.fighting);
+  return all.filter((d) => watch === "all" || (d.s.team || "fleet") === watch);
+}
+function watchStep(dt) {
+  const ds = watched();
+  if (!ds.length) return;
+  const lead = watch !== "fight" && ds.find((d) => d.s.leading), at = new THREE.Vector3();
+  if (lead) at.copy(lead.pos); else { ds.forEach((d) => at.add(d.pos)); at.divideScalar(ds.length); }
+  let spread = 0;
+  ds.forEach((d) => { const r = d.pos.distanceTo(at); if (!lead || r < 250) spread = Math.max(spread, r); });
+  const k = 1 - Math.exp(-dt * 5), move = at.sub(controls.target).multiplyScalar(k);
+  controls.target.add(move); camera.position.add(move);
+  if (!watchZoom) return;
+  const off = camera.position.clone().sub(controls.target), fit = 1.05 / (Math.tan(camera.fov / 2 * D2R) * Math.min(camera.aspect, 1));
+  const want = THREE.MathUtils.clamp(spread * fit, 90, 1500);
+  off.setLength(off.length() + (want - off.length()) * (1 - Math.exp(-dt * 1.8)));
+  camera.position.copy(controls.target).add(off);
+}
+
+// ------------------------------------------------------------------ phone layout: one sheet at a time, opened from the tab bar
+function openSheet(name) {
+  sheet = name;
+  document.body.dataset.sheet = name || "";
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  $("fleet").scrollTop = 0;
+  if (name === "drone" && !selected && lastState && lastState.drones.length) select(lastState.drones[0].name);
+  if (name === "log") $("log").scrollTop = $("log").scrollHeight;
+  inset();
+}
+document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => openSheet(sheet === b.dataset.tab ? null : b.dataset.tab));
+const sheetEl = () => (!phone.matches || !sheet ? null : $(sheet === "drone" ? "detail" : sheet === "log" ? "console" : "fleet"));
+function inset() {                                   // keep the view centred in what the open sheet leaves visible
+  const el = sheetEl(), r = el && el.getBoundingClientRect(), w = innerWidth, h = innerHeight;
+  if (!r || !r.height) return camera.clearViewOffset();
+  const side = r.width < w * 0.7;
+  camera.setViewOffset(w, h, side ? (w - r.left) / 2 : 0, side ? 0 : (h - r.top) / 2, w, h);
+}
+new ResizeObserver(inset).observe($("fleet"));
+new ResizeObserver(inset).observe($("detail"));
+new ResizeObserver(inset).observe($("console"));
+function layout() {
+  const p = phone.matches;
+  document.body.classList.toggle("phone", p);
+  if (p) { $("sSquads").appendChild($("warp")); $("sMap").append(mini, $("treesLbl")); }
+  else { $("top").insertBefore($("warp"), $("combatBtn")); document.body.appendChild(mini); $("legend").appendChild($("treesLbl")); }
+  $("cmd").placeholder = p ? "type 'help'" : "type 'help' · e.g. goto alpha wind_farm · formation v all · combat on";
+  openSheet(null);
+}
+phone.addEventListener("change", layout);
+layout();
+if (window.visualViewport) visualViewport.addEventListener("resize", () => {      // lift the sheet above the keyboard
+  document.body.style.setProperty("--kb", `${Math.max(0, innerHeight - visualViewport.height)}px`);
+});
 document.querySelectorAll("#warp button").forEach((b) => b.onclick = async () => {
-  try { await send("warp", { warp: +b.dataset.w }); document.querySelectorAll("#warp button").forEach((x) => x.classList.toggle("on", x === b)); }
+  try { await send("warp", { warp: +b.dataset.w }); }
   catch (e) { log(e.message, "err"); }
 });
 
 function setFollow(on) {
   followCam = on && !!selected;
+  if (on) { watch = null; flySeq++; }
   $("camBtn").classList.toggle("on", followCam);
   const d = selected && drones.get(selected);
   if (followCam && d) {
     const h = d.s.heading * D2R;
     controls.target.copy(d.pos);
-    camera.position.copy(d.pos).add(new THREE.Vector3(-Math.sin(h) * 30, 9, Math.cos(h) * 30));
+    camera.position.copy(d.pos).add(new THREE.Vector3(-Math.sin(h) * 8, 3, Math.cos(h) * 8));
   }
 }
 function flyTo(n, e, dist = 1200) {
   setFollow(false);
+  watch = null;
+  const seq = ++flySeq;
   const to = V(n, e, ground(n, e)), from = controls.target.clone();
   const off = camera.position.clone().sub(from).setLength(dist);
   const camFrom = camera.position.clone(), t0 = performance.now();
   const step = (now) => {
+    if (seq !== flySeq) return;
     const k = Math.min(1, (now - t0) / 1200), s = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     controls.target.lerpVectors(from, to, s);
     camera.position.lerpVectors(camFrom, to.clone().add(off), s);
@@ -558,16 +821,16 @@ function pick(ev) {
   return null;
 }
 let down = null;
-canvas.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener("pointerdown", (e) => { down = e.isPrimary ? [e.clientX, e.clientY] : null; });    // a second finger is a pinch
 canvas.addEventListener("pointerup", (e) => {
-  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  if (!down || !e.isPrimary || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === "touch" ? 12 : 5)) return;
   const p = pick(e);
   if (p && action) act(p[0], p[1]);
 });
 let hoverT = 0;
 canvas.addEventListener("pointermove", (e) => {
   const now = performance.now();
-  if (now - hoverT < 120) return;
+  if (now - hoverT < 120 || e.pointerType === "touch") return;
   hoverT = now;
   const p = pick(e);
   $("cursor").textContent = p ? `${p[0].toFixed(0)} N  ${p[1].toFixed(0)} E · ${surfaceAt(p[0], p[1])} · ground ${ground(p[0], p[1]).toFixed(0)} m` : "";
@@ -601,6 +864,7 @@ const rain = $("rain"), rc = rain.getContext("2d");
 let drops = [];
 function rainSize() { rain.width = rain.clientWidth; rain.height = rain.clientHeight; drops = Array(Math.ceil(rain.width / 12)).fill(0).map(() => Math.random() * 6); }
 setInterval(() => {
+  if (phone.matches) return;
   rc.fillStyle = "rgba(0,0,0,.25)"; rc.fillRect(0, 0, rain.width, rain.height);
   rc.fillStyle = "#00ff9c"; rc.font = "11px monospace";
   drops.forEach((y, i) => { rc.fillText(String.fromCharCode(0x30a0 + Math.random() * 96), i * 12, y * 12); drops[i] = y * 12 > rain.height && Math.random() > 0.9 ? 0 : y + 1; });
@@ -608,7 +872,7 @@ setInterval(() => {
 
 // ------------------------------------------------------------------ frame loop
 function resize() {
-  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); rainSize();
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); inset(); rainSize();
 }
 addEventListener("resize", resize);
 resize();
@@ -621,31 +885,37 @@ function project(p, el, yOff = 0) {
   el.style.top = `${(1 - tmp.y) / 2 * innerHeight + yOff}px`;
   return true;
 }
-let miniT = 0;
+let miniT = 0, frameT = 0;
 function frame(now) {
+  const dt = Math.min((now - frameT) / 1000, 0.1); frameT = now;
   requestAnimationFrame(frame);
   const prevTarget = controls.target.clone();
-  drones.forEach((d) => placeDrone(d, now));
+  drones.forEach((d) => placeDrone(d, now, dt));
   const d = selected && drones.get(selected);
   if (followCam && d) { camera.position.add(d.pos.clone().sub(prevTarget)); controls.target.copy(d.pos); }
+  if (watch) watchStep(dt);
+  drawTracers(now); drawFlashes(now);
   controls.update();
   // keep the camera above the ground
   const floor = top(-camera.position.z, camera.position.x) + 3;
   if (camera.position.y < floor) camera.position.y = floor;
   drones.forEach((dr) => {
     const s = dr.s;
-    if (!project(dr.pos, dr.lbl)) return;
-    dr.lbl.className = `lbl ${s.name === selected ? "sel" : ""} ${s.status !== "flying" ? "crashed" : ""} ${followCam && s.name === selected ? "follow" : ""}`;
-    dr.lbl.innerHTML = `${esc(s.name.toUpperCase())}<small>${s.status === "flying" ? s.mode : s.status} · ${s.agl.toFixed(0)}m</small>`;
+    const big = dr.px > 14;                          // big enough to see: no dot over it, label above it
+    if (!project(dr.pos, dr.lbl, big ? -dr.px * 0.25 : 0)) return;
+    const cls = `lbl ${s.team || ""} ${s.name === selected ? "sel" : ""} ${s.status !== "flying" ? "crashed" : ""} ${followCam && s.name === selected ? "follow" : ""} ${big ? "big" : ""}`;
+    const html = `${esc(s.name.toUpperCase())}<small>${s.status === "flying" ? s.mode : s.status} · ${s.agl.toFixed(0)}m</small>`;
+    if (cls !== dr.cls) dr.lbl.className = dr.cls = cls;             // only on change, or taps get lost
+    if (html !== dr.html) dr.lbl.innerHTML = dr.html = html;
   });
   const shown = [...drones.values()].filter((dr) => dr.lbl.style.display !== "none")
     .map((dr) => ({ dr, x: parseFloat(dr.lbl.style.left), y: parseFloat(dr.lbl.style.top) })).sort((a, b) => b.y - a.y);
   for (let i = 0; i < shown.length; i++) for (let j = 0; j < i; j++) {
-    if (Math.abs(shown[i].x - shown[j].x) < 70 && Math.abs(shown[i].y - shown[j].y) < 30) { shown[i].y = shown[j].y - 30; shown[i].dr.lbl.style.top = `${shown[i].y}px`; }
+    if (Math.abs(shown[i].x - shown[j].x) < 70 && Math.abs(shown[i].y - shown[j].y) < (phone.matches ? 16 : 30)) { shown[i].y = shown[j].y - (phone.matches ? 16 : 30); shown[i].dr.lbl.style.top = `${shown[i].y}px`; }
   }
   const camD = camera.position.distanceTo(controls.target);
   placeLabels.forEach(({ l, p }) => { if (project(p, l)) l.style.opacity = camera.position.distanceTo(p) < 9000 && camD > 150 ? 1 : 0; });
-  if (now - miniT > 100) { drawMinimap(); miniT = now; }
+  if (now - miniT > 100 && (!phone.matches || sheet === "map")) { drawMinimap(); miniT = now; }
   renderer.render(scene, camera);
 }
 
@@ -653,7 +923,7 @@ function frame(now) {
 camera.position.set(2600, 2300, 4200);
 controls.target.set(-200, 60, 200);
 const qs = new URLSearchParams(location.search);
-loadWorld().then(() => {
+Promise.all([loadWorld(), loadStork().catch((e) => console.warn("Stork mesh failed to load:", e))]).then(() => {
   if (qs.get("view")) { const [n, e, dist] = qs.get("view").split(",").map(Number); controls.target.copy(V(n, e, ground(n, e))); camera.position.copy(controls.target).add(new THREE.Vector3(0.5, 0.45, 0.75).setLength(dist || 1200)); }
   if (qs.get("place") && W.places[qs.get("place")]) { const [n, e] = W.places[qs.get("place")]; controls.target.copy(V(n, e, ground(n, e))); camera.position.copy(controls.target).add(new THREE.Vector3(0.5, 0.45, 0.75).setLength(+qs.get("dist") || 900)); }
   if (qs.get("follow")) {

@@ -119,3 +119,129 @@ def test_console(world):
         api.console("goto x narnia")
     with pytest.raises(ApiError):
         api.console("fly x")
+
+
+# ------------------------------------------------------------------ formations and combat
+def _slot_error(d):
+    s = d._slot(d.follow)
+    return ((s[0] - d.ne[0]) ** 2 + (s[1] - d.ne[1]) ** 2) ** 0.5
+
+
+@pytest.mark.parametrize("shape", ["v", "echelon", "line", "column", "diamond", "ring"])
+def test_formation_holds_station(world, shape):
+    f = Fleet(world)                                              # default wind and turbulence
+    f.formation(shape, "blue")                                    # musters the squad
+    run(f, 40)
+    worst = 0.0
+    for _ in range(20):
+        run(f, 1)
+        worst = max([worst] + [_slot_error(d) for d in f.drones.values() if d.follow])
+    assert len(f.drones) == 4 and sum(d.leading for d in f.drones.values()) == 1
+    assert worst < 6.0
+
+
+def test_formation_orders(world):
+    f = Fleet(world)
+    f.spawn("a", at="town")
+    with pytest.raises(FleetError):
+        f.formation("v", "fleet")                                 # one drone is no formation
+    f.spawn("b", at="town")
+    with pytest.raises(FleetError):
+        f.formation("banana", "fleet")
+    f.formation("line", "fleet")
+    assert f.drones["b"].follow is f.drones["a"]
+    f.formation("off", "fleet")
+    assert not any(d.follow or d.leading or d.shape for d in f.drones.values())
+
+
+def test_combat_on_off_and_bystanders(world):
+    f = Fleet(world)
+    f.spawn("civil", at="town")
+    api = Api(f)
+    assert api.console("combat on") == {"active": True}
+    st = f.state()
+    assert st["combat"]["alive"] == {"blue": 4, "red": 4}
+    assert sum(d["fighting"] for d in st["drones"]) == 8
+    with pytest.raises(FleetError):
+        f.command("viper", "goto", place="town")
+    with pytest.raises(FleetError):
+        f.formation("v", "blue")
+    assert len(api.console("hold all")) == 1                      # only the bystander takes orders
+    f.remove("hawk")
+    run(f, 12)
+    json.dumps(f.state())
+    assert api.console("combat off") == {"active": False}
+    run(f, 40)
+    up = [d for d in f.drones.values() if d.team and d.status == "flying"]
+    assert up and all(d.fighter is None for d in up)
+    assert f.drones["civil"].status == "flying" and f.drones["civil"].health() == 1.0
+    f.set_combat(True)                                            # a rematch starts with fresh, full squads
+    assert f.combat.alive() == {"blue": 4, "red": 4} and all(d.health() == 1.0 for d in f.drones.values())
+
+
+def test_shot_down_drone_falls_and_round_ends(world):
+    f = Fleet(world)
+    f.set_combat(True)
+    run(f, 2)
+    for c in [c for c in f.combat.crafts if c.team == "red"]:
+        c.dmg.apply_hit("avionics", 9)
+        f.combat._kill(c, c.dmg.cause())
+    assert f.drones["raven"].status == "down"
+    run(f, 0.1)
+    assert f.combat.winner == "blue" and not f.combat.active
+    run(f, 60)
+    assert f.drones["raven"].status == "crashed"
+    assert any(d.follow for d in f.drones.values() if d.team == "blue")
+
+
+def test_stork_mesh_is_the_real_airframe():
+    import numpy as np
+    from matrix import airframe
+    assert airframe.pack("/nonexistent.npz") is None
+    blob = airframe.pack()
+    if blob is None:
+        pytest.skip("Stork CAD render not built on this machine")
+    o = 4 + int(np.frombuffer(blob, "<u4", 1)[0])
+    lods, verts = json.loads(blob[4:o])["lods"], []
+    for parts in lods:
+        assert [g["name"] for g in parts] == ["body", *airframe.SURFACES, "prop"]
+        verts.append({})
+        for g in parts:
+            v = np.frombuffer(blob, "<f4", 3 * g["nv"], o).reshape(-1, 3)
+            assert np.frombuffer(blob, "<u4", 3 * g["nf"], o + 12 * g["nv"]).max() < g["nv"]
+            verts[-1][g["name"]] = v
+            o += 12 * g["nv"] + 16 * g["nf"]
+    assert o == len(blob)
+    for v in verts:                                               # both versions have the Stork's real size
+        size = np.ptp(np.vstack(list(v.values())), axis=0)
+        assert size[0] == pytest.approx(1.05, abs=0.03) and size[1] == pytest.approx(1.62, abs=0.03)
+    full, light = (sum(g["nf"] for g in parts) for parts in lods)
+    assert light < 0.15 * full
+    for g in lods[0][1:5]:                                        # a positive angle moves the trailing edge down
+        r = verts[0][g["name"]].mean(0) - g["pivot"]
+        assert np.cross(g["axis"], r)[2] > 0
+
+
+def test_stork_mesh_is_not_served_openly(world):
+    import threading
+    import urllib.error
+    import urllib.request
+    from matrix.server import MatrixServer
+
+    def get(port, query="", **headers):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/models/stork.bin{query}", headers=headers)) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    f = Fleet(world)
+    for token in (None, "secret"):
+        srv = MatrixServer(f, port=0, token=token)
+        srv.stork = b"mesh"                                       # the real file is not in the repository
+        threading.Thread(target=srv.httpd.serve_forever, daemon=True).start()
+        if token:
+            assert get(srv.port) == 401 and get(srv.port, "?token=secret", **{"Cf-Connecting-Ip": "1.2.3.4"}) == 200
+        else:
+            assert get(srv.port) == 200 and get(srv.port, **{"Cf-Connecting-Ip": "1.2.3.4"}) == 403
+        srv.httpd.shutdown()

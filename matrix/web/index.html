@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020c08">
 <title>MATRIX · drone command center</title>
 <link rel="stylesheet" href="/web/style.css">
 <script type="importmap">
@@ -25,14 +26,27 @@
     <button data-w="16">16×</button>
     <button data-w="32">32×</button>
   </div>
+  <button id="combatBtn" role="switch" aria-checked="false" title="Blue and Red squads: dogfight, or cease fire and form up again">COMBAT <b>OFF</b></button>
+  <div id="score" class="hidden"></div>
   <div class="status"><span id="conn" class="dot"></span><span id="count">0 drones</span></div>
 </header>
 
 <aside id="fleet">
+ <section id="sSquads">
+  <div class="panel-head">FORMATION</div>
+  <div class="seg" id="groups"><button data-g="blue" class="on">BLUE</button><button data-g="red">RED</button><button data-g="fleet">FLEET</button><button data-g="all">ALL</button></div>
+  <div class="shapes" id="shapes"></div>
+  <div class="row"><label>SPACING</label><input id="spacing" type="range" min="10" max="60" step="5" value="20"><span class="hint" id="spacingTxt">20 m</span></div>
+  <div class="seg" id="watch"><button data-w2="group">WATCH FORMATION</button><button data-w2="fight">WATCH FIGHT</button></div>
+ </section>
+ <section id="sFleet">
   <div class="panel-head">FLEET <span><button id="spawnBtn" class="small" title="click the ground: a new drone appears in the air there">+ DRONE</button> <button id="launchBtn" class="small" title="click the ground: hand-launch a new drone from there">+ LAUNCH</button></span></div>
   <div id="fleetList"></div>
+ </section>
+ <section id="sMap">
   <div class="panel-head sub">VIEW</div>
   <div id="places"></div>
+ </section>
 </aside>
 
 <aside id="detail" class="hidden">
@@ -42,12 +56,12 @@
   </div>
   <div class="batt"><div id="battBar"></div><span id="battTxt"></span></div>
   <div class="cmds">
-    <button data-a="goto">GOTO ⟶ click</button>
-    <button data-a="orbit">ORBIT ⟶ click</button>
+    <button data-a="goto">GOTO <em>⟶ click</em></button>
+    <button data-a="orbit">ORBIT <em>⟶ click</em></button>
     <button data-c="hold">HOLD</button>
     <button data-c="rtl">RTL</button>
-    <button data-a="mission">MISSION ⟶ clicks</button>
-    <button data-a="sethome">SET HOME ⟶ click</button>
+    <button data-a="mission">MISSION <em>⟶ clicks</em></button>
+    <button data-a="sethome">SET HOME <em>⟶ click</em></button>
   </div>
   <div class="row"><label>ALT AGL</label><input id="inAlt" type="number" min="30" max="1500" step="10"><button id="setAlt" class="small">SET</button></div>
   <div class="row"><label>SPEED</label><input id="inSpd" type="number" min="12" max="24" step="1"><button id="setSpd" class="small">SET</button></div>
@@ -58,10 +72,11 @@
     <button data-c="recharge" title="simulation convenience: fresh battery">⚡ RECHARGE</button>
     <button id="removeBtn" class="danger">REMOVE</button>
   </div>
-  <div id="missionBar" class="hidden">Mission: <b id="wpCount">0</b> waypoints · <button id="wpSend" class="small">SEND</button> <button id="wpClear" class="small">CLEAR</button> <label><input id="wpLoop" type="checkbox"> loop</label></div>
 </aside>
 
-<div id="hint" class="hidden"></div>
+<div id="hint" class="hidden"><span id="hintTxt"></span>
+  <span id="missionBar" class="hidden"><b id="wpCount">0</b> waypoints <button id="wpSend" class="small">SEND</button> <button id="wpClear" class="small">CLEAR</button> <label><input id="wpLoop" type="checkbox"> loop</label></span>
+  <button id="hintCancel" class="small">CANCEL</button></div>
 <div id="cursor"></div>
 
 <section id="console">
@@ -70,7 +85,9 @@
 </section>
 
 <canvas id="mini" width="240" height="240" title="click: look there (or place the active command)"></canvas>
-<div id="legend">Ridgeview valley · 6 × 6 km · aerosim open world · Stork quadplane flight model · <label><input id="trees" type="checkbox" checked> trees</label> · drag: orbit · right-drag: pan · wheel: zoom</div>
+<div id="legend">Ridgeview valley · 6 × 6 km · aerosim open world · Stork quadplane flight model · drag: orbit · right-drag: pan · wheel: zoom · <label id="treesLbl"><input id="trees" type="checkbox" checked> trees</label></div>
+
+<nav id="tabs"><button data-tab="squads">SQUADS</button><button data-tab="fleet">FLEET</button><button data-tab="drone">DRONE</button><button data-tab="map">MAP</button><button data-tab="log">LOG</button></nav>
 
 <script type="module" src="/web/matrix.js"></script>
 </body>
