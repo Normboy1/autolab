@@ -51,7 +51,7 @@
  "prop": {
   "model": "table",
   "diameter": 0.1778,
-  "table": "/Users/normanmaxey/CascadeProjetcs/aerosim-lab/data/vehicles/examples/quad7_stand_props/quad7_stand_prop.json",
+  "table": "quad7_stand_props/quad7_stand_prop.json",
   "max_thrust": 18.6056,
   "torque_ratio": 0.00931
  },

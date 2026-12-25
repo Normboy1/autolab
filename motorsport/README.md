@@ -45,7 +45,7 @@ every other circuit was predicted:
 | Silverstone | excluded: wet (intermediates) | VER | 99.129 | — | — | — | — |
 | Montreal | excluded: wet (intermediates) | VER | 81.299 | — | — | — | — |
 
-On the 8 dry held-out circuits with ordinary downforce, the mean lap-time error is **1.65 %** and the
+On the 7 dry held-out circuits with ordinary downforce, the mean lap-time error is **1.65 %** and the
 mean speed-trace RMS is **14.8 km/h**. Wet laps are excluded automatically, by the tyre compound FastF1
 reports for the lap.
 

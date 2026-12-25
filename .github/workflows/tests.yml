@@ -1,0 +1,60 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  all-suites:                             # the same two commands as on a developer's computer
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: sudo apt-get update && sudo apt-get install -y clang-18 llvm-18
+      - run: echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+      - run: python lab.py setup
+      - run: python lab.py test
+
+  engine:                                 # C++ engine with warnings as errors, plus headless races
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: aerosim-lab } }
+    steps: &engine
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: python -m pip install -r ../requirements.txt
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DAEROSIM_WARNINGS_AS_ERRORS=ON -Dpybind11_DIR="$(python -c 'import pybind11; print(pybind11.get_cmake_dir())')"
+        shell: bash
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure
+
+  engine-other-systems:                   # started by hand: these machines use up private-repo minutes quickly
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-2022, macos-15] }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { working-directory: aerosim-lab } }
+    steps: *engine
+
+  flight-scenarios:                       # flightsim: scripted missions with faults, Monte Carlo, C flight software
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: dronesim-dashboard } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -e .
+      - run: make -C examples/c_fsw
+      - run: flightsim test scenarios --out runs/suite
+      - run: flightsim test scenarios/montecarlo --runs 30 --out runs/montecarlo
+      - run: flightsim run examples/c_fsw/c_hover.toml --out runs/c_fsw
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: flightsim-reports, path: dronesim-dashboard/runs/ }

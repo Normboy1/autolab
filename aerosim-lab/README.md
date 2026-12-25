@@ -25,7 +25,7 @@ measured results, what is and isn't verified yet, and how to reproduce each resu
 | Core engine, vehicles, sensors, racing, telemetry (C++20) | built and tested (Linux, GCC 13, `-Werror`) |
 | Python bindings (pybind11) and headless runner | built and tested |
 | Unreal Engine 5.4 app (engineering UI, cameras, input, editor gate tools) | **source written, not compiled yet** |
-| CI for Windows, Linux, macOS ARM64 | green on GitHub Actions |
+| CI ([tests.yml](../.github/workflows/tests.yml)) | Linux on every push to main; Windows and macOS ARM64 when started by hand |
 | Farm world for agricultural robots: row crops, orchard, skid-steer robot with field sensors, spray and scouting drones, Gymnasium envs | built and tested in the lab ([docs/farm.md](docs/farm.md)) |
 | Betaflight in the loop: real Betaflight 4.5 firmware (SITL) flies a lab quad over UDP, with arming, stick mapping and a flight test | built and tested against Betaflight 4.5.2 ([docs/betaflight.md](docs/betaflight.md)) |
 | Real-camera model: motion blur, rolling shutter, auto exposure, noise, lens, mount error, JPEG, late and dropped frames, randomized per episode | built and tested in the lab ([docs/camera.md](docs/camera.md)) |
