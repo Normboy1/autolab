@@ -85,7 +85,7 @@ def compare():
     with tempfile.TemporaryDirectory() as d:
         want, exe = parts(simulated(d)), os.path.join(d, "real")
         cc(exe, *real_sources(), TEST)
-        with ThreadPoolExecutor(max_workers=3) as ex:            # few at once: a busy computer delays ticks
+        with ThreadPoolExecutor(max_workers=max(1, min(3, (os.cpu_count() or 1) // 4))) as ex:       # few at once: a busy computer delays ticks
             runs = list(ex.map(once, [exe] * RUNS))
     score = {p: (sum(r.get(p) == text for r in runs), RUNS) for p, text in want.items()}
     odd = {p: next((r.get(p, "(no output)") for r in runs if r.get(p) != text), "") for p, text in want.items()}

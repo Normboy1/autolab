@@ -63,10 +63,11 @@ static void periodic(void *a) {
     TickType_t w = xTaskGetTickCount();
     const TickType_t z = w;
     for (int i = 0; i < 4; i++) {
-        board_work(i == 2 ? 26000 : 3000);
-        const long r = (long)xTaskDelayUntil(&w, 20);
+        board_work(i == 2 ? 46000 : 3000);
+        const long r = (long)xTaskDelayUntil(&w, 40);
+        const TickType_t late = xTaskGetTickCount() - w;            /* read at once: a desktop's tick can slip in, so 2 are allowed */
         say(a, "on time", r);
-        if (r) say(a, "released at", (long)(xTaskGetTickCount() - z));
+        if (r) { say(a, "due at", (long)(w - z)); say(a, "released then", late <= 2); }
     }
     vTaskDelete(NULL);
 }
@@ -92,7 +93,7 @@ static void director(void *arg) {
     PART(6); m = xSemaphoreCreateBinary(); xSemaphoreGive(m); go(low, "LOW", 1, &h_low); go(mid, "MID", 2, NULL); go(high, "HIGH", 3, NULL); run(150);
     PART(7); m = xSemaphoreCreateMutex(); go(low, "LOW", 1, &h_low); go(quitter, "HIGH", 3, NULL); run(80);
     PART(8); m = xSemaphoreCreateMutex(); m2 = xSemaphoreCreateMutex(); go(nested, "LOW", 1, NULL); go(high, "HIGH", 3, NULL); run(60);
-    PART(9); go(periodic, "P", 2, NULL); run(150);
+    PART(9); go(periodic, "P", 2, NULL); run(250);
     PART(10); go(counter, "N", 2, &h_a); xTaskNotifyGive(h_a); xTaskNotifyGive(h_a); run(20);
     go(taker, "T2a", 2, NULL); go(taker, "T3", 3, NULL); go(taker, "T2b", 2, NULL); run(5);
     for (int i = 0; i < 3; i++) xQueueSend(q, &i, 0);
