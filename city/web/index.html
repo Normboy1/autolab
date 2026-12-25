@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-driving Civic</title>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.min.js","three/addons/":"/three/jsm/"}}</script>
+<style>
+body{margin:0;overflow:hidden;background:#b9c6d2;font:15px system-ui,sans-serif;color:#fff}
+canvas{display:block}
+.p{position:fixed;background:#14181dd9;border-radius:10px;padding:12px 16px}
+#hud{left:16px;top:16px;min-width:190px}#spd{font-size:40px;font-weight:650;line-height:1}#spd small{font-size:16px;font-weight:400}
+#why{margin-top:8px}#res{margin-top:4px;color:#b8c2cc;font-size:13px}
+#bar{left:16px;right:16px;bottom:36px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#seek{flex:1;min-width:140px}button{font:inherit;color:#fff;background:#323a44;border:0;border-radius:7px;padding:7px 12px;cursor:pointer}
+button.on{background:#2873c8}#credit{position:fixed;left:18px;bottom:9px;font-size:11px;color:#fff;background:#14181dd9;border-radius:4px;padding:2px 6px}
+</style></head><body>
+<div id="hud" class="p"><div id="spd">Loading…</div><div id="why"></div><div id="res"></div></div>
+<div id="bar" class="p"><button id="play">Pause</button><input id="seek" type="range" min="0" value="0" step="0.1" aria-label="Time">
+<span id="time"></span><span id="cams"></span></div>
+<div id="credit">Car: “Honda Civic Ferio EK 2000” by Merc_TV on Sketchfab (listed CC BY), modified · Map © OpenStreetMap contributors</div>
+<script type="module" src="/viewer.js"></script></body></html>
