@@ -9,3 +9,7 @@ out/
 .pytest_cache/
 # downloaded Earth data (matrix/tools/fetch_earth.py)
 matrix/data/
+# downloaded car model (city/civic_mesh.py)
+honda-civic-ferio-ek-2000.zip
+# downloaded Boeing 767 model, licence unknown (boeing/mesh.py)
+76682_max.zip

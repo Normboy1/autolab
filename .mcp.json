@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "build123d-cad": {
+      "command": "aerosim-lab/.venv-design/bin/build123d-mcp",
+      "args": []
+    }
+  }
+}

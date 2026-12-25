@@ -11,6 +11,9 @@ autopilot firmware and in Monte Carlo campaigns, and command whole fleets in a s
 | Folder | What it is |
 |---|---|
 | [`matrix/`](matrix/) | Matrix command center: real-time fleet sim over the 6 × 6 km Ridgeview valley, 3D web UI, WebSocket/REST API |
+| [`motorsport/`](motorsport/) | Real circuits (25), minimum-curvature racing line, lap-time simulation checked against real F1 qualifying telemetry (FastF1). Autonomous driver next |
+| [`aerostudio/`](aerostudio/) | Aerospace engineering environment: ISA, panel method, C-grids, OpenFOAM RANS validated on NACA 0012 against NASA TMR data (Milestone 1) |
+| [`boeing/`](boeing/) | Boeing 767 flight-software lab: 6-DOF flight model, your autopilot in one file, live 3D viewer, scored test flights with failures |
 | [`nav/`](nav/) | GPS-denied navigation: realistic IMU/baro/mag/pitot/GPS/camera models, flight harness, baselines (in progress) |
 | [`aerosim-lab/`](aerosim-lab/) | Simulation lab (C++ engine + Python): flight physics, ArduPilot SITL, racing, control, surveillance autonomy, dogfight game. Imported from `aerosim-lab` with history |
 | [`dronesim-dashboard/`](dronesim-dashboard/) | flightsim: deterministic SITL harness for flight software, 3D world viewer and API. Imported from `DroneSIMDashboard` with history |
@@ -36,7 +39,7 @@ purchased model pack and are not in the repository; the flight model works witho
 ## Tests
 
 ```
-.venv/bin/python -m pytest -q matrix/tests nav/tests
+.venv/bin/python -m pytest -q matrix/tests nav/tests aerostudio/tests motorsport/tests boeing/tests
 cd aerosim-lab && PYTHONPATH=python ../.venv/bin/python -m pytest -q python/tests
 cd dronesim-dashboard && ../.venv/bin/python -m pytest -q tests
 ```
