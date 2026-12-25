@@ -1,9 +1,13 @@
 # motorsport
 
-Real circuits, a racing line, a lap-time simulation checked against real F1 telemetry, and (next) an
-autonomous race driver running in real time.
+Autonomous cars racing each other on 25 real circuits, on a lap-time model checked against real F1 telemetry.
+
+![Eight autonomous cars entering the first corner at Suzuka](../docs/media/race.jpg)
 
 ```
+.venv/bin/python -m motorsport.app                 # watch a race: http://127.0.0.1:8099/
+.venv/bin/python -m motorsport.race                # one car alone on every circuit
+.venv/bin/python -m motorsport.race --cars 8 --laps 5 --first-seed 101    # the races below
 .venv/bin/python -m motorsport.validation          # calibrate on Spain 2022, predict the rest
 .venv/bin/python -m pytest -q motorsport/tests
 ```
@@ -14,8 +18,51 @@ autonomous race driver running in real time.
 | `raceline.py` | Minimum-curvature racing line: minimises ∫κ² ds + L²∫(dκ/ds)² ds inside the track edges (Gauss–Newton; each step is a banded box-QP solved by interior point). About 1 s per circuit |
 | `vehicle.py` | Point-mass car: aero downforce and drag, load-sensitive tyres, friction ellipse, rear-wheel traction, power limit, air density from altitude (`aerostudio.atmosphere`, ISA) |
 | `lapsim.py` | Quasi-steady-state lap simulation (corner limit + forward/backward passes), ~30 ms per lap |
+| `dynamics.py` | A car that can slide: single-track model, saturating tyres, load transfer, steering and pedal lag, 200 Hz |
+| `driver.py` | The autonomous driver: steering, speed and brake balance at the limit of grip, plus overtaking |
+| `race.py` | Standing starts, slipstream, DRS, lap timing, contact detection, scoring |
+| `app.py`, `web/` | Live 3D viewer: four cameras, timing tower, any of the 25 circuits |
 | `telemetry.py` | Fastest qualifying laps from [FastF1](https://github.com/theOehrly/Fast-F1) (public timing data, cached in `runs/`) |
 | `validation.py` | Calibrate on one lap, predict the others, write `runs/motorsport/validation.json` and speed-trace plots |
+
+## The autonomous driver
+
+Nothing keeps a car on its line except its own steering, throttle and brakes. Too much of any of them and it slides.
+
+- **Steering:** the slip angles the tyres need for the coming corner, plus corrections, after
+  [Kapania & Gerdes (2015)](https://doi.org/10.1080/00423114.2015.1055279). It countersteers when the rear goes past its grip peak.
+- **Speed:** a lap-time plan that uses 95% of the grip, worked out separately for the front and rear axles.
+- **Racing:** follow at a safe gap, start a pass only on a straight, leave a car's width when alongside, give way when behind.
+
+**Alone:** no trips off the road on any of the 25 circuits. The steering was tuned on 6 of them. Against the fastest dry 2022
+qualifying lap:
+
+| Circuit | Driver [s] | Real F1 [s] | Gap |
+|---|---|---|---|
+| Sakhir | 91.60 | 90.56 | +1.1% |
+| São Paulo | 72.43 | 70.88 | +2.2% |
+| Mexico City | 79.91 | 77.78 | +2.7% |
+| Austin | 98.02 | 94.36 | +3.9% |
+| Suzuka | 93.04 | 89.30 | +4.2% |
+| Catalunya (car model fitted here) | 82.26 | 78.75 | +4.5% |
+| Spa | 109.92 | 103.67 | +6.0% |
+| Budapest | 82.40 | 77.38 | +6.5% |
+| Spielberg | 69.81 | 64.98 | +7.4% |
+| Monza | 86.48 | 80.16 | +7.9% |
+
+**Racing:** one five-lap, eight-car race on each of the 25 circuits, with a random seed not used in tuning: 200 of 200 cars finished,
+60 overtakes, 3 contacts, 1 trip off the track. The quickest cars start at the back.
+
+**What broke on the way**
+
+- **Spun when braking into corners.** The speed plan treated the four tyres as one. Braking lifts load off the rear, so it now
+  plans each axle separately.
+- **Slid wide, then spun tightening its line.** It now steers by its direction of travel, not where the nose points.
+- **53 contacts in the first 6 races.** Following distance, leaving room and backing out of passes the next corner can't fit
+  brought that to 0 in 12 races on the same circuits.
+
+**Limits:** flat circuits (the data has no hills), no tyre wear, pit stops, gears, rain or lost downforce in traffic. The driver knows
+its own grip and every car's position exactly. Cars that touch are counted but pass through each other.
 
 ## Checks
 
@@ -51,7 +98,7 @@ reports for the lap.
 
 ## Status and limits
 
-- **Experimental.** There is no accepted pass criterion yet, and the numbers above are a first baseline.
+- **Experimental.** For the lap-time model, there is no accepted pass criterion yet, and the numbers above are a first baseline.
 - **One fixed set-up.** Teams take wing off at Monza and Spa; a single drag/downforce set cannot follow
   that, which shows as low top speed there (323 vs 343 km/h at Monza).
 - **Parameters are effective values, not a real car's.** The fitted power (527 kW at the wheels) is lower
@@ -65,7 +112,6 @@ reports for the lap.
 
 1. Minimum-lap-time optimal control (dynamic bicycle model, Pacejka tyres, solved as one NLP), compared with
    the QSS result and the telemetry.
-2. An autonomous driver: MPC on the dynamic model, following the racing line in real time against a
-   simulated car, with a 3D web view (as in Matrix).
-3. Set-up and strategy studies: the downforce/drag trade-off per circuit, DRS zones, tyre degradation and
+2. Imperfect sensing for the driver: noisy positions, and grip it has to estimate.
+3. Set-up and strategy studies: the downforce/drag trade-off per circuit, tyre degradation and
    pit-stop timing.

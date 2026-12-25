@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Autonomous racing</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.min.js","three/addons/":"/three/jsm/"}}</script></head><body>
+<canvas id="world"></canvas>
+<section id="tower" aria-label="Race order"><header><b id="lap">Loading</b><span id="clock"></span></header><ol id="order"></ol></section>
+<section id="where"><label for="track">Circuit</label><select id="track"></select><p id="real"></p></section>
+<section id="car" aria-live="off"><div id="who"></div><div id="speed"><b>0</b> km/h</div>
+<div class="pedal"><span>Throttle</span><i><u id="thr"></u></i></div><div class="pedal"><span>Brake</span><i><u id="brk"></u></i></div>
+<div id="why"></div></section>
+<canvas id="map" width="360" height="300" aria-label="Track map"></canvas>
+<div id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div id="note" role="status"></div>
+<nav><span class="set" id="cams"></span><span class="set" id="warps"></span><span class="set"><button id="line" aria-pressed="false">Racing line</button><button id="restart">New race</button></span></nav>
+<script type="module" src="/app.js"></script></body></html>

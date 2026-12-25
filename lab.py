@@ -24,6 +24,7 @@ AEROSIM = os.path.join(ROOT, "aerosim-lab")
 
 DEMOS = {  # name: (port, arguments, what you see)
     "boeing": (8098, ["-m", "boeing.app", "--fsw", "boeing/rtos/flight_rtos.py"], "Fly a 767 on C flight software, then break things"),
+    "race": (8099, ["-m", "motorsport.app"], "Eight self-driving racing cars on 25 real circuits (downloads the track data once)"),
     "city": (8095, ["-m", "city.viewer"], "A self-driving Civic in Los Angeles traffic (the first start simulates the drive: a few minutes)"),
     "matrix": (8090, ["-m", "matrix.server"], "Command a drone fleet: formations, missions, dogfights"),
     "drive": (8097, ["-m", "drive.app"], "The in-car screen and safety controller, with faults to inject"),

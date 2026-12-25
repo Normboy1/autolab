@@ -6,10 +6,10 @@
 **Flight software, self-driving and the simulators to prove them.** C and C++ where timing matters, Python for the rest,
 and every result measured against real data, real firmware or trips the software had never seen.
 
-![A racing drone, a Boeing 767, a self-driving car in Los Angeles and a survey aircraft, all flying or driving themselves in simulation](docs/media/autolab.webp)
+![A racing drone, a Boeing 767, a self-driving car in Los Angeles and a racing car at Suzuka, all flying or driving themselves in simulation](docs/media/autolab.webp)
 
 *All four are flying or driving themselves: a drone race under model predictive control, a 767 on C flight software, a Civic in
-downtown Los Angeles, and a fixed-wing aircraft designed in this repo. Simulation only: nothing here has run on a real vehicle.*
+downtown Los Angeles, and racing cars at Suzuka. Simulation only: nothing here has run on a real vehicle.*
 
 ## Results
 
@@ -18,6 +18,7 @@ downtown Los Angeles, and a fixed-wing aircraft designed in this repo. Simulatio
 | **767 flight software in C** | 25 of 25 built requirements traced to code and passing tests, 100% MC/DC coverage, 8 of 8 test flights including an engine failure and failed sensors | [boeing/ofp](boeing/ofp/) |
 | **Real-time kernel** | A simulated FreeRTOS that gives the same task order as the real FreeRTOS 11.1 on ten comparison programs | [boeing/rtos](boeing/rtos/) |
 | **Self-driving in LA traffic** | 18 of 18 unseen trips finished with no incident; the first version finished 3 of 18, under a stricter time limit | [city](city/) |
+| **Autonomous racing on real tracks** | No trips off the road alone on 25 real circuits, 1.1% to 7.9% slower than real F1 qualifying. In 25 eight-car races, all 200 cars finished, with 60 overtakes and 3 contacts | [motorsport](motorsport/) |
 | **Drone racing** | Model predictive control finishes 11 of 12 races with varied drones, averaging 17.1 s. A neural network finishes 12 of 12, but takes 39.3 s | [aerosim-lab](aerosim-lab/docs/guide.md#3-results) |
 | **Lap-time model** | Fitted to one real F1 lap, then predicted 7 other circuits with a mean error of 1.65% (4.6% at worst, at low-downforce Monza, which is outside those 7) | [motorsport](motorsport/) |
 | **Airflow simulation** | Lift within 0.8% and drag within 3.7% of NASA's reference for the NACA 0012 wing section at 10° | [aerostudio](aerostudio/) |
@@ -45,6 +46,14 @@ pedestrians and jaywalkers. Each version sat an exam on trips it had never seen.
 includes the failures, and the hardware check it still doesn't pass. Alongside it, [drive](drive/) is the C safety controller that
 decides what the computer is allowed to do to the steering and brakes.
 
+## Racing on real circuits
+
+![Eight autonomous cars entering the first corner at Suzuka](docs/media/race.jpg)
+
+Eight cars that drive themselves at the limit of grip, on 25 real circuits from Monza to Suzuka. They brake, slide, countersteer,
+use the slipstream and overtake. The car's grip and power were fitted to a real F1 lap. [How the driver works, and what broke on the
+way](motorsport/README.md#the-autonomous-driver).
+
 ## Commanding a fleet
 
 ![Matrix, a web command center with drones in formation over a valley](docs/media/matrix.jpg)
@@ -64,7 +73,7 @@ Needs Python 3.11+, CMake and a C/C++ compiler. Checked from a fresh copy on mac
 
 ```
 python3 lab.py setup          # install and build, a few minutes
-python3 lab.py demo boeing    # or: city, matrix, drive
+python3 lab.py demo boeing    # or: race, city, matrix, drive
 python3 lab.py test           # every test suite, about 2 minutes
 ```
 
@@ -81,7 +90,7 @@ Some 3D models have licences that don't allow sharing, so a fresh copy draws sim
 | [matrix](matrix/) | Drone fleet command center | Working |
 | [dronesim-dashboard](dronesim-dashboard/) | Repeatable fault-injection tests for any drone autopilot, in any language | Working |
 | [aerostudio](aerostudio/) | Airflow simulation with published pass criteria | Milestone 1 of 4 |
-| [motorsport](motorsport/) | 25 real circuits, racing lines and lap times | Lap model working; autonomous driver next |
+| [motorsport](motorsport/) | Autonomous cars racing on 25 real circuits, with a lap model checked against F1 data | Working |
 | [nav](nav/) | Flying without GPS | Step 1 of 6: sensors and baselines |
 
 ```mermaid
