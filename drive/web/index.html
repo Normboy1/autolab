@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Civic Drive</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.min.js","three/addons/":"/three/jsm/"}}</script>
+<style>
+:root{color-scheme:light;--bg:#e9ebee;--card:#fffffff2;--ink:#16191d;--dim:#626a73;--line:#d9dde2;--blue:#1668e3;--red:#d0271d;--amber:#a65b00;--green:#137a43;--btn:#eceff2}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1114;--card:#1a1e23f2;--ink:#f1f3f5;--dim:#9aa4ae;--line:#2c323a;--blue:#5b9dff;--red:#ff6257;--amber:#ffb145;--green:#4fce8a;--btn:#282e35}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif}
+canvas{position:fixed;inset:0;display:block}
+.card{position:fixed;background:var(--card);border-radius:18px;box-shadow:0 2px 18px #0000001f}
+#main{left:20px;top:20px;width:300px;padding:22px 24px}
+#speed{font-size:88px;font-weight:600;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#speed small{font-size:18px;font-weight:400;letter-spacing:0;color:var(--dim);margin-left:8px}
+#title{font-size:22px;font-weight:650;margin-top:18px;line-height:1.2}
+#detail{color:var(--dim);margin-top:4px;min-height:2.8em}
+[data-tone=good] #title{color:var(--blue)}[data-tone=warn] #title{color:var(--amber)}[data-tone=alert] #title,[data-tone=rec] #title{color:var(--red)}
+#health{display:grid;gap:7px;margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--line);list-style:none;font-size:14px}
+#health li{display:flex;justify-content:space-between}#health b{font-weight:500;color:var(--green)}#health .bad b{color:var(--red);font-weight:650}
+#trip{left:20px;right:20px;bottom:20px;display:flex;align-items:center;gap:22px;padding:14px 16px 14px 24px}
+#eta{white-space:nowrap}#eta b{font-size:20px;font-variant-numeric:tabular-nums}#eta span{display:block;font-size:13px;color:var(--dim)}
+#track{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}#fill{height:100%;width:0;background:var(--blue)}
+button{font:inherit;font-weight:550;color:var(--ink);background:var(--btn);border:0;border-radius:11px;padding:11px 15px;cursor:pointer;min-height:44px}
+button:hover{filter:brightness(.96)}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}button:disabled{opacity:.42;cursor:default}
+#stop{background:var(--red);color:#fff;padding:0 34px;min-height:52px;font-size:18px}[data-theme=dark] #stop{color:#1b0503}
+#sim{right:20px;top:20px;width:264px;padding:14px 16px;font-size:14px;scrollbar-width:thin;max-height:calc(100dvh - 124px);overflow:auto}
+#sim summary{cursor:pointer;font-weight:650;font-size:15px}#sim h2{font-size:13px;font-weight:550;color:var(--dim);margin:11px 0 6px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:7px}.g button{padding:6px 8px;font-size:14px;min-height:38px}.w{grid-column:1/-1}
+.go{background:var(--blue);color:#fff}[data-theme=dark] .go{color:#07142a}[aria-pressed=true]{background:var(--red);color:#fff}[data-theme=dark] [aria-pressed=true]{color:#1b0503}
+#msg{color:var(--dim);margin:8px 0 0}#msg:empty{display:none}
+#alert{position:fixed;inset:0;border:12px solid var(--red);pointer-events:none;opacity:0}[data-tone=alert]~#alert{opacity:1}
+#lost{position:fixed;inset:0;display:none;place-content:center;text-align:center;background:var(--bg);font-size:22px;z-index:5}
+@media(max-width:820px){
+ #main{left:10px;top:10px;width:auto;right:10px;padding:12px 16px;display:grid;grid-template-columns:auto 1fr;gap:0 18px;align-items:center}
+ #speed{font-size:52px;grid-row:1/3}#speed small{display:block;margin:0;font-size:13px}#title{font-size:18px;margin:0}#detail{font-size:14px;margin:0}
+ #health{grid-column:1/-1;grid-template-columns:repeat(3,1fr);font-size:12px;padding-top:8px;margin-top:8px}#health li{display:block}#health b{display:block}
+ #sim{top:auto;bottom:98px;right:10px;left:10px;width:auto;max-height:42dvh;padding:12px 16px}
+ #trip{left:10px;right:10px;bottom:10px;gap:14px;padding:10px 10px 10px 16px}#stop{padding:0 22px}}
+@media(prefers-reduced-motion:no-preference){#fill{transition:width .3s linear}}
+</style></head>
+<body>
+<section id="main" class="card" data-tone="idle"><div id="speed">0<small>mph</small></div>
+ <div id="title" role="status">Connecting…</div><div id="detail"></div>
+ <ul id="health"><li id="hg">GPS<b></b></li><li id="hl">Lidar<b></b></li><li id="hc">Computer<b></b></li></ul></section>
+<div id="alert"></div>
+<section id="trip" class="card"><div id="eta"><b></b><span></span></div><div id="track"><div id="fill"></div></div><button id="stop">Stop</button></section>
+<details id="sim" class="card" open><summary>Simulator</summary>
+ <h2>Physical controls</h2><div class="g">
+  <button class="go w" data-do="start">Brake + start button</button>
+  <button id="foot">Hold brake</button><button id="grab">Grab wheel</button>
+  <button class="w" id="estop" aria-pressed="false">Emergency stop button</button></div>
+ <h2>Make something happen</h2><div class="g">
+  <button class="w" data-do="person">Person walks out</button>
+  <button data-t="gps" aria-pressed="false">Lose GPS</button><button data-t="lidar" aria-pressed="false">Lose lidar</button>
+  <button class="w" data-t="computer" aria-pressed="false">Crash the computer</button></div>
+ <h2>Teach a route (arrow keys drive)</h2><div class="g">
+  <button id="rec">Record</button><button data-do="save" id="save">Save route</button>
+  <button data-do="to_start">Car to start</button><button data-do="demo_route">Demo route</button></div>
+ <p id="msg" role="status"></p>
+ <div class="g" style="margin-top:10px"><button class="w" id="theme">Night colours</button></div></details>
+<div id="lost" role="alert">Lost connection to the car</div>
+<script type="module" src="/app.js"></script></body></html>
