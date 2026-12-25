@@ -51,6 +51,8 @@ class Referee:
         self._a_prev = None
         self._v_prev = None
         self.s_max = 0.0
+        self.s_first = 0.0             # where on the current path we joined it
+        self.done_before = 0.0          # share of the trip done when the driver last chose another way
         self.idx = None
         from .camera import GroundMap, G_ROAD, G_WHITE, G_YELLOW
         from .perception import StaticMap
@@ -60,6 +62,14 @@ class Referee:
         self.bmap, self.gmap = _STATIC[key]
         self.road_cls = np.array([G_ROAD, G_WHITE, G_YELLOW])
         self.in_building = self.off_road = False
+
+    def reroute(self, path):
+        self.done_before += (1.0 - self.done_before) * self._share()
+        self.path, self.idx = path, None
+        self.s_first = self.s_max = path.project(self.w.ego.pos)[1]      # nothing is credited for replanning itself
+
+    def _share(self):
+        return min(1.0, max(0.0, (self.s_max - self.s_first) / max(self.path.length - 4.0 - self.s_first, 1.0)))
 
     def step(self, dt):
         w, ego = self.w, self.w.ego
@@ -136,7 +146,7 @@ class Referee:
         self.events.append(dict(kind=kind, t=round(self.w.t, 2), **kw))
 
     def result(self):
-        completion = min(1.0, self.s_max / max(self.path.length - 4.0, 1.0))
+        completion = self.done_before + (1.0 - self.done_before) * self._share()
         pen = 1.0
         for e in self.events:
             pen *= PENALTY.get(e["kind"], 1.0)

@@ -57,8 +57,8 @@ class GroundMap:
 
     RES = 0.2
 
-    def __init__(self, rmap, area="annarbor"):
-        path = os.path.join(CACHE, f"ground_{area}.npz")
+    def __init__(self, rmap):
+        path = os.path.join(CACHE, f"ground_{getattr(rmap, 'area', 'map')}_{len(rmap.lanes)}.npz")
         if os.path.exists(path):
             z = np.load(path)
             self.grid, self.x0, self.y0 = z["grid"], float(z["x0"]), float(z["y0"])

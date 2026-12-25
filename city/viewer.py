@@ -1,9 +1,10 @@
 """Watch the Civic drive downtown in 3D: simulate a route, then replay it in the browser.
 
-    .venv/bin/python -m city.viewer --route 0            # simulates once, then http://127.0.0.1:8095/
-    .venv/bin/python -m city.viewer --route 0 --fresh    # simulate again after changing the driver
+    .venv/bin/python -m city.viewer                      # downtown Los Angeles, then http://127.0.0.1:8095/
+    .venv/bin/python -m city.viewer --route 7 --fresh    # another trip; simulate again after changing the driver
+    CITY_AREA=annarbor .venv/bin/python -m city.viewer   # the quieter city
 
-Routes and seeds are those of gate G1 (city.civic_gates). Needs runs/city/civic.glb (city.civic_mesh);
+Route numbers are those of city.benchmark. Needs runs/city/civic.glb (city.civic_mesh);
 without it the car is drawn as a box.
 """
 from __future__ import annotations
@@ -13,11 +14,14 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .civic import CivicDBW
-from .civic_gates import _map, _routes
-from .driver import ModularDriver
-from .scenarios import episode
-from .world import signal_state
+os.environ.setdefault("CITY_AREA", "losangeles")          # before the map module is loaded
+
+from .benchmark import trip  # noqa: E402
+from .civic import CivicDBW  # noqa: E402
+from .civic_gates import _map  # noqa: E402
+from .driver import ModularDriver  # noqa: E402
+from .scenarios import episode  # noqa: E402
+from .world import signal_state  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNS = os.path.join(ROOT, "runs", "city")
@@ -30,7 +34,7 @@ VIEW = 130.0                       # m: record other road users this close to th
 
 def simulate(route):
     rm = _map()
-    start, goal = _routes(route + 1)[route]
+    start, goal = trip(rm, route)
     signals = [ln for ln in rm.lanes if ln.kind == "lane" and ln.control == "signal"]
     frames, first = [], {}
     count = [0]
@@ -45,7 +49,7 @@ def simulate(route):
         frames.append(dict(
             e=[round(float(v), 3) for v in (e.x[0], e.x[1], e.heading, e.speed, e.steer)], why=drv.reason,
             a=[[a["id"], int(a["kind"] == "ped"), round(float(a["pos"][0]), 2), round(float(a["pos"][1]), 2),
-                round(float(a["heading"]), 3), a.get("color", 0)] for a in near],
+                round(float(a["heading"]), 3), a.get("color", 0), *a["size"]] for a in near],
             s="".join(signal_state(rm, ln.id, world.t) for ln in signals)))
 
     res = episode(rm, ModularDriver, start, goal, seed=route, ego_kw=dict(vehicle_cls=CivicDBW), record=rec)
@@ -55,11 +59,27 @@ def simulate(route):
     lights = []
     for ln in signals:
         p, h = ln.at(max(0.0, ln.length - ln.stop_back))
-        lights.append([round(float(p[0]), 2), round(float(p[1]), 2), round(float(h), 3)])
+        lights.append([round(float(p[0]), 2), round(float(p[1]), 2), round(float(h), 3), int(ln.right < 0)])
     return dict(dt=0.1, route=route, result=res, frames=frames, path=r2(first["path"]), lights=lights,
-                lanes=[r2(ln.pts) for ln in rm.lanes],
+                lanes=[r2(ln.pts) for ln in rm.lanes], dashes=lane_lines(rm),
                 buildings=[dict(p=r2(b.poly), h=round(float(b.height), 1)) for b in rm.buildings],
                 crosswalks=[[round(float(v), 2) for v in (*c.xy, c.heading, c.half_width)] for c in rm.crosswalks])
+
+
+def lane_lines(rm):
+    """The dashes painted between lanes of the same direction: 3 m long, one every 9 m."""
+    out = []
+    for ln in rm.lanes:
+        if ln.kind != "lane" or ln.left < 0:
+            continue
+        other = rm.lanes[ln.left]
+        for s in range(2, int(ln.length - ln.stop_back - 3), 9):
+            seg = []
+            for q in (s, s + 3):
+                a, b = ln.at(float(q))[0], other.at(q * other.length / ln.length)[0]
+                seg.append([round(float((a[0] + b[0]) / 2), 2), round(float((a[1] + b[1]) / 2), 2)])
+            out.append(seg)
+    return out
 
 
 def handler(replay):
@@ -92,12 +112,12 @@ def handler(replay):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--route", type=int, default=0)
+    ap.add_argument("--route", type=int, default=403)
     ap.add_argument("--port", type=int, default=8095)
     ap.add_argument("--fresh", action="store_true")
     ap.add_argument("--no-serve", action="store_true")
     a = ap.parse_args()
-    replay = os.path.join(RUNS, f"replay_{a.route}.json")
+    replay = os.path.join(RUNS, f"replay_{os.environ['CITY_AREA']}_{a.route}.json")
     if a.fresh or not os.path.isfile(replay):
         print("simulating the drive (a few minutes)...", flush=True)
         d = simulate(a.route)

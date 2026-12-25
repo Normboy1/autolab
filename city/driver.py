@@ -77,6 +77,7 @@ class ModularDriver:
         self.lidar = Lidar(self.map)
         self.perception = LidarPerception(self.map)
         start = world.ego_lane
+        self.goal, self.reroutes, self._t_gap = goal_lane, 0, None
         lanes = route(self.map, start, goal_lane)
         if lanes is None:
             raise ValueError("no route")
@@ -108,8 +109,81 @@ class ModularDriver:
         _, self.s, _ = self.path.project(ego.pos, self.idx)
         if t - self._t_plan >= self.plan_period - 1e-9:
             self._t_plan = t
-            self.accel, self.reason = self.speed.plan(self.s, ego.speed, t, self.tracks, self.light)
+            self.accel, self.reason = self.speed.plan(self.s, ego.speed, t, self.tracks, self.light, self.perception.obstacles)
+            self._steering_guard(ego, steer)
+            if not self._change_later():
+                self._give_up_change(ego, t)
         return steer, self.accel
+
+    def _steering_guard(self, ego, steer):
+        """Never drive faster than the steering can follow. While the wheels are still turning towards the angle
+        asked for, the car drifts off its line by about gap/L * (v * gap/rate)^2 / 2: keep that under 0.25 m. And
+        when the car is off its line anyway, stay slow until it is back on it."""
+        p = self.world.ego.p
+        gap = abs(steer - float(ego.x[2]))
+        cap = p.steer_rate_max / max(gap, 1e-3) * math.sqrt(0.5 * p.wheelbase / max(gap, 1e-3))
+        off = abs(self.path.project(ego.rear_axle(), self.idx)[2])
+        if off > 0.5:
+            cap = min(cap, 6.0 - 5.0 * (off - 0.5))
+        cap = max(cap, 1.5)
+        if ego.speed > cap - 1.0:
+            a = max(-3.0, 1.5 * (cap - ego.speed))
+            if a < self.accel:
+                self.accel, self.reason = a, "steering catching up"
+                self.speed.prev_acc = a
+
+    def _change_later(self):
+        """No gap yet, but still road left on this block: roll on in our lane and look for the next gap."""
+        if not self.reason.startswith("gap wait") or not self.path.changes:
+            return False
+        lid, s = self.world.ego_lane
+        ln = self.map.lanes[lid]
+        lanes = self.path.lanes
+        if ln.kind != "lane" or lid not in lanes or min(c[0] for c in self.path.changes if c[1] > self.s) - self.s > 8.0:
+            return False
+        lanes = lanes[lanes.index(lid):]
+        n = 0
+        while n + 1 < len(lanes) and self.map.lanes[lanes[n + 1]].edge == ln.edge and self.map.lanes[lanes[n + 1]].kind == "lane":
+            n += 1
+        start = s + 12.0
+        if n == 0 or 0.92 * ln.length - start < 12.0 * n:
+            return False
+        self._follow(lanes, max(0.0, s - 6.0), start)
+        return True
+
+    def _follow(self, lanes, s_start, change_from=0.0):
+        old = self.speed
+        self.path = RefPath(self.map, lanes, s_start=s_start, change_from=change_from)
+        self.speed = SpeedPlanner(self.path, car=self.world.ego.p)
+        self.speed.prev_acc, self.speed.prev_t = old.prev_acc, old.prev_t
+        self.idx = None
+
+    def _give_up_change(self, ego, t):
+        """Nobody lets us into the lane our route needs: after 6 s stay in this one and take another way."""
+        if not (self.reason.startswith("gap") and ego.speed < 0.5):
+            self._t_gap = None
+            return
+        self._t_gap = t if self._t_gap is None else self._t_gap
+        if t - self._t_gap < 6.0:
+            return
+        c, h = self.map.lanes[self.world.ego_lane[0]].at(float(self.world.ego_lane[1]))
+        d = np.asarray(ego.pos) - c
+        if abs(-math.sin(h) * d[0] + math.cos(h) * d[1]) > 0.5:
+            return                                     # already half across: finish the change, do not swing back
+        self._t_gap = None
+        lid, s = self.world.ego_lane
+        ln = self.map.lanes[lid]
+        best = None
+        for nxt in ln.succ if ln.kind == "lane" else ():
+            r = route(self.map, (nxt, 0.0), self.goal)
+            if r is not None:
+                cost = sum(self.map.lanes[i].length for i in r)
+                if best is None or cost < best[0]:
+                    best = (cost, [lid] + r)
+        if best is None:
+            return
+        self._follow(best[1], max(0.0, s - 6.0))
+        self.reroutes += 1
 
     @property
     def done(self):

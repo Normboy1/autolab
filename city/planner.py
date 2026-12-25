@@ -31,6 +31,8 @@ A_MAX = 1.8
 B_MAX = 8.0
 HALF_W = 0.95          # half the ego width
 CHANGE_COST = 25.0
+KERB_SPEED = 7.0       # past people standing at the edge of our lane [m/s]
+CHANGE_ROOM = 25.0     # length of road wanted per lane change [m]
 SMOOTH = 2.0           # reference-path smoothing [m]
 HOLD = 1.0             # a yield decision is kept this long [s]
 JERK_UP = 3.0          # max rate of increase of the acceleration request [m/s^3]
@@ -42,6 +44,12 @@ def route(rmap, start, goal):
     dist = {s_lane: 0.0}
     prev = {}
     pq = [(0.0, s_lane)]
+
+    def changes(u):                                    # lane changes already made on this block
+        n = 0
+        while u in prev and rmap.lanes[prev[u]].kind == "lane" and rmap.lanes[u].kind == "lane":
+            u, n = prev[u], n + 1
+        return n
     while pq:
         d, u = heapq.heappop(pq)
         if u == goal:
@@ -53,7 +61,8 @@ def route(rmap, start, goal):
         if ln.kind == "lane":
             for nb in (ln.left, ln.right):
                 if nb >= 0:
-                    steps.append((nb, CHANGE_COST + 0.5 * rmap.lanes[nb].length))
+                    if (changes(u) + 1) * CHANGE_ROOM < ln.length:
+                        steps.append((nb, CHANGE_COST + 0.5 * rmap.lanes[nb].length))
         for v, c in steps:
             nd = d + c
             if nd < dist.get(v, 1e18):
@@ -78,7 +87,8 @@ class StopLine:
 
 
 class RefPath:
-    def __init__(self, rmap, lanes, s_start=0.0, step=0.5):
+    def __init__(self, rmap, lanes, s_start=0.0, step=0.5, change_from=0.0):
+        """change_from: on the first block, do not start changing lanes before this arc length."""
         self.map, self.lanes = rmap, lanes
         # group consecutive lanes on the same directed edge (lane changes)
         groups = []
@@ -107,11 +117,15 @@ class RefPath:
                 p, _ = base.at(u)
                 who = np.full(n, g[0])
                 k = len(g) - 1
+                f0, f1 = 0.1, 0.7
+                if gi == 0 and change_from / max(base.length, 1e-6) > f0:
+                    f0 = min(change_from / base.length, 0.8)
+                    f1 = min(0.92, f0 + 0.6)
                 for i in range(k):
                     tgt = rmap.lanes[g[i + 1]]
                     q, _ = tgt.at(u * tgt.length / max(base.length, 1e-6))
-                    lo = 0.1 + 0.6 * i / k
-                    hi = 0.1 + 0.6 * (i + 1) / k
+                    lo = f0 + (f1 - f0) * i / k
+                    hi = f0 + (f1 - f0) * (i + 1) / k
                     self.changes.append((s_off + lo * base.length - a, s_off + hi * base.length - a, g[i + 1]))
                     w = np.clip((frac - lo) / max(hi - lo, 1e-6), 0, 1)
                     w = w * w * (3 - 2 * w)
@@ -172,7 +186,7 @@ class RefPath:
         dk = np.abs(np.gradient(self.kappa) / np.maximum(np.gradient(self.s), 1e-6))
         dk = np.convolve(dk, np.ones(9) / 9, mode="same")
         v_rate = margin * rate_max / (wheelbase * np.maximum(dk, 1e-6))
-        self.v_curve = np.minimum(self.v_curve, np.maximum(v_rate, 2.5))
+        self.v_curve = np.minimum(self.v_curve, np.maximum(v_rate, 1.5))
 
     def project(self, p, hint=None):
         """(index, s, lateral offset (+ left)) of the nearest path point."""
@@ -211,7 +225,7 @@ class SpeedPlanner:
         self.passed = set()
         self.debug = {}
 
-    def plan(self, s_ego, v, t, tracks, light_state):
+    def plan(self, s_ego, v, t, tracks, light_state, points=None):
         """Acceleration command. tracks: objects with pos, vel, length, width, cls.
         light_state(lane_id) -> 'G' | 'Y' | 'R' (from the traffic-light classifier)."""
         P = self.path
@@ -224,6 +238,8 @@ class SpeedPlanner:
         rem = P.length - s_ego
         v0 = min(v0, math.sqrt(2 * B_COMF * max(rem - 3.0, 0.0)))     # stop at the end of the route
         acc = idm(v, max(v0, 0.0))
+        if v0 < 4.0 and v > v0 - 0.5:                                 # creeping round a tight turn: hold the speed
+            acc = max(acc, 1.5 * (v0 - v)) if v > v0 else min(max(acc, 0.0), 1.5 * (v0 - v))
         cands = [(acc, "cruise")]
 
         def keep_clear(s_front):
@@ -243,18 +259,20 @@ class SpeedPlanner:
 
         # traffic control
         for st in P.stops:
-            if st.s + 0.5 < s_ego - self.half_len:
-                continue
+            nose_in = s_ego > st.entry + 0.25               # entered with the car's centre (s comes in 0.5 m steps)
+            if st.s + 0.5 < s_ego - self.half_len and (nose_in or st.control != "signal"):
+                continue                    # over the line but not yet in the junction: the light still counts
             if st.s - s_ego > 70:
                 break
             g = st.s - s_ego - self.half_len
             if st.control == "signal":
                 ls = light_state(st.lane)
-                if ls == "R" or (ls == "Y" and v * v / (2 * max(g, 0.1)) < 4.5):
+                room = g if g > -0.5 else st.entry - s_ego              # nose over the line: room up to the junction
+                if ls == "R" or (ls == "Y" and v * v / (2 * max(room, 0.1)) < 4.5):
                     if g > -0.5:
                         stop_at(st.s, f"light {ls}")
-                    elif v < 3.0 and s_ego + self.half_len < st.entry:
-                        stop_at(st.entry, f"light {ls} (past line)", hard=True)
+                    elif v < 3.0:                           # nose over the line: stay there, do not go through
+                        stop_at(max(st.entry, s_ego + self.half_len), f"light {ls} (past line)", hard=True)
             else:
                 key = round(st.s, 1)
                 if key not in self.passed:
@@ -288,43 +306,51 @@ class SpeedPlanner:
                     continue
                 rel = float((pos - ego_xy) @ tang)
                 closing = float(np.asarray(tr.vel) @ tang) - v
-                behind_ok = rel < -12.0 - max(0.0, closing) * 2.0
-                if -30.0 < rel < 8.0 and not behind_ok:
+                still = float(np.hypot(*tr.vel)) < 0.5
+                clear = self.half_len + tr.length / 2 + (0.5 if still else 1.5)    # slot in ahead of who lets us
+                behind_ok = rel < -clear - max(0.0, closing) * 2.5
+                if s_ego > lo + 0.6 * (hi - lo) and rel < -clear:
+                    continue                                        # we are across: the one behind follows us
+                if -30.0 < rel < max(8.0, clear) and not behind_ok:
                     if s_ego < lo:
                         stop_at(lo, f"gap wait {tr.id}")
                     else:
                         cands.append((idm(v, max(v0, 0.1), gap=max(rel - 4.5, 0.05), vlead=max(0.0, v + closing)),
                                       f"gap {tr.id}"))
-        # merges: a vehicle ahead on a lane that merges into ours at the next junction is a leader
+        # merges: a vehicle already turning into our exit lane is followed as if it were ahead of us, spaced by
+        # how far each of us still has to go to the point where the lanes join
         for (a, b, conn) in P.junctions:
             if a - s_ego > 40 or b < s_ego:
                 continue
             cn = P.map.lanes[conn]
-            merge_pred = {pl for cc in cn.conflicts if P.map.lanes[cc].succ == cn.succ
-                          for pl in P.map.lanes[cc].pred} - set(cn.pred)
-            if not merge_pred:
-                continue
-            ego_xy = P.at(s_ego)
-            hh = P.heading[min(np.searchsorted(P.s, s_ego), len(P.s) - 1)]
-            tang = np.array([math.cos(hh), math.sin(hh)])
-            for tr in tracks:
-                if tr.cls == "ped":
+            joining = [c for c in cn.conflicts if P.map.lanes[c].succ == cn.succ]
+            for tr in tracks if joining else ():
+                spd = float(np.hypot(*tr.vel))
+                if tr.cls == "ped" or spd < 0.5:            # a stopped one is an obstacle only if it is in our way
                     continue
-                lid, _ = P.map.nearest_lane(np.asarray(tr.pos), tr.heading, kind=None, radius=2.0)
-                on = lid in merge_pred or any(lid == c for pl in merge_pred for c in P.map.lanes[pl].succ)
-                if not on:
-                    continue
-                rel = float((np.asarray(tr.pos) - ego_xy) @ tang)
-                if rel > -2.0:
-                    cands.append((idm(v, max(v0, 0.1), gap=max(rel - self.half_len - tr.length / 2, 0.05),
-                                      vlead=max(0.0, float(np.asarray(tr.vel) @ tang))), f"merge {tr.id}"))
+                pos = np.asarray(tr.pos)
+                for c in joining:
+                    ln = P.map.lanes[c]
+                    d = np.hypot(*(ln.pts - pos).T)
+                    k = int(np.argmin(d))
+                    if d[k] > 1.5 or math.cos(float(ln.at(ln.s[k])[1]) - tr.heading) < 0.7:
+                        continue
+                    gap = (b - s_ego) - (ln.length - float(ln.s[k]))
+                    if gap > 0:
+                        cands.append((idm(v, max(v0, 0.1), gap=max(gap - self.half_len - tr.length / 2, 0.05),
+                                          vlead=spd), f"merge {tr.id}"))
+                    break
         # objects
         n_conf = 0
         for tr in tracks:
-            res = self._object(tr, s_ego, v)
+            res = self._object(tr, s_ego, v, light_state)
             if res is None:
                 continue
             kind, s_obj, vlead = res
+            if kind == "narrow":
+                g = max(s_obj - s_ego - self.half_len - tr.length / 2, 0.0)
+                cands.append((idm(v, math.sqrt(3.0**2 + 2 * B_COMF * g)), f"squeeze past {tr.id}"))
+                continue
             if kind == "lead":
                 if vlead < 2.0:                     # queueing: where would we come to rest?
                     rest = s_obj - tr.length / 2 - 2.0
@@ -338,7 +364,8 @@ class SpeedPlanner:
                 s_stop = s_obj
                 for (a, b, _) in P.junctions:
                     if a <= s_obj <= b and s_ego + self.half_len < a:
-                        s_stop = min(s_stop, a)
+                        line = next((x.s for x in P.stops if x.entry == a), a)       # behind the line if we still can
+                        s_stop = min(s_stop, line if line > s_ego + self.half_len - 0.3 else a)
                 if tr.cls == "ped" and len(P.crosswalk_s):
                     near = P.crosswalk_s[np.abs(P.crosswalk_s - (s_obj + tr.length / 2 + 2.5)) < 4.0]
                     if len(near) and near[0] - 2.5 > s_ego + self.half_len - 0.5:
@@ -350,9 +377,30 @@ class SpeedPlanner:
                 del self.holds[key]
             elif not any(w.endswith(f" {key}") and w.startswith("yield") for _, w in cands):
                 stop_at(s_stop, f"hold {cls} {key}", hard=True)
+        # someone standing at the kerb beside our lane may step out: be slow enough to stop for them
+        for tr in tracks:
+            if tr.cls == "ped" and np.hypot(*tr.vel) < 0.6:
+                d, k = P.tree.query(np.asarray(tr.pos))
+                g = float(P.s[k]) - s_ego - self.half_len
+                if d < 3.0 and -1.0 < g < 45.0:
+                    cands.append((idm(v, math.sqrt(KERB_SPEED**2 + 2 * B_COMF * max(g - 6.0, 0.0))), f"kerb caution {tr.id}"))
+        # last line of defence, independent of clustering and tracking: solid returns in our own lane that no
+        # tracked object accounts for are treated as a wall
+        if points is not None and len(points):
+            q = points[np.hypot(*(points - P.at(s_ego)).T) < 35.0]
+            for tr in tracks:
+                if len(q):
+                    q = q[np.hypot(*(q - np.asarray(tr.pos)).T) > max(tr.length, 1.0) / 2 + 1.0]
+            if len(q):
+                d, k = P.tree.query(q)
+                s_q = np.sort(P.s[k][(d < HALF_W) & (P.s[k] > s_ego + self.half_len - 0.2)])
+                if len(s_q) >= 4 and s_q[3] - s_q[0] < 1.0:
+                    stop_at(float(s_q[0]) - 1.5, "obstacle ahead", hard=True)
         acc, why = min(cands, key=lambda c: c[0])
         # decelerate at once, but release and accelerate at a bounded rate (no brake/throttle flicker)
         dtp = 0.1 if self.prev_t is None else max(1e-3, t - self.prev_t)
+        if v < 0.3:
+            self.prev_acc = max(self.prev_acc, -0.5)        # at rest, letting go of the brake is not felt
         if acc > self.prev_acc:
             acc = min(acc, self.prev_acc + JERK_UP * dtp)
         self.prev_acc, self.prev_t = float(np.clip(acc, -B_MAX, A_MAX)), t
@@ -371,15 +419,72 @@ class SpeedPlanner:
             return (-v + math.sqrt(v * v + 2 * A_MAX * d)) / A_MAX
         return t1 + (d - d1) / vmax
 
-    def _object(self, tr, s_ego, v):
-        P = self.path
+    def _futures(self, tr, ts, light_state):
+        """Where a vehicle will be: along its lane (every way the lane goes on), if it is keeping to one. It is
+        expected to stop for its own red light or stop sign as long as it still comfortably can. A vehicle that
+        is drifting out of its lane (cutting in, swerving) is extrapolated straight on instead."""
         pos, vel = np.asarray(tr.pos), np.asarray(tr.vel)
         spd = float(np.hypot(*vel))
+        if tr.cls == "ped" and spd > 3.5:                       # nobody walks that fast: a box edge jumping about
+            vel = vel * 3.5 / spd
+        straight = [pos[None, :] + ts[:, None] * vel[None, :]]
+        if tr.cls == "ped" or spd < 1.0 or light_state is None:
+            return straight
+        rm = self.path.map
+        lid, s0 = rm.nearest_lane(pos, math.atan2(vel[1], vel[0]), kind=None, radius=3.0)
+        if lid < 0:
+            return straight
+        ln = rm.lanes[lid]
+        p, h = ln.at(float(s0))
+        left = np.array([-math.sin(h), math.cos(h)])
+        off, vlat = float((pos - p) @ left), float(vel @ left)
+        moving_over = abs(vlat) > max(0.7, 0.13 * spd) or (abs(off) > 0.8 and off * vlat > 0.25)
+        if abs(off) > 1.5 or moving_over:
+            return straight
+        out, todo = [], [([lid], ln.length - float(s0))]
+        reach = spd * ts[-1]
+        while todo and len(out) < 6:
+            seq, L = todo.pop()
+            last = rm.lanes[seq[-1]]
+            room = L - last.stop_back - tr.length / 2
+            held = last.kind == "lane" and ((last.control == "signal" and light_state(last.id) == "R") or last.control == "stop")
+            if held and room > 0 and spd * spd / (2 * room) < 3.0:
+                pass                                                     # stops there
+            elif L < reach and last.succ:
+                todo += [(seq + [c], L + rm.lanes[c].length) for c in last.succ]
+                continue
+            else:
+                room = L
+            d = np.minimum(float(s0) + spd * ts, float(s0) + max(room, 0.0))
+            pts, acc = np.empty((len(ts), 2)), 0.0
+            for k, i in enumerate(seq):
+                m = (d >= acc) if k else np.ones(len(ts), bool)
+                if m.any():
+                    q, hq = rm.lanes[i].at(d[m] - acc)
+                    pts[m] = q + off * np.c_[-np.sin(hq), np.cos(hq)]
+                acc += rm.lanes[i].length
+            out.append(pts)
+        return out or straight
+
+    def _object(self, tr, s_ego, v, light_state=None):
+        """("lead" | "stop" | "narrow", path s, speed along the path) if this object matters to us, else None."""
+        P = self.path
+        pos = np.asarray(tr.pos)
         if np.hypot(*(pos - P.at(s_ego))) > 70:
             return None
-        w = HALF_W + tr.width / 2 + (0.6 if tr.cls == "ped" else 0.35)
         ts = np.arange(0.0, 5.01, 0.25)
-        fut = pos[None, :] + ts[:, None] * vel[None, :] if spd > 0.4 else pos[None, :]
+        spd = float(np.hypot(*tr.vel))
+        found = [self._conflict(tr, f, ts, s_ego, v) for f in
+                 (self._futures(tr, ts, light_state) if spd > 0.4 else [pos[None, :]])]
+        found = [f for f in found if f is not None]
+        return min(found, key=lambda f: f[1]) if found else None
+
+    def _conflict(self, tr, fut, ts, s_ego, v):
+        P = self.path
+        vel = np.asarray(tr.vel)
+        spd = float(np.hypot(*vel))
+        close = HALF_W + tr.width / 2 + 0.1                       # it fits, if we go slowly
+        w = HALF_W + tr.width / 2 + (0.6 if tr.cls == "ped" else 0.35)
         d, idx = P.tree.query(fut)
         h = P.heading[idx]
         dx, dy = fut[:, 0] - P.pts[idx, 0], fut[:, 1] - P.pts[idx, 1]
@@ -401,9 +506,13 @@ class SpeedPlanner:
         along = float(vel @ tang)
         if inside[0] and spd > 1.0 and along > 0.7 * spd:
             return ("lead", float(s_hit[0]), along)
+        if tr.cls != "ped" and spd <= 1.0 and inside.any() and lat[0] > close:
+            return ("narrow", float(s_hit[0]), 0.0)
         if inside[0] and spd <= 1.0:
             return ("stop", float(s_hit[0]) - tr.length / 2 - 1.5, 0.0)
-        # crossing or oncoming: compare times
+        # crossing or oncoming: compare times. A track needs a few looks before its speed means anything
+        if getattr(tr, "hits", 99) < 4 and not inside[0]:
+            return None
         vmax = float(np.max(P.v_curve[(P.s >= s_ego) & (P.s < s_ego + 30)], initial=5.0))
         for k in np.flatnonzero(inside):
             t_obj = ts[k] if len(fut) > 1 else 0.0

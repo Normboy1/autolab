@@ -57,6 +57,7 @@ for (const [x, y, h, hw] of R.crosswalks) for (let u = -hw + 0.4; u < hw; u += 1
   bars.push([[cx - c, cy - s], [cx + c, cy + s]]);
 }
 ribbon(bars, 0.5, flat(0xd9d9d4, 2), 0.01);
+ribbon(R.dashes || [], 0.13, flat(0xdedede, 2), 0.01);
 ribbon([R.path], 0.35, flat(0x2f86e0, 3), 0.02);
 const wall = [0xa39a8d, 0x9a8172, 0x8f959b, 0xb3aa9a, 0x87796c].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }));
 R.buildings.forEach((b, i) => {
@@ -66,16 +67,17 @@ R.buildings.forEach((b, i) => {
 });
 
 const LAMP = { R: 0xff2a1a, Y: 0xffb400, G: 0x19e05a }, pole = new THREE.MeshStandardMaterial({ color: 0x2b2e31 });
-const lamps = R.lights.map(([x, y, h]) => {
+const lamps = R.lights.map(([x, y, h, kerb = 1]) => {          // one signal head per lane, hung over it; the post stands at the kerb
   const g = new THREE.Group();
   g.position.set(x, 0, -y); g.rotation.y = h;
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 4.6), pole); post.position.set(0, 2.3, 3);
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.1, 0.4), pole); box.position.set(0, 4.4, 3);
-  g.add(post, box);
+  if (kerb) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 6), pole); post.position.set(0, 3, 2.6); g.add(post); }
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, kerb ? 4.4 : 3.4), pole); arm.position.set(0, 5.95, kerb ? 0.45 : 0);
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.1, 0.4), pole); box.position.set(0, 5.35, 0);
+  g.add(arm, box);
   const on = {};
   "RYG".split("").forEach((k, i) => {
     on[k] = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 8), new THREE.MeshBasicMaterial({ color: LAMP[k] }));
-    on[k].position.set(-0.13, 4.74 - i * 0.34, 3); g.add(on[k]);
+    on[k].position.set(-0.13, 5.69 - i * 0.34, 0); g.add(on[k]);
   });
   scene.add(g); return on;
 });
@@ -84,6 +86,27 @@ const PAINT = [0x8c1c1c, 0x23406e, 0xd8d8d6, 0x1d1f22, 0x7f858b, 0x2f5a42, 0xb8a
 const glass = new THREE.MeshStandardMaterial({ color: 0x14181c, roughness: 0.2 }), rubber = new THREE.MeshStandardMaterial({ color: 0x151515 });
 const paint = PAINT.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0.2 }));
 function box(w, h, d, x, y, z, m) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; return o; }
+function wheelsAt(g, xs, z, r) {
+  for (const x of xs) for (const s of z ? [z, -z] : [0]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.22, 18).rotateX(Math.PI / 2), rubber); w.position.set(x, r, s); g.add(w);
+  }
+}
+const white = new THREE.MeshStandardMaterial({ color: 0xe6e6e2, roughness: 0.6 }), orange = new THREE.MeshStandardMaterial({ color: 0xd9541e, roughness: 0.5 });
+function vehicle(color, l, w, h) {
+  const g = new THREE.Group(), p = paint[color % 8];
+  if (l > 10) {                                                    // city bus
+    g.add(box(l, h - 0.4, w, 0, (h + 0.4) / 2, 0, orange), box(l - 0.6, 0.9, w + 0.02, 0, 1.95, 0, glass), box(0.04, 1.4, w - 0.3, l / 2, 1.9, 0, glass));
+    wheelsAt(g, [l * 0.28, -l * 0.25], w / 2 - 0.1, 0.48);
+  } else if (l > 6) {                                              // box truck
+    g.add(box(l * 0.7, h - 0.7, w, -l * 0.15, (h + 0.7) / 2, 0, white), box(l * 0.27, h * 0.62, w - 0.15, l * 0.36, 0.5 + h * 0.31, 0, p), box(0.05, 0.7, w - 0.4, l / 2 - 0.03, 1.6, 0, glass));
+    wheelsAt(g, [l * 0.34, -l * 0.3], w / 2 - 0.12, 0.42);
+  } else if (l < 3) {                                              // motorcycle and rider
+    g.add(box(1.4, 0.4, 0.3, 0, 0.7, 0, p), box(0.35, 0.7, 0.42, -0.15, 1.2, 0, rubber));
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), white); hd.position.set(-0.1, 1.65, 0); g.add(hd);
+    wheelsAt(g, [0.75, -0.75], 0, 0.32);
+  } else { const c = traffic(color); c.scale.set(l / 4.6, h / 1.5, w / 1.85); return c; }
+  return g;
+}
 function traffic(color) {
   const g = new THREE.Group(), cab = box(2.3, 0.55, 1.5, -0.2, 1.15, 0, glass);
   g.add(box(4.6, 0.6, 1.8, 0, 0.6, 0, paint[color % 8]), cab, box(1.7, 0.06, 1.45, -0.25, 1.45, 0, paint[color % 8]));
@@ -114,6 +137,11 @@ const mix = (a, b, w) => a + (b - a) * w, turn = (a, b, w) => a + Math.atan2(Mat
 const others = new Map(), old = new THREE.Vector3();
 let t = +(Q.get("t") || 0), playing = !Q.has("t"), cam = "", last = performance.now();
 
+const SAY = [[/^light R/, "Stopping for red light"], [/^light Y/, "Stopping for yellow light"], [/^stop sign/, "Stop sign"], [/^yield sign|^yield approach/, "Giving way"],
+  [/^(yield|hold) ped/, "Waiting for pedestrian"], [/^kerb caution/, "Slowing: person at the kerb"], [/^(yield|hold)/, "Waiting for vehicle"], [/^follow/, "Following traffic"],
+  [/^merge/, "Merging"], [/^gap/, "Looking for a gap to change lanes"], [/^squeeze/, "Passing slowly"], [/^keep clear/, "Keeping the crossing clear"], [/^obstacle/, "Obstacle ahead"], [/^cruise/, "Driving"]];
+const say = (w) => (SAY.find(([re]) => re.test(w)) || [0, w])[1];
+
 function pose() {
   const i = Math.min(F.length - 2, Math.floor(t / R.dt)), w = Math.min(1, t / R.dt - i), A = F[i], B = F[i + 1];
   old.copy(car.position);
@@ -124,7 +152,7 @@ function pose() {
   for (const a of A.a) {
     const b = next.get(a[0]) || a;
     let o = others.get(a[0]);
-    if (!o) { o = a[1] ? walker(a[0]) : traffic(a[5]); others.set(a[0], o); scene.add(o); }
+    if (!o) { o = a[1] ? walker(a[0]) : vehicle(a[5], a[6] || 4.6, a[7] || 1.85, a[8] || 1.5); others.set(a[0], o); scene.add(o); }
     o.visible = true; seen.add(a[0]);
     o.position.set(mix(a[2], b[2], w), 0, -mix(a[3], b[3], w)); o.rotation.y = turn(a[4], b[4], w);
   }
@@ -132,7 +160,7 @@ function pose() {
   lamps.forEach((on, k) => { for (const c in on) on[c].visible = A.s[k] === c; });
   sun.target.position.copy(car.position); sun.position.copy(car.position).add(new THREE.Vector3(35, 60, 25));
   $("spd").innerHTML = `${(mix(A.e[3], B.e[3], w) * 2.23694).toFixed(0)} <small>mph</small>`;
-  $("why").textContent = A.why; $("time").textContent = `${t.toFixed(0)} / ${END.toFixed(0)} s`; $("seek").value = t;
+  $("why").textContent = say(A.why); $("time").textContent = `${t.toFixed(0)} / ${END.toFixed(0)} s`; $("seek").value = t;
 }
 const at = (x, y, z) => car.localToWorld(new THREE.Vector3(x, y, z));
 const CAMS = { Chase: 1, Orbit: 1, Driver: 1, Top: 1 };

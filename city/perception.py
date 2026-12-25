@@ -3,8 +3,10 @@
 1. Ground removal: points below 0.3 m (flat city; a real stack fits the ground plane).
 2. Static background: points inside the building footprints of the HD map (dilated 0.5 m) are walls.
 3. Clustering: the remaining points on a 0.4 m grid, connected components (8-neighbour, one-cell
-   dilation to bridge sparse returns at range).
-4. Box fitting: minimum-area rectangle (search over orientation), height, class by size
+   dilation beyond 25 m to bridge sparse returns). Blobs too big for one vehicle (cars side by side in a
+   queue) are split; none are discarded.
+4. Box fitting: rectangle whose edges follow the points (search over orientation), completed to a whole vehicle (only the near
+   faces are visible), height, class by size
    (pedestrian: < 1.2 m footprint and > 1 m tall; vehicle: longer than 1.2 m; else unknown).
 5. Tracking: constant-velocity Kalman filter per object, Hungarian association with a 3 m gate;
    tracks are confirmed after 2 hits and dropped after 0.6 s unseen.
@@ -62,25 +64,60 @@ class Detection:
     labels: np.ndarray = None       # ground-truth labels of its points (evaluation only)
 
 
-def _min_area_rect(xy):
+_TH = np.radians(np.arange(0, 90, 3))
+_CS, _SN = np.cos(_TH)[:, None], np.sin(_TH)[:, None]
+
+
+def _fit_box(xy):
+    """Rectangle whose edges the points lie on (L-shape fitting, after Zhang et al. 2017). The smallest-area
+    rectangle will not do: for a side and a front seen together, a box tilted along the diagonal is just as small,
+    and puts the car a metre away from where it is. Returns centre, heading, length, width."""
     c = xy.mean(0)
-    best = None
-    for th in np.radians(np.arange(0, 90, 5)):
-        R = np.array([[math.cos(th), math.sin(th)], [-math.sin(th), math.cos(th)]])
-        q = (xy - c) @ R.T
-        lo, hi = q.min(0), q.max(0)
-        area = np.prod(hi - lo + 0.05)
-        if best is None or area < best[0]:
-            best = (area, th, lo, hi, R)
-    _, th, lo, hi, R = best
-    ctr = c + ((lo + hi) / 2) @ R
-    ext = hi - lo
-    if ext[0] >= ext[1]:
-        return ctr, th, ext[0], ext[1]
-    return ctr, th + math.pi / 2, ext[1], ext[0]
+    x, y = (xy - c).T
+    if len(x) > 300:                                   # plenty: thin out the many returns of a close car
+        x, y = x[::len(x) // 200], y[::len(y) // 200]
+    u, v = _CS * x + _SN * y, -_SN * x + _CS * y       # (angles, points)
+    ulo, uhi, vlo, vhi = u.min(1), u.max(1), v.min(1), v.max(1)
+    du = np.minimum(u - ulo[:, None], uhi[:, None] - u)
+    dv = np.minimum(v - vlo[:, None], vhi[:, None] - v)
+    off = np.minimum(np.minimum(du, dv), 0.5).mean(1)  # mean distance from the nearest edge
+    k = int(np.argmin(off + 0.01 * (uhi - ulo + 0.05) * (vhi - vlo + 0.05)))
+    th, eu, ev = float(_TH[k]), float(uhi[k] - ulo[k]), float(vhi[k] - vlo[k])
+    mu, mv = (ulo[k] + uhi[k]) / 2, (vlo[k] + vhi[k]) / 2
+    ctr = c + np.array([mu * _CS[k, 0] - mv * _SN[k, 0], mu * _SN[k, 0] + mv * _CS[k, 0]])
+    return (ctr, th, eu, ev) if eu >= ev else (ctr, th + math.pi / 2, ev, eu)
 
 
-def detect(scan, static: StaticMap, radius=60.0):
+def _whole_vehicle(ctr, th, L, W, H, origin, rmap):
+    """The lidar sees only the faces turned towards it, so the box of the visible points is too small and sits too
+    close to us. Align it with the street, keep the faces we see, and extend it away from us to a normal size.
+    Without this, a parked car seems to slide towards us as we pass it."""
+    if L < 1.2:
+        return ctr, th, L, W
+    dist, i = rmap._tree.query(ctr, k=12, distance_upper_bound=4.0)
+    i = i[np.isfinite(dist)]
+    along, across = L, W
+    if len(i):
+        dh = (rmap._ph[i] - th + math.pi / 4) % (math.pi / 2) - math.pi / 4        # angle to the box, modulo 90 deg
+        ok = np.abs(dh) < math.radians(20)
+        if ok.any():
+            h = float(rmap._ph[i[np.argmax(ok)]])
+            if abs(math.cos(h - th)) < 0.7:                    # we see its nose or tail: the long side is across
+                along, across = W, L
+            th = h
+    full_w = 1.9 if (across > 1.3 or along > 2.6) else 0.8     # a car, or a motorcycle / cyclist
+    full_l = 4.7 if across > 1.3 else along
+    f, n = np.array([math.cos(th), math.sin(th)]), np.array([-math.sin(th), math.cos(th)])
+    out = np.array(ctr, float)
+    for ax, ext, full in ((f, along, full_l), (n, across, full_w)):
+        c = float((out - origin) @ ax)
+        if full > ext and abs(c) > ext / 2:                    # (level with us on this axis: no far side to add)
+            out = out + ax * math.copysign((full - ext) / 2, c)
+    along, across = max(along, full_l), max(across, full_w)
+    return (out, th, along, across) if along >= across else (out, th + math.pi / 2, across, along)
+
+
+def detect(scan, static: StaticMap, radius=60.0, rmap=None):
     P = scan["world"]
     lab = scan["label"]
     o = scan["origin"]
@@ -90,27 +127,57 @@ def detect(scan, static: StaticMap, radius=60.0):
     P, lab = P[~bg], lab[~bg]
     if len(P) == 0:
         return []
-    n = int(2 * radius / CELL) + 1
-    ij = np.floor((P[:, :2] - o + radius) / CELL).astype(int)
-    ij = np.clip(ij, 0, n - 1)
-    occ = np.zeros((n, n), bool)
-    occ[ij[:, 0], ij[:, 1]] = True
-    grown = ndimage.binary_dilation(occ, structure=np.ones((3, 3), bool))
-    lbl, _ = ndimage.label(grown, structure=np.ones((3, 3), int))
-    pl = lbl[ij[:, 0], ij[:, 1]]
+    far = np.hypot(*(P[:, :2] - o).T) > 25.0          # returns are sparse there: bridge the gaps
     dets = []
-    for k in np.unique(pl):
-        m = pl == k
-        if m.sum() < 3:
+    for idx in _group(P[:, :2], CELL, far):
+        if len(idx) < 3:
             continue
-        xy = P[m, :2]
-        ctr, th, L, W = _min_area_rect(xy)
-        H = float(P[m, 2].max())
-        if L > 12.0:                       # leftover wall fragments
-            continue
-        cls = "ped" if (L < 1.2 and H > 1.0) else ("car" if L >= 1.2 else "unknown")
-        dets.append(Detection(ctr, th, max(L, 0.4), max(W, 0.4), H, cls, int(m.sum()), lab[m]))
+        for q in _split(P[:, :2], idx):
+            if len(q) < 3:
+                continue
+            ctr, th, L, W = _fit_box(P[q, :2])
+            H = float(P[q, 2].max())
+            cls = "ped" if (L < 1.2 and H > 1.0) else ("car" if L >= 1.2 else "unknown")
+            if rmap is not None:
+                ctr, th, L, W = _whole_vehicle(ctr, th, L, W, H, o, rmap)
+            dets.append(Detection(ctr, th, max(L, 0.4), max(W, 0.4), H, cls, len(q), lab[q]))
     return dets
+
+
+def _group(xy, cell, bridge=None):
+    """Connected components of the points on a grid; `bridge` marks points whose cells are grown by one."""
+    ij = np.floor((xy - xy.min(0)) / cell).astype(int) + 1
+    occ = np.zeros(ij.max(0) + 2, bool)
+    if bridge is not None and bridge.any():
+        occ[ij[bridge, 0], ij[bridge, 1]] = True
+        occ = ndimage.binary_dilation(occ, structure=np.ones((3, 3), bool))
+    occ[ij[:, 0], ij[:, 1]] = True
+    lbl, _ = ndimage.label(occ, structure=np.ones((3, 3), int))
+    pl = lbl[ij[:, 0], ij[:, 1]]
+    order = np.argsort(pl, kind="stable")
+    return np.split(order, np.flatnonzero(np.diff(pl[order])) + 1)
+
+
+def _split(xy, idx):
+    """Cars standing close together come out as one blob. Too big for one vehicle: regroup on a finer grid, and
+    cut up what is still too big. Nothing is ever thrown away: a wrong box is better than a missed car."""
+    def big(q):
+        _, _, L, W = _fit_box(xy[q])
+        return L > 13.0 or W > 3.0
+    if len(idx) < 6 or not big(idx):
+        return [idx]
+    out = []
+    for g in _group(xy[idx], 0.25):
+        q = idx[g]
+        if len(q) < 6 or not big(q):
+            out.append(q)
+            continue
+        ctr, th, L, W = _fit_box(xy[q])
+        d = xy[q] - ctr
+        u, v = d @ [math.cos(th), math.sin(th)], d @ [-math.sin(th), math.cos(th)]
+        key = np.floor((u + L / 2) / 5.0).astype(int) * 100 + (np.floor((v + W / 2) / 2.6).astype(int) if W > 3.0 else 0)
+        out += [q[key == k] for k in np.unique(key)]
+    return out
 
 
 @dataclass
@@ -181,6 +248,8 @@ class Tracker:
             tr.length = (1 - a) * tr.length + a * d.length if d.cls == tr.cls else d.length
             tr.width = (1 - a) * tr.width + a * d.width if d.cls == tr.cls else d.width
             tr.height, tr.cls = d.height, d.cls if tr.hits < 5 else tr.cls
+            if tr.length > 1.6:                        # first glimpsed as a sliver, now clearly a vehicle
+                tr.cls = "car"
             sp = np.hypot(*tr.x[2:])
             tr.heading = math.atan2(tr.x[3], tr.x[2]) if sp > 1.0 else d.heading
             tr.gt = d.labels
@@ -196,9 +265,13 @@ class Tracker:
 
 class LidarPerception:
     def __init__(self, rmap):
-        self.static = StaticMap(rmap)
+        self.static, self.map = StaticMap(rmap), rmap
         self.tracker = Tracker()
+        self.obstacles = np.zeros((0, 2))
 
     def __call__(self, scan, t):
-        dets = detect(scan, self.static)
+        dets = detect(scan, self.static, rmap=self.map)
+        P = scan["world"]
+        P = P[(P[:, 2] > GROUND_Z) & (P[:, 2] < 2.5) & (np.hypot(*(P[:, :2] - scan["origin"]).T) < 40.0)]
+        self.obstacles = P[~self.static.contains(P[:, :2]), :2]        # everything solid nearby, whatever it is
         return self.tracker.update(dets, t), dets

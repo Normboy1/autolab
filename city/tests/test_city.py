@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from city.lidar import BUILDING, GROUND, Lidar, LidarSpec
-from city.perception import Tracker, Detection, _min_area_rect
+from city.perception import Tracker, Detection, _fit_box, _split
 from city.planner import idm
 from city.vehicle import BMW_320I, Vehicle, derivatives
 
@@ -90,7 +90,7 @@ def test_lidar_sees_car_and_occludes_wall():
 
 def test_box_fit_and_tracker_velocity():
     rng = np.random.default_rng(1)
-    ctr, th, L, W = _min_area_rect(np.c_[rng.uniform(-2.2, 2.2, 400), rng.uniform(-0.9, 0.9, 400)])
+    ctr, th, L, W = _fit_box(np.c_[rng.uniform(-2.2, 2.2, 400), rng.uniform(-0.9, 0.9, 400)])
     assert L == pytest.approx(4.4, abs=0.1) and W == pytest.approx(1.8, abs=0.1)
     tr = Tracker()
     for k in range(30):
@@ -105,3 +105,119 @@ def test_idm_free_road_and_stop():
     assert idm(0.0, 10.0) > 1.5                     # accelerates from rest
     assert idm(10.0, 10.0, gap=5.0, vlead=0.0) < -5  # brakes hard for a stopped car 5 m ahead
     assert abs(idm(10.0, 10.0)) < 1e-9              # cruises at the desired speed
+
+
+def _box_points(cx, cy, l, w, faces, step=0.1):
+    """Points on the visible faces ("r" rear, "s" near side) of a box aligned with x."""
+    out = []
+    if "s" in faces:
+        out += [(x, cy - w / 2) for x in np.arange(cx - l / 2, cx + l / 2 + 1e-9, step)]
+    if "r" in faces:
+        out += [(cx - l / 2, y) for y in np.arange(cy - w / 2, cy + w / 2 + 1e-9, step)]
+    return np.array(out)
+
+
+def test_box_fit_of_an_l_shape_is_not_tilted():
+    """A side and a rear seen together: the smallest-area box may lie along the diagonal and be a metre off."""
+    for l, w in ((4.6, 1.85), (6.8, 2.2), (12.0, 2.55)):
+        ctr, th, L, W = _fit_box(_box_points(10.0, 3.3, l, w, "rs"))
+        assert np.allclose(ctr, (10.0, 3.3), atol=0.15)
+        assert abs(math.sin(th)) < 0.06 and abs(L - l) < 0.2 and abs(W - w) < 0.2
+
+
+def test_queue_side_by_side_is_split_and_nothing_is_dropped():
+    """Three lanes of stopped cars merged into one blob used to be thrown away as "a wall"."""
+    xy = np.vstack([_box_points(8.0 + 5.4 * i, 3.3 * j, 4.6, 1.85, "rs") for i in range(3) for j in range(3)])
+    parts = _split(xy, np.arange(len(xy)))
+    assert sorted(np.concatenate(parts)) == list(range(len(xy)))
+    assert len(parts) >= 9
+    for q in parts:
+        _, _, L, W = _fit_box(xy[q])
+        assert L < 13.0 and W < 3.1
+
+
+class _Straight:
+    """Just enough of a RefPath: 200 m due east."""
+
+    def __init__(self):
+        from scipy.spatial import cKDTree
+        self.s = np.arange(0.0, 200.0, 0.5)
+        self.pts = np.c_[self.s, np.zeros_like(self.s)]
+        self.heading, self.length = np.zeros_like(self.s), 199.5
+        self.v_curve = np.full_like(self.s, 13.0)
+        self.tree = cKDTree(self.pts)
+        self.stops, self.junctions, self.changes, self.crosswalk_s = [], [], [], np.array([])
+
+    def at(self, s):
+        return np.array([min(max(s, 0.0), self.length), 0.0])
+
+
+def _planner():
+    from city.planner import SpeedPlanner
+    return SpeedPlanner(_Straight())
+
+
+def test_solid_points_ahead_stop_the_car_even_without_a_track():
+    wall = np.c_[np.full(12, 32.0), np.linspace(-0.8, 0.8, 12)]
+    acc, why = _planner().plan(10.0, 11.0, 0.0, [], lambda i: "G", wall)
+    assert why == "obstacle ahead" and acc < -3.0
+    beside = wall + [0.0, 3.3]
+    acc, why = _planner().plan(10.0, 11.0, 0.0, [], lambda i: "G", beside)
+    assert why == "cruise"
+
+
+def test_slows_for_someone_at_the_kerb():
+    from city.perception import Track
+    tr = Track(1, np.array([30.0, 2.6, 0.0, 0.0]), np.eye(4), "ped", 0.5, 0.5, 1.7, 0.0, hits=10)
+    acc, why = _planner().plan(10.0, 12.0, 0.0, [tr], lambda i: "G")
+    assert why.startswith("kerb caution") and acc < 0
+
+
+def test_rerouting_earns_no_progress():
+    """Choosing another way must not count as having driven part of it."""
+    from types import SimpleNamespace
+    from city.referee import Referee
+
+    def path(length, here):
+        return SimpleNamespace(length=length, project=lambda p, hint=None: (0, here, 0.0))
+    ref = Referee.__new__(Referee)
+    ref.w = SimpleNamespace(ego=SimpleNamespace(pos=np.zeros(2)))
+    ref.path, ref.s_first, ref.s_max, ref.done_before, ref.idx = path(104.0, 0.0), 0.0, 50.0, 0.0, None
+    for _ in range(20):
+        ref.reroute(path(204.0, 6.0))
+    assert ref.done_before == pytest.approx(0.5)
+    assert ref._share() == 0.0
+
+
+def test_red_light_holds_the_car_exactly_on_the_junction_edge():
+    from city.planner import SpeedPlanner, StopLine
+    path = _Straight()
+    path.stops = [StopLine(16.5, 0, "signal", 30.0, 20.0)]
+    for s in (19.5, 20.0):
+        sp = SpeedPlanner(path)
+        assert max(sp.plan(s, 0.0, 0.1 * k, [], lambda lane: "R")[0] for k in range(30)) <= 0.0
+        sp = SpeedPlanner(path)
+        assert max(sp.plan(s, 0.0, 0.1 * k, [], lambda lane: "G")[0] for k in range(30)) > 0.5
+
+
+def test_steering_guard_slows_a_car_whose_wheels_lag():
+    from types import SimpleNamespace as NS
+    from city.driver import ModularDriver
+
+    def accel(rate, asked, off):
+        ego = NS(x=np.zeros(7), speed=8.0, p=NS(steer_rate_max=rate, wheelbase=2.6), rear_axle=lambda: None)
+        d = NS(world=NS(ego=ego), path=NS(project=lambda p, i: (0, 0.0, off)), idx=0, accel=1.0, reason="cruise",
+               speed=NS(prev_acc=1.0))
+        ModularDriver._steering_guard(d, ego, asked)
+        return d.accel
+    assert accel(0.39, 0.02, 0.1) == 1.0          # healthy and on its line: left alone
+    assert accel(0.19, 0.3, 0.1) < -1.0           # wheels far behind
+    assert accel(0.39, 0.0, 2.0) < -1.0           # off its line
+
+
+def test_traffic_slows_for_corners_but_not_for_straight_junctions():
+    from city.roadmap import Lane, _turn_curve
+    corner = Lane(0, _turn_curve(np.zeros(2), 0.0, np.array([6.0, -6.0]), -math.pi / 2), 11.0, "connector")
+    straight = Lane(1, _turn_curve(np.zeros(2), 0.0, np.array([12.0, 0.0]), 0.0), 11.0, "connector")
+    assert 3.0 < corner.turn_speed < 6.0
+    assert straight.turn_speed > 100.0
