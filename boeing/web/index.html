@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a443c">
+<link rel="icon" href="data:,">
+<title>767 flight software lab</title>
+<link rel="stylesheet" href="/web/style.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.min.js", "three/addons/": "/vendor/three/jsm/" } }</script>
+</head><body>
+<canvas id="world" aria-label="The aeroplane in flight. Drag to look around."></canvas>
+
+<header id="glareshield">
+  <div id="brand"><b>767</b><span id="fsw"></span></div>
+  <div id="mcp" role="group" aria-label="Autopilot targets"></div>
+  <div id="clockbox"><span id="clock">0:00</span><span id="link">connecting</span></div>
+</header>
+
+<div id="crash" hidden><b></b><button data-restart>Fly again</button></div>
+<pre id="error" hidden></pre>
+
+<nav id="tabs" aria-label="Displays">
+  <button data-tab="flight" class="on">Flight</button><button data-tab="engines">Engines</button><button data-tab="tasks" id="tasktab" hidden>Tasks</button><button data-tab="fail">Failures</button><button data-tab="setup">Setup</button>
+</nav>
+
+<section class="du" id="flight" data-pane="flight"><canvas id="pfd" width="760" height="700" role="img" aria-label="Primary flight display"></canvas></section>
+
+<div id="right">
+  <section class="du" id="tasks" data-pane="tasks" hidden>
+    <h2>Tasks <span id="tasktitle"></span></h2>
+    <canvas id="gantt" width="720" height="250" role="img" aria-label="Which task ran when"></canvas>
+  </section>
+  <section class="du" id="engines" data-pane="engines">
+    <canvas id="eicas" width="640" height="275" role="img" aria-label="Engine power"></canvas>
+    <ul id="messages" aria-live="polite"></ul>
+    <dl id="facts"></dl>
+  </section>
+</div>
+
+<section class="plate" id="fail" data-pane="fail" hidden><h2>Failures</h2><div id="faults"></div></section>
+<section class="plate" id="setup" data-pane="setup" hidden>
+  <h2>New flight</h2>
+  <label>Start<select id="start"><option value="climb">10,000 ft, 250 kt</option><option value="cruise">Cruise, 35,000 ft</option><option value="low">Low and slow, 4,000 ft</option></select></label>
+  <label>Turbulence<select id="turb"><option value="0">None</option><option value="0.5">Light</option><option value="1.5">Moderate</option><option value="3">Strong</option></select></label>
+  <p>Restarting also re-reads your flight software file.</p>
+</section>
+
+<footer id="pedestal">
+  <div class="keys" id="views" role="group" aria-label="View"><button data-view="chase" class="on">Chase</button><button data-view="wing">Wing</button><button data-view="tail">Tail</button><button data-view="front">Front</button></div>
+  <div class="keys" id="warp" role="group" aria-label="Simulation speed"><button data-w="0" aria-label="Pause">❚❚</button><button data-w="1">1×</button><button data-w="4">4×</button><button data-w="16">16×</button></div>
+  <div class="keys"><button id="openfail">Failures</button><button id="opensetup">Setup</button><button data-restart class="go">Restart</button></div>
+</footer>
+<script type="module" src="/web/app.js"></script>
+</body></html>

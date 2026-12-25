@@ -1,0 +1,134 @@
+# System requirements (SYS) say what the aeroplane must do. High-level software requirements (HLR) say what the program must do.
+# verify.py checks that each HLR has a parent, code and a passing check, and that nothing in the code or tests is untraced.
+# method: "test" = unit test in C, "sil" = flown on the simulated 767 (scenarios in boeing/check.py), "analysis" = a check in verify.py.
+# status = "open": agreed but not built yet.
+
+[SYS-1]
+text = "Hold the selected altitude, airspeed and heading through climbs, descents, turns and approach."
+[SYS-2]
+text = "Keep controlled flight after any single sensor failure."
+[SYS-3]
+text = "Keep controlled flight after an engine failure."
+[SYS-4]
+text = "Stay inside the speed, bank and angle-of-attack limits."
+[SYS-5]
+text = "When safe control is no longer possible, hand back in a predictable way and say so."
+[SYS-6]
+text = "Run on a small real-time computer with predictable time and memory."
+
+[HLR-001]
+parent = "SYS-2"
+method = ["test", "sil"]
+scenarios = ["bad_airspeed"]
+text = "With three usable airspeed channels, the program shall use the middle value. A channel is usable from 30 to 450 kt unless excluded."
+[HLR-002]
+parent = "SYS-2"
+method = ["test"]
+text = "With two usable airspeed channels that agree within 10 kt, the program shall use their average."
+[HLR-003]
+parent = "SYS-2"
+method = ["test"]
+text = "An airspeed channel that is not within 10 kt of the voted value for 1 s shall be excluded until reset, and the AIRSPEED warning shall be set."
+[HLR-004]
+parent = "SYS-5"
+method = ["test"]
+text = "Without a voted airspeed the program shall repeat its last output, and after 1 s it shall disengage."
+[HLR-005]
+parent = "SYS-2"
+method = ["test", "sil"]
+scenarios = ["bad_aoa"]
+text = "When the two angle-of-attack vanes differ by more than 4 degrees, or either is outside -30 to 40 degrees, the program shall set the AOA warning and shall not use either vane."
+rationale = "The 737 MAX accidents: an automatic nose-down function acted on one failed vane."
+[HLR-006]
+parent = "SYS-4"
+method = ["test"]
+text = "When the agreed angle of attack exceeds 11 degrees, the program shall command a pitch below the present pitch, by at least 1.5 degrees per degree of excess, and set the STALL warning."
+[HLR-007]
+parent = "SYS-5"
+method = ["test"]
+text = "While any single-source input or target is not a number or is outside its physical range, the program shall repeat its last output, and after 0.5 s it shall disengage."
+ranges = "altitude -1000 to 50 000 ft, vertical speed +-20 000 ft/min, Mach 0 to 1, true airspeed 30 to 700 kt, roll +-180, pitch +-90, heading 0 to 360 degrees, body rates +-100 deg/s, side acceleration +-3 g, engine speed -0.05 to 1.2; targets: finite, within 1e6 (heading and flaps 1e4)"
+[HLR-008]
+parent = "SYS-5"
+method = ["test"]
+text = "When disengaged, the program shall command neutral aileron, elevator, rudder and trim, keep the last throttle and flaps, set the DISENGAGED warning, and stay so until reset."
+[HLR-009]
+parent = "SYS-4"
+method = ["test"]
+text = "For any input at all, every output shall be a finite number inside its range."
+[HLR-010]
+parent = "SYS-4"
+method = ["test"]
+text = "Targets shall be limited to 1000 to 43 000 ft, 110 to 360 kt, and 0 to 30 degrees of flap."
+[HLR-011]
+parent = "SYS-4"
+method = ["test"]
+text = "The autothrottle shall not aim for a speed closer than 5 kt to 360 kt or to the airspeed at Mach 0.86."
+[HLR-012]
+parent = "SYS-1"
+method = ["test", "sil"]
+scenarios = ["cruise", "climb", "descend_slow"]
+text = "The program shall command vertical speed toward the target altitude, at most 2200 ft/min up (1500 above 25 000 ft) and 2000 ft/min down."
+[HLR-013]
+parent = "SYS-4"
+method = ["test"]
+text = "At full throttle and more than 8 kt below target speed, the program shall reduce the commanded climb, more so the slower it is."
+[HLR-014]
+parent = "SYS-1"
+method = ["test", "sil"]
+scenarios = ["turn"]
+text = "The program shall turn the shorter way toward the target heading with at most 25 degrees of commanded bank."
+[HLR-015]
+parent = "SYS-3"
+method = ["test"]
+text = "When the engine speeds differ by more than 15 percent for 2 s, the program shall set the ENGINE warning."
+[HLR-016]
+parent = "SYS-3"
+method = ["test", "sil"]
+scenarios = ["engine_out"]
+text = "The program shall move the rudder to remove steady side acceleration."
+[HLR-017]
+parent = "SYS-1"
+method = ["test"]
+text = "The program shall trim the stabilizer in the direction of any steady elevator demand."
+[HLR-018]
+parent = "SYS-6"
+method = ["analysis"]
+text = "The program shall use no dynamic memory, input/output or operating-system service, and no function shall use more than 512 bytes of stack."
+[HLR-019]
+parent = "SYS-6"
+method = ["analysis"]
+text = "One step shall take less than 1 ms, 5 percent of its 20 ms frame."
+[HLR-020]
+parent = "SYS-1"
+method = ["test", "sil"]
+scenarios = ["cruise", "descend_slow"]
+text = "The program shall move the throttle to bring the airspeed to its target."
+[HLR-021]
+parent = "SYS-1"
+method = ["test", "sil"]
+scenarios = ["approach"]
+text = "The program shall command the selected flaps."
+[HLR-023]
+parent = "SYS-1"
+method = ["test"]
+text = "Aileron, elevator and rudder commands shall oppose roll, pitch and yaw rate."
+[HLR-024]
+parent = "SYS-1"
+method = ["test"]
+text = "The program shall start from the present throttle, and a one-step jump of 8 kt in all airspeeds shall move the speed it uses by less than 1 kt."
+[HLR-025]
+parent = "SYS-1"
+method = ["test"]
+text = "For the same error, control surface commands shall be smaller at higher airspeed."
+[HLR-026]
+parent = "SYS-1"
+method = ["test", "sil"]
+scenarios = ["turn"]
+text = "In a banked turn the program shall aim for the pitch and yaw rates of a level, coordinated turn."
+[HLR-022]
+parent = "SYS-4"
+method = ["test"]
+status = "open"
+text = "The program shall not command more flap than the airspeed allows: 1 degree at or below 250 kt, 5 at 230, 15 at 215, 20 at 205, 25 at 190, 30 at 175; above 250 kt, none."
+rationale = "Practice values, not the aircraft's real placard speeds. Left for you to build: see README.md."
