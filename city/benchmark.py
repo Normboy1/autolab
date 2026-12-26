@@ -1,9 +1,9 @@
 """The benchmark: random trips through city traffic, scored like the CARLA leaderboard.
 
-    CITY_AREA=losangeles .venv/bin/python -m city.benchmark --first 400 --n 18      # ~8 min on 10 cores
+    CITY_AREA=losangeles .venv/bin/python -m city.benchmark --first 800 --n 36      # ~16 min on 10 cores
 
-Trip k always has the same start, goal and traffic seed. The driver was developed on trips 0-17, 300-317 and 511;
-use numbers nobody has looked at yet to judge it.
+Trip k always has the same start, goal and traffic seed. The driver was developed on trips 0-17, 300-317, 511, 700-710,
+720-737 and 740-775; the exams in the README are trips it had not seen at the time. Next unseen: 900 and up.
 """
 from __future__ import annotations
 

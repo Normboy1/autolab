@@ -12,7 +12,7 @@ checks it against the rules: collisions, red lights, stop signs, speeding, leavi
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -79,6 +79,10 @@ class Npc:
     _key: tuple = None                             # pose cache
     _pose: tuple = None
     by: int | None = None                          # the car it is waiting for
+    stuck: float = 0.0                             # how long it has stood behind another lane's standing car [s]
+    squeeze: float = 0.0                           # until when it squeezes past those
+
+    let_in: float = 0.0                            # how long it has held back for our blinking car [s]
 
     def pose(self, rmap):
         key = (self.lane, self.s, self.lat, self.vlat, self.v if self.lat else 0.0)
@@ -151,6 +155,7 @@ class World:
         self.ego: Vehicle | None = None
         self.ego_lane = (-1, 0.0)
         self.occupancy: dict[int, set] = {}
+        self.blinker = None                        # the neighbouring lane our car signals it wants to move into
         self._by_lane = {}
         self._next_lane = {}            # where each background car goes next
         self.events: list[dict] = []
@@ -465,8 +470,27 @@ class World:
             self._extend_plan(n)
             return
 
+    def _body_gap(self, n, reach):
+        """Distance this car can go before its body (not just its centre line) would touch our standing car."""
+        e = self.ego
+        if np.hypot(*(n.pose(self.map)[0] - e.pos)) > reach + n.size[0] / 2 + 4.0:
+            return None
+        L, W = e.p.length / 2 + 0.15, e.p.width / 2 + 0.15
+        c, s = math.cos(e.heading), math.sin(e.heading)
+        X, Y = (g.ravel() for g in np.meshgrid(np.linspace(-0.5, 0.5, 9) * n.size[0], np.linspace(-0.5, 0.5, 3) * n.size[1]))
+        for k, ds in enumerate(np.arange(0.0, reach + 0.5, 0.5)):
+            q = replace(n, s=n.s + ds, plan=list(n.plan), _key=None)
+            while q.s > self.map.lanes[q.lane].length and q.plan:
+                q.s, q.prev, q.lane = q.s - self.map.lanes[q.lane].length, q.lane, q.plan.pop(0)
+            p, h = q.pose(self.map)
+            d = p + np.c_[math.cos(h) * X - math.sin(h) * Y, math.sin(h) * X + math.cos(h) * Y] - e.pos
+            if ((np.abs(d @ [c, s]) < L) & (np.abs(d @ [-s, c]) < W)).any():
+                return None if k == 0 else max(ds - 0.5, 0.05)      # (touching already: let it get away)
+        return None
+
     def _step_npcs(self, dt):
         rm = self.map
+        index = {n.id: k for k, n in enumerate(self.npcs)}
         poses = [n.pose(rm) for n in self.npcs] + ([(self.ego.pos, self.ego.heading)] if self.ego is not None else [])
         ids = np.array([n.id for n in self.npcs] + ([0] if self.ego is not None else []), int)
         P = np.array([p for p, _ in poses]).reshape(-1, 2)
@@ -488,6 +512,11 @@ class World:
                 if vt < v0:
                     v0 = min(v0, math.sqrt(vt * vt + 2 * 1.8 * max(s_turn - n.size[0] / 2, 0.0)))
             gap, vlead, hl = 1e9, 0.0, n.size[0] / 2
+            blocker = self.npcs[k0] if n.by is not None and (k0 := index.get(n.by)) is not None else None
+            ring = blocker is not None and n.v < 0.1 and blocker.v < 0.1 and blocker.lane != n.lane and blocker.lane not in n.plan[:2]
+            n.stuck = n.stuck + dt if ring else 0.0
+            if n.stuck > 12.0 + n.id % 7:                  # a ring of cars each waiting for the next: somebody squeezes past
+                n.stuck, n.squeeze = 0.0, self.t + 6.0
             n.by = None
             # vehicles in the corridor ahead: their centre (keep a lane's width), else any corner in our way
             near = np.nonzero(np.hypot(*(P - pts[0]).T) < 68.0)[0]
@@ -510,6 +539,8 @@ class World:
                         g = float(ss[k2][on].min()) - hl
                 if g < gap:
                     o = self.npcs[i] if i < len(self.npcs) else None
+                    if self.t < n.squeeze and o is not None and o.v < 0.1 and o.lane != n.lane and o.lane not in n.plan[:2]:
+                        continue
                     if g < 0 and o is not None and n.id < o.id and self._abreast(n, o, poses[me], poses[i]):
                         continue                       # squeezing into one lane side by side: the lower id goes
                     if o is not None and o.by == n.id and n.v < 0.1 and o.v < 0.1 and n.id < o.id:
@@ -517,6 +548,14 @@ class World:
                     along = float(F[i] @ F[me])
                     gap, vlead = g, V[i] * max(0.0, along) if g != 1e9 else 0.0
                     n.by = int(ids[i])
+            if self.ego is not None and self.ego.speed < 1.0:      # nobody drives into a car that is standing there
+                g = self._body_gap(n, 1.0 + n.v * n.v / 8.0 + 0.6 * n.v)
+                if g is not None and g < gap:
+                    gap, vlead, n.by = g, 0.0, 0
+            if self.blinker == n.lane and self.ego is not None and n.id % 3 == 0 and n.v < 4.0 and n.let_in < 45.0:
+                g = float((self.ego.pos - poses[me][0]) @ F[me]) - hl - self.ego.p.length / 2
+                if 0.0 < g < min(gap, 15.0) and n.v * n.v / (2 * 2.5) < g:     # one driver in three lets us in
+                    gap, vlead, n.let_in = g, self.ego.speed, n.let_in + dt
             if self.lane_changes:
                 self._maybe_change_lane(n, me, P, V, S, gap, vlead, dt)
                 if n.lat and n.lane != ln.id:

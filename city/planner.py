@@ -17,6 +17,7 @@ Speed: the minimum of several Intelligent-Driver-Model accelerations, one per co
 from __future__ import annotations
 
 import heapq
+import copy
 import math
 from dataclasses import dataclass
 
@@ -34,6 +35,8 @@ CHANGE_COST = 25.0
 KERB_SPEED = 7.0       # past people standing at the edge of our lane [m/s]
 CHANGE_ROOM = 25.0     # length of road wanted per lane change [m]
 SMOOTH = 2.0           # reference-path smoothing [m]
+STAND_OFF = 6.0        # extra room left behind a car that may have broken down [m]
+NOSE = 3.4             # from the rear axle to the front bumper [m]
 HOLD = 1.0             # a yield decision is kept this long [s]
 JERK_UP = 3.0          # max rate of increase of the acceleration request [m/s^3]
 
@@ -87,8 +90,9 @@ class StopLine:
 
 
 class RefPath:
-    def __init__(self, rmap, lanes, s_start=0.0, step=0.5, change_from=0.0):
-        """change_from: on the first block, do not start changing lanes before this arc length."""
+    def __init__(self, rmap, lanes, s_start=0.0, step=0.5, change_from=0.0, spans=None):
+        """change_from: on the first block, do not start changing lanes before this arc length; spans: or
+        make them exactly here, a (start, length) for each."""
         self.map, self.lanes = rmap, lanes
         # group consecutive lanes on the same directed edge (lane changes)
         groups = []
@@ -126,6 +130,8 @@ class RefPath:
                     q, _ = tgt.at(u * tgt.length / max(base.length, 1e-6))
                     lo = f0 + (f1 - f0) * i / k
                     hi = f0 + (f1 - f0) * (i + 1) / k
+                    if gi == 0 and spans is not None:
+                        lo, hi = spans[i][0] / base.length, sum(spans[i]) / base.length
                     self.changes.append((s_off + lo * base.length - a, s_off + hi * base.length - a, g[i + 1]))
                     w = np.clip((frac - lo) / max(hi - lo, 1e-6), 0, 1)
                     w = w * w * (3 - 2 * w)
@@ -188,6 +194,22 @@ class RefPath:
         v_rate = margin * rate_max / (wheelbase * np.maximum(dk, 1e-6))
         self.v_curve = np.minimum(self.v_curve, np.maximum(v_rate, 1.5))
 
+    def shifted(self, s0, s1, off, ramp=5.0):
+        """The same path, moved sideways by off (+ left) between s0 + ramp and s1, and back again after that."""
+        def step(x):
+            x = np.clip(x, 0.0, 1.0)
+            return x * x * (3 - 2 * x)
+        q = copy.copy(self)
+        w = off * step((self.s - s0) / ramp) * (1 - step((self.s - s1) / 8.0))
+        q.pts = self.pts + w[:, None] * np.c_[-np.sin(self.heading), np.cos(self.heading)]
+        t = np.gradient(q.pts, axis=0)
+        q.heading = np.unwrap(np.arctan2(t[:, 1], t[:, 0]))
+        q.kappa = np.convolve(np.gradient(q.heading) / np.maximum(np.gradient(self.s), 1e-6), np.ones(9) / 9, mode="same")
+        q.v_curve = np.minimum(self.v_curve, np.sqrt(A_LAT / np.maximum(np.abs(q.kappa), 1e-4)))
+        q.v_curve = np.where((self.s > s0 - 1) & (self.s < s1 + 8), np.minimum(q.v_curve, 2.0), q.v_curve)
+        q.tree = cKDTree(q.pts)
+        return q
+
     def project(self, p, hint=None):
         """(index, s, lateral offset (+ left)) of the nearest path point."""
         if hint is None:
@@ -212,6 +234,24 @@ def idm(v, v0, gap=1e9, vlead=0.0, T=1.4, s0=2.0, a=A_MAX, b=B_COMF):
     return a * (1 - (v / max(v0, 0.1)) ** 4 - (s_star / max(gap, 0.05)) ** 2)
 
 
+def needed(v, gap, reaction=0.25):
+    """The braking a stop within gap metres really takes, with some to spare. IDM alone brakes for any surprise as
+    if it were an emergency; this says how much of that is called for."""
+    return 1.3 * v * v / (2 * max(gap - reaction * v - 0.2, 0.05)) + 0.3
+
+
+def easy_stop(v, b=3.0):
+    """The room it takes to stop from v without braking harder than b (the inverse of needed)."""
+    return 0.25 * v + 0.2 + 1.3 * v * v / (2 * (b - 0.3)) if v > 0.5 else -0.3
+
+
+def follow(v, v0, gap, vlead):
+    """IDM behind something moving, without slamming the brakes merely because the gap is short: what it takes to be
+    down to its speed in time, and 2.5 m/s^2 on top to open the gap."""
+    dv = max(v - vlead, 0.0)
+    return max(idm(v, max(v0, 0.1), gap=max(gap, 0.05), vlead=vlead), -needed(dv, gap - 0.5) - 2.2)
+
+
 class SpeedPlanner:
     def __init__(self, path: RefPath, car_len=4.5, car=None):
         self.path = path
@@ -220,10 +260,19 @@ class SpeedPlanner:
             path.limit_steer_rate(car.wheelbase, car.steer_rate_max)
         self.half_len = car_len / 2
         self.stopped_at = {}          # stop-line s -> time ego came to rest there
+        self.fresh = {}               # vehicles we only just started to give way to: id -> plans in a row
         self.holds = {}               # yield decisions kept for HOLD seconds: key -> (s_stop, t_until)
         self.prev_acc, self.prev_t = 0.0, None
         self.passed = set()
+        self.stand_off = None         # where the thing stands that we keep a big distance from
+        self.patient = False          # going round a stopped car from standstill: wait for a bigger gap
         self.debug = {}
+        self.cleared = []             # (position, until when): standing vehicles we have checked we can slip past
+        # the rear axle follows the path, so in a turn the front corner swings out: how far, along the path
+        # (+ to the left, that is in a right turn)
+        n = max(1, int(round(NOSE / max(float(np.median(np.diff(path.s))), 1e-3))))
+        k = np.convolve(np.r_[np.zeros(n - 1), getattr(path, "kappa", np.zeros(len(path.s)))], np.ones(n) / n, mode="valid")
+        self.swing = -np.clip(NOSE**2 / 2 * k, -1.0, 1.0)
 
     def plan(self, s_ego, v, t, tracks, light_state, points=None):
         """Acceleration command. tracks: objects with pos, vel, length, width, cls.
@@ -240,22 +289,29 @@ class SpeedPlanner:
         acc = idm(v, max(v0, 0.0))
         if v0 < 4.0 and v > v0 - 0.5:                                 # creeping round a tight turn: hold the speed
             acc = max(acc, 1.5 * (v0 - v)) if v > v0 else min(max(acc, 0.0), 1.5 * (v0 - v))
+        acc = max(acc, -3.0)                    # v0 already allows for the distance: no need to slam the brakes
         cands = [(acc, "cruise")]
+        gaps = []                               # room left to the places we have to stop at
 
         def keep_clear(s_front):
             """Move a standstill position so the car's body does not cover a crosswalk."""
             L = 2 * self.half_len
             for sc in P.crosswalk_s:
                 if sc - 2.0 < s_front + 0.5 and s_front - L - 0.5 < sc + 2.0:
-                    if sc - 2.5 > s_ego + self.half_len - 0.3:          # only if we can still stop before it
+                    if sc - 2.5 > s_ego + self.half_len + easy_stop(v):     # only if we can still stop before it
                         return sc - 2.5
             return s_front
 
-        def stop_at(s_stop, why, hard=False):
+        def stop_at(s_stop, why, hard=False, spare=0.0, most_at_first=B_MAX):
+            """spare: how much of the margin in s_stop may be used up rather than slam the brakes."""
             s_stop = keep_clear(s_stop)
             g = s_stop - s_ego - self.half_len
             a = idm(v, max(v0, 1.0), gap=max(g, 0.05), vlead=0.0, s0=0.5 if hard else 1.0, T=0.6)
-            cands.append((a, why))
+            most = needed(v, g + spare)
+            if v < 2.5 and self.prev_acc > -4.5:        # at walking pace a gentler stop is only 0.3 m longer
+                most = min(most, v * v / (2 * (v * v / (2 * B_MAX) + 0.3)) + 0.3)
+            cands.append((max(a, -min(most, most_at_first)), why))
+            gaps.append(g + spare)
 
         # traffic control
         for st in P.stops:
@@ -287,7 +343,8 @@ class SpeedPlanner:
                     else:
                         if st.control == "yield" and g > 4.0:
                             # approach slowly, ready to stop
-                            cands.append((idm(v, 3.0 + 0.3 * g), "yield approach"))
+                            v_app = min(3.0 + 0.3 * g, math.sqrt(2 * 1.2 * (g - 0.5)))
+                            cands.append((max(idm(v, v_app), -3.0), "yield approach"))
                         else:
                             stop_at(st.s, f"{st.control} sign")
         # lane changes: wait for a gap in the target lane
@@ -308,7 +365,9 @@ class SpeedPlanner:
                 closing = float(np.asarray(tr.vel) @ tang) - v
                 still = float(np.hypot(*tr.vel)) < 0.5
                 clear = self.half_len + tr.length / 2 + (0.5 if still else 1.5)    # slot in ahead of who lets us
-                behind_ok = rel < -clear - max(0.0, closing) * 2.5
+                behind_ok = rel < -clear - max(0.0, closing) * (5.5 if self.patient and s_ego < lo else 2.5)
+                if s_ego > lo + 1.0 and still and rel < -2.0:
+                    continue                                        # it stands and lets us in
                 if s_ego > lo + 0.6 * (hi - lo) and rel < -clear:
                     continue                                        # we are across: the one behind follows us
                 if -30.0 < rel < max(8.0, clear) and not behind_ok:
@@ -337,11 +396,13 @@ class SpeedPlanner:
                         continue
                     gap = (b - s_ego) - (ln.length - float(ln.s[k]))
                     if gap > 0:
-                        cands.append((idm(v, max(v0, 0.1), gap=max(gap - self.half_len - tr.length / 2, 0.05),
-                                          vlead=spd), f"merge {tr.id}"))
+                        cands.append((follow(v, v0, gap - self.half_len - tr.length / 2, spd), f"merge {tr.id}"))
                     break
         # objects
         n_conf = 0
+        fresh, self.fresh = self.fresh, {}
+        i_ego = min(int(np.searchsorted(P.s, s_ego)), len(P.s) - 1)
+        fwd = np.array([math.cos(P.heading[i_ego]), math.sin(P.heading[i_ego])])
         for tr in tracks:
             res = self._object(tr, s_ego, v, light_state)
             if res is None:
@@ -357,7 +418,8 @@ class SpeedPlanner:
                     if keep_clear(rest) < rest:
                         stop_at(rest, f"keep clear {tr.id}")
                 g = s_obj - s_ego - self.half_len - tr.length / 2
-                cands.append((idm(v, max(v0, 0.1), gap=max(g, 0.05), vlead=vlead), f"follow {tr.id}"))
+                cands.append((follow(v, v0, g, vlead), f"follow {tr.id}"))
+                gaps.append(g - 1.0)
             else:
                 n_conf += 1
                 # do not stop inside a junction for a conflict further in: stop at its entry instead
@@ -365,18 +427,35 @@ class SpeedPlanner:
                 for (a, b, _) in P.junctions:
                     if a <= s_obj <= b and s_ego + self.half_len < a:
                         line = next((x.s for x in P.stops if x.entry == a), a)       # behind the line if we still can
-                        s_stop = min(s_stop, line if line > s_ego + self.half_len - 0.3 else a)
+                        s_stop = min(s_stop, line if line > s_ego + self.half_len + easy_stop(v) else a)
                 if tr.cls == "ped" and len(P.crosswalk_s):
                     near = P.crosswalk_s[np.abs(P.crosswalk_s - (s_obj + tr.length / 2 + 2.5)) < 4.0]
                     if len(near) and near[0] - 2.5 > s_ego + self.half_len - 0.5:
                         s_stop = min(s_stop, float(near[0]) - 2.5)      # stop before the whole crosswalk
+                known = self.stand_off is not None and np.hypot(*(np.asarray(tr.pos) - self.stand_off)) < 1.5
+                if s_stop == s_obj and tr.cls != "ped" and float(np.hypot(*tr.vel)) < 0.5 \
+                        and (known or self._may_be_stalled(s_obj, light_state)) \
+                        and s_obj - STAND_OFF > s_ego + self.half_len + v * v / (2 * 2.8) - (1.0 if known else 0.0):
+                    self.stand_off = np.array(tr.pos)
+                    s_stop = s_obj - STAND_OFF              # leave room to steer out round it
                 self.holds[tr.id] = (s_stop, t + HOLD, tr.cls)
-                stop_at(s_stop, f"yield {tr.cls} {tr.id}", hard=True)
-        for key, (s_stop, until, cls) in list(self.holds.items()):
+                moving = tr.cls != "ped" and float(np.hypot(*tr.vel)) > 0.5         # its lane must stay free
+                self.fresh[tr.id] = fresh.get(tr.id, 0) + 1
+                r = np.asarray(tr.pos) - P.at(s_ego)
+                # a prediction about a vehicle beside or behind us, or still far off, or coming towards us in its own
+                # lane, that lasts one look is noise; and hard braking does not help against one all behind us
+                lon, lat = float(r @ fwd), abs(float(fwd[0] * r[1] - fwd[1] * r[0]))
+                towards = float(np.asarray(tr.vel) @ fwd) < -0.8 * float(np.hypot(*tr.vel)) and lon > 12.0 and lat > 2.4
+                doubt = moving and (lon < -self.half_len - 2.0
+                                    or self.fresh[tr.id] < 3 and (lon < 0.0 or float(np.hypot(*r)) > 25.0 or towards))
+                stop_at(s_stop, f"yield {tr.cls} {tr.id}", hard=True, spare=0.2 if moving else 1.0,
+                        most_at_first=2.5 if doubt else B_MAX)
+                self.holds[tr.id] += (0.2 if moving else 1.0, 2.5 if doubt else B_MAX)
+        for key, (s_stop, until, cls, spare, most) in list(self.holds.items()):
             if t > until or s_stop < s_ego + self.half_len - 0.5:
                 del self.holds[key]
             elif not any(w.endswith(f" {key}") and w.startswith("yield") for _, w in cands):
-                stop_at(s_stop, f"hold {cls} {key}", hard=True)
+                stop_at(s_stop, f"hold {cls} {key}", hard=True, spare=spare, most_at_first=most)
         # someone standing at the kerb beside our lane may step out: be slow enough to stop for them
         for tr in tracks:
             if tr.cls == "ped" and np.hypot(*tr.vel) < 0.6:
@@ -397,16 +476,31 @@ class SpeedPlanner:
                 if len(s_q) >= 4 and s_q[3] - s_q[0] < 1.0:
                     stop_at(float(s_q[0]) - 1.5, "obstacle ahead", hard=True)
         acc, why = min(cands, key=lambda c: c[0])
+        # ease off the brake over the last metre, as a chauffeur does, if there is room for it
+        if 0.02 < v < 1.5 and acc < 0:
+            soft = 0.2 + 1.1 * v
+            if acc < -soft and all(g > v * v / (2 * soft) + 0.2 * v + 0.1 for g in gaps):
+                acc = -soft
         # decelerate at once, but release and accelerate at a bounded rate (no brake/throttle flicker)
         dtp = 0.1 if self.prev_t is None else max(1e-3, t - self.prev_t)
         if v < 0.3:
             self.prev_acc = max(self.prev_acc, -0.5)        # at rest, letting go of the brake is not felt
         if acc > self.prev_acc:
-            acc = min(acc, self.prev_acc + JERK_UP * dtp)
+            acc = min(acc, self.prev_acc + (JERK_UP if self.prev_acc > -3.0 else 4 * JERK_UP) * dtp)      # false alarm: let go
         self.prev_acc, self.prev_t = float(np.clip(acc, -B_MAX, A_MAX)), t
         dbg.update(reason=why, v0=v0)
         self.debug = dbg
         return float(np.clip(acc, -B_MAX, A_MAX)), why
+
+    def _may_be_stalled(self, s_obj, light_state):
+        """Something is standing in our lane, and it is not waiting for a light or a sign; and there is a lane to
+        go round it in."""
+        P = self.path
+        ln = P.map.lanes[int(P.lane[min(int(np.searchsorted(P.s, s_obj)), len(P.lane) - 1)])]
+        if ln.kind != "lane" or (ln.left < 0 and ln.right < 0):
+            return False
+        st = next((x for x in P.stops if x.s > s_obj), None)
+        return st is None or st.s - s_obj > 60.0 or (st.control == "signal" and light_state(st.lane) == "G")
 
     def _arrival(self, d, v, vmax):
         """Time for the ego to cover d metres from speed v accelerating at A_MAX up to vmax."""
@@ -479,16 +573,47 @@ class SpeedPlanner:
         found = [f for f in found if f is not None]
         return min(found, key=lambda f: f[1]) if found else None
 
+    def _standing(self, tr, s_ego):
+        """A vehicle that stands: does any point of its outline reach into the strip our car sweeps?"""
+        P = self.path
+        if any(np.hypot(*(np.asarray(tr.pos) - p)) < 0.6 and (self.prev_t or 0.0) < until for p, until in self.cleared):
+            return ("narrow", s_ego + self.half_len + tr.length / 2, 0.0)       # rehearsed: we get past it
+        c, s = math.cos(tr.heading), math.sin(tr.heading)
+        x = np.linspace(-0.5, 0.5, 7) * tr.length
+        y = np.linspace(-0.5, 0.5, 3) * tr.width
+        X, Y = (g.ravel() for g in np.meshgrid(x, y))
+        q = np.asarray(tr.pos) + np.c_[c * X - s * Y, s * X + c * Y]
+        _, idx = P.tree.query(q)
+        h, d = P.heading[idx], q - P.pts[idx]
+        side = -np.sin(h) * d[:, 0] + np.cos(h) * d[:, 1]
+        lon = np.cos(h) * d[:, 0] + np.sin(h) * d[:, 1]
+        ends = (idx == 0) | (idx == len(P.s) - 1)
+        at = P.s[idx] + np.where(ends, lon, 0.0)
+        lat = np.abs(side) - np.where(side * self.swing[idx] > 0, np.abs(self.swing[idx]), 0.0)
+        ahead = (at > s_ego - 1.0) & (at < s_ego + 70)
+        near = ahead & (lat < HALF_W + 0.35)
+        if not near.any() or at[len(at) // 2] < s_ego:            # (the middle one is its centre: it is beside or behind us)
+            return None
+        hit = near & (lat < HALF_W + 0.1)
+        if hit.any():
+            return ("stop", float(at[hit].min()) - 1.5, 0.0)
+        return ("narrow", float(at[near].min()) + tr.length / 2, 0.0)
+
     def _conflict(self, tr, fut, ts, s_ego, v):
         P = self.path
         vel = np.asarray(tr.vel)
         spd = float(np.hypot(*vel))
-        close = HALF_W + tr.width / 2 + 0.1                       # it fits, if we go slowly
-        w = HALF_W + tr.width / 2 + (0.6 if tr.cls == "ped" else 0.35)
         d, idx = P.tree.query(fut)
         h = P.heading[idx]
+        if tr.cls != "ped" and spd <= 1.0:
+            return self._standing(tr, s_ego)
+        half = tr.width / 2
+        w = HALF_W + half + (0.6 if tr.cls == "ped" else 0.35)
         dx, dy = fut[:, 0] - P.pts[idx, 0], fut[:, 1] - P.pts[idx, 1]
-        lat = np.abs(-np.sin(h) * dx + np.cos(h) * dy)
+        side = -np.sin(h) * dx + np.cos(h) * dy
+        lat = np.abs(side)
+        if tr.cls != "ped":                                       # less room on the side our nose swings out to
+            lat = lat - np.where(side * self.swing[idx] > 0, np.minimum(np.abs(self.swing[idx]), lat), 0.0)
         # along-path position, extended past the ends of the path (an object behind the path start
         # projects onto its first point but is behind us)
         lon = np.cos(h) * dx + np.sin(h) * dy
@@ -506,13 +631,19 @@ class SpeedPlanner:
         along = float(vel @ tang)
         if inside[0] and spd > 1.0 and along > 0.7 * spd:
             return ("lead", float(s_hit[0]), along)
-        if tr.cls != "ped" and spd <= 1.0 and inside.any() and lat[0] > close:
-            return ("narrow", float(s_hit[0]), 0.0)
         if inside[0] and spd <= 1.0:
             return ("stop", float(s_hit[0]) - tr.length / 2 - 1.5, 0.0)
         # crossing or oncoming: compare times. A track needs a few looks before its speed means anything
-        if getattr(tr, "hits", 99) < 4 and not inside[0]:
+        hits = getattr(tr, "hits", 99)
+        if hits < 4 and not inside[0]:
             return None
+        if tr.cls == "ped" and spd > 5.0 and hits < 10 and not inside[0]:
+            return None                         # nobody walks that fast: two people taken for one, for a moment
+        if (tr.cls == "ped" or hits < 10) and not inside[0]:
+            i = min(int(np.searchsorted(P.s, s_ego)), len(P.s) - 1)
+            r = np.asarray(tr.pos) - P.at(s_ego)
+            if math.cos(P.heading[i]) * r[0] + math.sin(P.heading[i]) * r[1] < -self.half_len - 2.0:
+                return None                     # behind us already: braking for a glimpse back there helps nobody
         vmax = float(np.max(P.v_curve[(P.s >= s_ego) & (P.s < s_ego + 30)], initial=5.0))
         for k in np.flatnonzero(inside):
             t_obj = ts[k] if len(fut) > 1 else 0.0

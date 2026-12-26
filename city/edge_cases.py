@@ -216,6 +216,37 @@ def stalled_vehicle(k):
     return dict(r, avoidable=True, started=True)
 
 
+def go_round(k):
+    """A car has broken down on a street with several lanes, others keep streaming past: do not touch anyone, and
+    do not wait for ever either."""
+    rm = _map()
+    st = [l for l in _streets(40) if l.left >= 0 and l.length > 85.0][:10]
+    ln = st[int(_pick(k, 0, len(st), 1))]
+    w = StagedWorld(rm, seed=k)
+    seq = _onward(rm, ln.id)
+    pts, _, _ = path_ahead(rm, seq, 0.0, 400.0)
+    size, turned = [(CAR, 0.0), (TRUCK, 0.0), (CAR, 0.3), (CAR, 0.0)][k % 4]
+    a = Actor(900, "car", size, pts, _pick(k, 55.0, 0.6 * ln.length, 3), heading=turned)
+    w.staged.append(a)
+    left = path_ahead(rm, _onward(rm, ln.left), 0.0, 400.0)[0]
+    v = _pick(k, 6.0, 10.0, 5)
+
+    def join(b, w, dt):                                     # comes into the picture once it is on the street
+        if b.wait > 0:
+            b.wait -= dt
+            if b.wait <= 0:
+                b.v, b.s = v, 0.0
+    for i in range(int(_pick(k, 0, 5, 6))):
+        b = Actor(910 + i, "car", CAR, left, -500.0 - 20 * i, script=join)
+        b.wait = 0.05 + (i + 1) * _pick(k, 2.0, 5.0, 10 + i)
+        w.staged.append(b)
+    past = lambda w: _gap(w, a) < -a.size[0] - w.ego.p.length
+    r = _run(w, seq, V, t_end=90.0, until=past)
+    done = bool(past(w))
+    return dict(r, contact=r["contact"] or not done, what=r["what"] or (None if done else "never got past"),
+                avoidable=True, started=True, time=round(w.t, 1))
+
+
 def lead_brakes_hard(k):
     rm, w, seq, pts = _street_world(k)
     head, b, info = _pick(k, 5, 24), _pick(k, 5.0, 7.5, 2), {}
@@ -329,7 +360,7 @@ def red_light_runner(k):
 
 
 CASES = dict(jaywalker=walk_out, child_runs_out=child_runs_out, hidden_by_van=hidden_by_van,
-             freezes_in_lane=freezes_in_lane, group_crossing=group_crossing, stalled_vehicle=stalled_vehicle,
+             freezes_in_lane=freezes_in_lane, group_crossing=group_crossing, stalled_vehicle=stalled_vehicle, go_round=go_round,
              lead_brakes_hard=lead_brakes_hard, cut_in=cut_in, slow_cyclist=slow_cyclist,
              red_light_runner=red_light_runner)
 

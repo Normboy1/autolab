@@ -145,7 +145,11 @@ class CivicDBW(Vehicle):
             a = float(np.clip(accel_cmd, -r.decel_max, r.accel_max))
             if v > r.v_cap:
                 a = min(a, -0.5)
-            jm = r.jerk_max if a > -4.0 else 40.0
+            jm = 40.0 if a <= -5.0 else 5.0 if a <= -3.0 else r.jerk_max       # emergency, firm, comfort
+            if -3.0 < a < self.a_req and -1.0 < self.a_req < 0.3:
+                jm = 2.5                                        # changing from throttle to brake: they overlap
+            if a > self.a_req:
+                jm = 12.0 if self.a_req < -3.0 else r.jerk_max
             self.a_req += float(np.clip(a - self.a_req, -jm * dt, jm * dt))
         else:
             # hold steering, brake to a stop
@@ -163,8 +167,8 @@ class CivicDBW(Vehicle):
         else:
             thr = 0.0
             brk = max(0.0, -need + creep)
-        if self.a_req <= -0.05 and v < 0.05:
-            brk = max(brk, 2.0)                      # hold the car at a stop
+        if self.a_req <= -0.05 and v < 0.012:
+            brk = max(brk, 2.0)                      # hold the car once it has stopped, not before: no jolt
         return float(np.clip(thr, 0, 1)), float(np.clip(brk, 0, r.brake_max))
 
     def step(self, steer_cmd, accel_cmd, dt=0.05, substeps=None):
@@ -192,7 +196,7 @@ class CivicDBW(Vehicle):
                 rate = float(np.clip(rate, -self.p.steer_rate_max / 2, self.p.steer_rate_max / 2))
             v0 = self.x[3]
             self.x = rk4(self.p, self.x, (rate, a), fw)
-            if self.x[3] < 0.0:
+            if self.x[3] < 0.0 or (v <= 0.01 and self.a_req <= -0.05):     # held by the brake: really stand still
                 self.x[3] = 0.0
                 self.x[5] = self.x[6] = 0.0
             self.a_meas = (self.x[3] - v0) / fw

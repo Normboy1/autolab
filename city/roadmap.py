@@ -303,6 +303,10 @@ class RoadMap:
             if deg[j] == 2 and len(lay) > 1:
                 trim[j] = 12.0
 
+        for i, e in enumerate(edges):
+            for f in edges[i + 1:]:
+                self._spread_fork(e, f, trim, jid)
+
         # --- directed edges and their lanes
         self.lanes: list[Lane] = []
         dedges = []         # (lane ids left->right, from junction, to junction, rank, undirected idx)
@@ -519,6 +523,40 @@ class RoadMap:
         m = cls(osm.fetch(area), bbox=osm.AREAS.get(area), seed=seed)
         m.area = area
         return m
+
+    @staticmethod
+    def _spread_fork(e, f, trim, jid):
+        """The two one-way halves of a divided road meet at a sharp angle where the divider ends. Offsetting lanes from
+        such centrelines puts oncoming lanes on top of each other: there, move each half over to its own right."""
+        if e["bwd"] or f["bwd"]:
+            return
+        if e["v"] == f["u"]:
+            out, inn, n = f, e, e["v"]
+        elif f["v"] == e["u"]:
+            out, inn, n = e, f, f["v"]
+        else:
+            return
+        fine = []
+        for g in (inn, out):
+            s = np.r_[0.0, np.cumsum(np.hypot(*np.diff(g["pts"], axis=0).T))]
+            q = np.linspace(0.0, s[-1], max(2, int(s[-1] / 2.0) + 1))
+            fine.append(np.c_[np.interp(q, s, g["pts"][:, 0]), np.interp(q, s, g["pts"][:, 1])])
+        a, b = fine[0][::-1], fine[1]                       # both away from the junction
+        k = min(len(a), len(b), 6) - 1
+        ha, hb = (math.atan2(*(p[k] - p[0])[::-1]) for p in (a, b))
+        need = (inn["fwd"] + out["fwd"]) * LANE_W / 2
+        turn = (hb - ha + math.pi) % (2 * math.pi) - math.pi        # traffic keeps right: "out" lies left of "inn" seen
+        apart = np.sin(turn) * trim[jid[n]]                         # from the junction, i.e. it turns off clockwise
+        if abs(turn) > math.radians(35) or abs(apart) > need - 1.0:
+            return
+        for g, p, other, rev in ((inn, a, b, True), (out, b, a, False)):
+            d = cKDTree(other).query(p)[0]
+            move = np.maximum(need - d, 0.0) / 2
+            t = np.gradient(p, axis=0)
+            t /= np.maximum(np.hypot(*t.T), 1e-6)[:, None]
+            t = -t if rev else t                                    # direction of travel
+            q = p + move[:, None] * np.c_[t[:, 1], -t[:, 0]]        # to its right
+            g["pts"] = q[::-1] if rev else q
 
     def _open_passages(self, poly, passages):
         """Split a footprint where a mapped passage carries one of our lanes through it: the storeys above

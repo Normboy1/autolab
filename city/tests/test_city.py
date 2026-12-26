@@ -221,3 +221,124 @@ def test_traffic_slows_for_corners_but_not_for_straight_junctions():
     straight = Lane(1, _turn_curve(np.zeros(2), 0.0, np.array([12.0, 0.0]), 0.0), 11.0, "connector")
     assert 3.0 < corner.turn_speed < 6.0
     assert straight.turn_speed > 100.0
+
+
+def test_brakes_as_hard_as_needed_and_no_harder():
+    from city.planner import needed
+    assert needed(4.0, 4.0) < 5.0                 # 2 m/s^2 would do, plus reaction time and some to spare
+    assert needed(11.2, 9.0) > 8.0                # a real emergency still gets everything
+
+
+def test_two_lane_changes_exactly_where_asked():
+    """Round a stopped car and back in: out of the lane by 20 m, beside it until 50 m, back by 70 m."""
+    from types import SimpleNamespace
+    from city.planner import RefPath
+    from city.roadmap import Lane
+    x = np.arange(0.0, 121.0, 1.0)
+    lanes = [Lane(0, np.c_[x, 0 * x], 11.0, "lane", edge=0), Lane(1, np.c_[x, 0 * x + 3.3], 11.0, "lane", edge=0)]
+    p = RefPath(SimpleNamespace(lanes=lanes, crosswalks=[]), [0, 1, 0], spans=[(8.0, 12.0), (50.0, 20.0)])
+    y = np.interp([4.0, 25.0, 45.0, 85.0], p.pts[:, 0], p.pts[:, 1])
+    assert np.allclose(y, [0.0, 3.3, 3.3, 0.0], atol=0.15)
+    assert [c[2] for c in p.changes] == [1, 0]
+
+
+def test_corner_of_a_car_standing_at_an_angle_counts():
+    from city.perception import Track
+    def why(heading):
+        tr = Track(1, np.array([20.0, -2.1, 0.0, 0.0]), np.eye(4), "car", 4.6, 1.85, 1.5, heading, hits=10)
+        kind = _planner()._object(tr, 10.0, 3.0)
+        return kind and kind[0]
+    assert why(0.0) == "narrow"                   # parallel: 0.3 m to spare, so go past slowly
+    assert why(-0.19) == "stop"                   # 11 degrees across: its corner is in our way
+
+
+def test_does_not_brake_for_a_pedestrian_behind():
+    from city.perception import Track
+    def plan(x):
+        tr = Track(1, np.array([x, -3.0, 2.5, 2.0]), np.eye(4), "ped", 0.5, 0.5, 1.7, 0.0, hits=20)
+        return _planner().plan(50.0, 3.0, 0.0, [tr], lambda i: "G")[1]
+    assert not plan(42.0).startswith("yield")
+    assert plan(54.0).startswith("yield")
+
+
+def test_nose_swinging_out_in_a_turn_counts():
+    """Left turn of 7 m radius, a car standing beside the path: too close on the outside, fine on a straight."""
+    from types import SimpleNamespace
+    from city.perception import Track
+    from city.planner import RefPath, SpeedPlanner
+    from city.roadmap import Lane
+
+    def kind(radius, gap):
+        a = np.linspace(0.0, 14.0 / radius, 60)
+        turn = np.c_[radius * np.sin(a), radius * (1 - np.cos(a))]
+        lane = Lane(0, np.vstack([np.c_[np.linspace(-20, -0.5, 40), np.zeros(40)], turn]), 8.0, "lane", edge=0)
+        p = RefPath(SimpleNamespace(lanes=[lane], crosswalks=[]), [0])
+        i = int(np.searchsorted(p.s, 27.0))
+        h = p.heading[i]
+        pos = p.pts[i] + gap * np.array([math.sin(h), -math.cos(h)])       # to the right: outside of the turn
+        tr = Track(1, np.r_[pos, 0.0, 0.0], np.eye(4), "car", 4.6, 1.85, 1.5, h, hits=20)
+        r = SpeedPlanner(p)._object(tr, 18.0, 2.0)
+        return r and r[0]
+    assert kind(1000.0, 2.1) == "narrow"
+    assert kind(7.0, 2.1) == "stop"
+    assert kind(7.0, 3.3) != "stop"
+
+
+def test_shifted_path_moves_over_and_comes_back():
+    from types import SimpleNamespace
+    from city.planner import RefPath
+    from city.roadmap import Lane
+    x = np.arange(0.0, 81.0, 1.0)
+    p = RefPath(SimpleNamespace(lanes=[Lane(0, np.c_[x, 0 * x], 11.0, "lane", edge=0)], crosswalks=[]), [0])
+    q = p.shifted(10.0, 30.0, 0.8)
+    assert np.allclose(np.interp([5.0, 20.0, 60.0], q.pts[:, 0], q.pts[:, 1]), [0.0, 0.8, 0.0], atol=0.02)
+    assert np.interp(20.0, q.s, q.v_curve) <= 2.0 < np.interp(60.0, q.s, q.v_curve)
+    assert np.abs(p.pts[:, 1]).max() < 1e-6                 # the original is left alone
+
+
+def test_rehearsal_finds_what_the_body_would_touch():
+    from types import SimpleNamespace as NS
+    from city.civic import CIVIC_EK as p
+    from city.driver import rehearse
+    from city.planner import RefPath
+    from city.roadmap import Lane
+    x = np.arange(0.0, 61.0, 1.0)
+    path = RefPath(NS(lanes=[Lane(0, np.c_[x, 0 * x], 11.0, "lane", edge=0)], crosswalks=[]), [0])
+    ego = NS(heading=0.0, x=np.zeros(7), rear_axle=lambda: np.array([10.0 - p.b, 0.0]))
+    car = lambda y, h: NS(pos=np.array([18.0, y]), heading=h, length=4.6, width=1.85)
+    assert rehearse(ego, p, path, [car(2.2, 0.0)])
+    assert not rehearse(ego, p, path, [car(1.9, 0.0)])
+    assert not rehearse(ego, p, path, [car(2.2, 0.3)])      # same place, but standing at an angle
+
+
+def test_one_look_predictions_about_far_traffic_do_not_slam_the_brakes(monkeypatch):
+    from types import SimpleNamespace as NS
+    from city.planner import RefPath, SpeedPlanner
+    from city.roadmap import Lane
+    x = np.arange(0.0, 201.0, 1.0)
+    path = RefPath(NS(lanes=[Lane(0, np.c_[x, 0 * x], 11.0, "lane", edge=0)], crosswalks=[]), [0])
+
+    def brake(at, looks):
+        p = SpeedPlanner(path)
+        monkeypatch.setattr(p, "_object", lambda *a: ("stop", 55.0, 0.0))
+        tr = NS(id=7, cls="car", pos=np.array(at), vel=np.array([-6.0, 0.0]), length=4.6, width=1.85, heading=math.pi,
+                hits=20)
+        return [p.plan(47.0, 8.0, 0.1 * k, [tr], lambda i: "G")[0] for k in range(looks)]
+    far = brake((80.0, 3.0), 3)
+    assert far[0] == far[1] == -2.5 and far[2] < -6.0       # still there at the third look: brake for real
+    assert brake((56.0, 0.0), 1)[0] < -6.0                  # close and in our way: at once
+    assert brake((38.0, 3.0), 3)[2] == -2.5                 # all of it behind us
+
+
+def test_halves_of_a_divided_road_do_not_overlap_where_they_meet():
+    from scipy.spatial import cKDTree
+    from city.roadmap import RoadMap
+    t = np.radians(18.0)
+    lim = 60.0
+    e = dict(u="b", v="n", pts=np.array([[lim, 0.0], [0.0, 0.0]]), fwd=3, bwd=0)                    # comes in, westbound
+    f = dict(u="n", v="a", pts=np.array([[0.0, 0.0], [lim * np.cos(t), -lim * np.sin(t)]]), fwd=2, bwd=0)   # goes out
+    RoadMap._spread_fork(e, f, {0: 7.5}, {"n": 0})
+    g = [np.c_[np.interp(np.linspace(0, 1, 200), np.linspace(0, 1, len(q)), q[:, 0]),
+               np.interp(np.linspace(0, 1, 200), np.linspace(0, 1, len(q)), q[:, 1])] for q in (e["pts"], f["pts"])]
+    assert cKDTree(g[0]).query(g[1])[0].min() > 5 * 3.3 / 2 - 0.8
+    assert e["pts"][:, 1].max() > 0.0 and f["pts"][:, 1].min() < 0.0
