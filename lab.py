@@ -39,6 +39,7 @@ SUITES = {  # name: (folder, test path); slowest first, so they start first
     "motorsport": (".", "motorsport/tests"),
     "aerostudio": (".", "aerostudio/tests"),
     "city": (".", "city/tests"),
+    "inference": (".", "inference/tests"),      # the engine tests need the optional torch
 }
 
 
