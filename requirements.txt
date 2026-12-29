@@ -9,4 +9,4 @@ pymavlink
 commonroad-vehicle-models
 pybind11
 pytest
-# Optional, for training and extra tests: torch onnxruntime stable-baselines3. For real F1 laps: fastf1
+# Optional, for training and extra tests: torch onnxruntime stable-baselines3 mujoco. For real F1 laps: fastf1

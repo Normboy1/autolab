@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Drive the T800</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.min.js","three/addons/":"./three/jsm/"}}</script></head><body>
+<canvas id="world" aria-label="The robot. Click the floor to send it there."></canvas>
+<section id="speed"><h1>T800</h1><table><thead><tr><th></th><th>Asked</th><th>Doing</th></tr></thead><tbody id="rows"></tbody></table>
+<dl><dt>On its feet</dt><dd id="up"></dd><dt>Longest</dt><dd id="best"></dd><dt>Falls</dt><dd id="falls"></dd></dl></section>
+<section id="wrong" role="status"></section>
+<p id="note" role="status">Loading the robot</p>
+<div id="pad" aria-label="Drive"><button data-k="q" aria-label="Step left">⇤</button><button data-k="w" aria-label="Forward">↑</button><button data-k="e" aria-label="Step right">⇥</button><button data-k="a" aria-label="Turn left">↺</button><button data-k="s" aria-label="Backward">↓</button><button data-k="d" aria-label="Turn right">↻</button></div>
+<nav><span class="set" id="trouble"></span><span id="keys"><kbd>W</kbd><kbd>S</kbd> walk <kbd>A</kbd><kbd>D</kbd> turn <kbd>Q</kbd><kbd>E</kbd> sidestep <kbd>Shift</kbd> faster</span><button id="restart">Start again</button></nav>
+<script type="module" src="./app.js"></script></body></html>
