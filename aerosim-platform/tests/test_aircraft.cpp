@@ -4,6 +4,7 @@
 #include <Eigen/Geometry>
 #include <array>
 #include <cmath>
+#include <numbers>
 
 #include "asp/aircraft.hpp"
 #include "asp/orbit.hpp"
@@ -77,11 +78,11 @@ TEST(Aircraft, StateIsConsistent) {
     EXPECT_NEAR(g.alt, s.alt, 0.01);
     const auto turn = [](double angle, const Vec3& axis) { return Eigen::AngleAxisd(angle, axis); };
     const double sidereal = s.lon + earth::kOmega * s.t;
-    const Eigen::Quaterniond ned = turn(sidereal, Vec3::UnitZ()) * turn(-s.lat - EIGEN_PI / 2, Vec3::UnitY());
+    const Eigen::Quaterniond ned = turn(sidereal, Vec3::UnitZ()) * turn(-s.lat - std::numbers::pi / 2, Vec3::UnitY());
     const Eigen::Quaterniond body = ned * turn(s.yaw, Vec3::UnitZ()) * turn(s.pitch, Vec3::UnitY()) * turn(s.roll, Vec3::UnitX());
     EXPECT_LT(body.angularDistance(Eigen::Quaterniond(s.qw, s.qx, s.qy, s.qz)), 1e-6);
     EXPECT_GE(s.qw, 0.0);
-    EXPECT_NEAR(std::remainder(s.yaw - heading * EIGEN_PI / 180, 2 * EIGEN_PI), 0.0, 0.5);  // it is banking, so it has turned a little
+    EXPECT_NEAR(std::remainder(s.yaw - heading * std::numbers::pi / 180, 2 * std::numbers::pi), 0.0, 0.5);  // it is banking, so it has turned a little
     (body.w() < 0 ? turned : unturned) = true;
   }
   EXPECT_TRUE(turned);
