@@ -21,6 +21,7 @@ experiment catalog with its inputs, versions and results, and scored against pub
 | OpenFOAM polyMesh writer (structured 2D C-grids, incl. NASA TMR PLOT3D grids) | **validated** through V-N12 (TMR grids) |
 | Own C-grid generator (`mesh.cgrid2d`) | **passes** V-MESH-1/2 at 449×129 (α = 10°: within 0.5 % CL and 3.2 % CD of the TMR grid). Still experimental: tested on one airfoil and one size only |
 | 2D RANS via OpenFOAM (`simpleFoam`, Spalart–Allmaras), NACA 0012, Re 6e6 | **validated** (V-N12-1..4): CL(10°) −0.8 %, CD(10°) −3.7 %, CD(0°) +3.5 % vs NASA TMR; lift slope +0.9 % vs McCroskey; RMS ΔCp 0.019 vs Gregory & O'Reilly. Caveats: level-5 grid (449×129) only, no grid-convergence study yet; at α = 0° CL still swings by ±0.01 (mean −0.002) |
+| Neural-network copy of the panel method (`surrogate`), NACA 4-digit | **passes** V-SUR-1: on 99 sections it never saw, worst CL error 0.0022, RMS ΔCp 0.0022, 37× faster. It copies the panel method's limits too: no drag, no stall, and CL 0.05 to 0.12 above RANS at α = 5° and 10° on the 0012 |
 | k-ω SST case setup | experimental (no validation case yet) |
 | VLM, beam FEM, static FSI, flight export | M2 |
 | 3D CFD, TET10 FEM, ONERA M6 | M3 |
@@ -34,6 +35,7 @@ experiment catalog with its inputs, versions and results, and scored against pub
 .venv/bin/python -m aerostudio validate m1            # all M1 checks; CFD needs OpenFOAM (native or Docker)
 .venv/bin/python -m aerostudio validate m1 --skip-cfd
 .venv/bin/python -m aerostudio runs                   # the experiment catalog
+.venv/bin/python -m aerostudio.surrogate predict 2412 4   # lift from the network; also: train, bench, compare, serve
 .venv/bin/python -m pytest -q aerostudio/tests
 ```
 
