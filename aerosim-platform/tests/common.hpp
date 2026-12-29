@@ -3,6 +3,7 @@
 
 #include <filesystem>
 #include <memory>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -34,11 +35,12 @@ inline asp::AircraftSpec cessna() {
   return a;
 }
 
+// Its name is new each time: ctest runs the same test in several processes at once.
 class TempFile {
  public:
   TempFile() {
     const auto* t = ::testing::UnitTest::GetInstance()->current_test_info();
-    path_ = (std::filesystem::temp_directory_path() / (std::string("asp_") + t->test_suite_name() + "_" + t->name() + ".asp")).string();
+    path_ = (std::filesystem::temp_directory_path() / (std::string("asp_") + t->test_suite_name() + "_" + t->name() + "_" + std::to_string(std::random_device{}()) + ".asp")).string();
   }
   ~TempFile() {
     std::error_code ec;

@@ -177,7 +177,7 @@ TEST(Aircraft, StopsAtTheGround) {
 
 TEST(Aircraft, LeavesNoFilesBehind) {
   namespace fs = std::filesystem;
-  const fs::path before = fs::current_path(), empty = fs::temp_directory_path() / "asp_no_files";
+  const fs::path before = fs::current_path(), empty = fs::temp_directory_path() / ("asp_no_files_" + std::to_string(std::random_device{}()));
   fs::remove_all(empty);
   fs::create_directory(empty);
   fs::current_path(empty);
