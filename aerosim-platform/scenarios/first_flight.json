@@ -1,0 +1,10 @@
+{
+  "name": "first_flight", "duration_s": 120, "record_hz": 20,
+  "vehicles": [
+    {"type": "aircraft", "name": "cessna", "model": "c172p", "lat_deg": 39.998, "lon_deg": -82.892, "alt_m": 1500, "airspeed_mps": 55, "heading_deg": 90,
+     "inputs": [{"t": 10, "elevator": -0.2}, {"t": 11, "elevator": 0.2}, {"t": 12, "elevator": 0}]},
+    {"type": "aircraft", "name": "cessna-gusts", "model": "c172x", "lat_deg": 40.1, "lon_deg": -82.892, "alt_m": 1500, "airspeed_mps": 55, "heading_deg": 90,
+     "wind_mps": [5, 0, 0], "turbulence": 3, "seed": 7},
+    {"type": "spacecraft", "name": "station", "a_km": 6798.0, "e": 0.0005, "i_deg": 51.64, "raan_deg": 270, "nu_deg": 40}
+  ]
+}

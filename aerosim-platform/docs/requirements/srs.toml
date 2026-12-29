@@ -1,0 +1,124 @@
+# Software requirements. The readable document (SRS.md) and the trace table are generated from this file: tools/trace.py.
+# milestone: when it is due. method: test (automated), analysis, inspection or demo.
+# A requirement of a finished milestone with no passing test fails the build.
+current_milestone = 1
+
+[groups]
+SIM = "Simulation engine"
+AIR = "Aircraft model"
+ORB = "Spacecraft model"
+LOG = "Recording and replay"
+CFG = "Scenarios"
+FSW = "Flight software"
+HIL = "Laboratory test bench"
+GUI = "Engineering display"
+VER = "Verification"
+
+[req.SIM-001]
+milestone = 1
+text = "The engine shall advance every vehicle with a fixed step, set per vehicle from 1 to 2000 Hz."
+[req.SIM-002]
+milestone = 1
+text = "Simulation time shall be derived from an integer step count, so that rounding error does not accumulate."
+[req.SIM-003]
+milestone = 1
+text = "Two runs of one scenario on the same build shall give bit-identical recordings."
+[req.SIM-004]
+milestone = 1
+text = "The recording shall be bit-identical for any number of worker threads from 1 to 64."
+[req.SIM-005]
+milestone = 1
+text = "If a vehicle's state becomes non-finite or its model reports an error, the engine shall freeze that vehicle, mark it FAULT, and continue the others."
+[req.SIM-006]
+milestone = 1
+text = "An exception in a worker thread shall reach the caller, and shall not end the process or block other work."
+
+[req.AIR-001]
+milestone = 1
+text = "The aircraft shall be simulated in six degrees of freedom by JSBSim, from its published aircraft files."
+[req.AIR-002]
+milestone = 1
+text = "At the start, the aircraft shall be trimmed: over the next 10 s without control input, altitude shall stay within 5 m and true airspeed within 0.5 m/s."
+[req.AIR-003]
+milestone = 1
+text = "Temperature, pressure and density shall agree with the 1976 US Standard Atmosphere within 0.2 % from 0 to 20 km."
+[req.AIR-004]
+milestone = 1
+text = "Steady wind and seeded turbulence shall be configurable, and the same seed shall give the same turbulence."
+[req.AIR-005]
+milestone = 1
+text = "Halving the step shall reduce the integration error: the difference between 120 and 240 Hz shall be smaller than between 60 and 120 Hz."
+[req.AIR-006]
+milestone = 1
+text = "When the aircraft comes within 2 m of the ground, that vehicle shall stop and be marked ENDED. Landing is not simulated yet."
+
+[req.ORB-001]
+milestone = 1
+text = "Without J2, the propagated orbit shall match the analytic two-body solution within 1 m after 10 orbits (400 km, 1 s step)."
+[req.ORB-002]
+milestone = 1
+text = "With J2, the drift of the ascending node shall match first-order theory within 1 %."
+[req.ORB-003]
+milestone = 1
+text = "Orbital energy, including J2, shall be conserved within 1e-9 relative over 10 orbits (400 km, 1 s step)."
+[req.ORB-004]
+milestone = 1
+text = "The J2 orbit shall agree with JSBSim's own orbital integration within 100 m over 1500 s."
+[req.ORB-005]
+milestone = 1
+text = "Geodetic latitude, longitude and height on WGS 84 shall convert to Earth-fixed coordinates and back within 1 mm, up to 2000 km."
+
+[req.LOG-001]
+milestone = 1
+text = "Every run shall be recordable in the binary format of the interface control document, with the scenario inside it."
+[req.LOG-002]
+milestone = 1
+text = "The reader shall detect any damaged record and any recording that was cut short."
+[req.LOG-003]
+milestone = 1
+text = "The replay command shall run the recorded scenario again, compare every record bit for bit, and name the first difference."
+[req.LOG-004]
+milestone = 1
+text = "Recordings shall export to CSV with names and units."
+
+[req.CFG-001]
+milestone = 1
+text = "Scenarios shall be JSON. Unknown keys, wrong types and out-of-range values shall be rejected with a message that names the key."
+
+[req.VER-001]
+milestone = 1
+text = "Each finished requirement shall be traced to at least one passing automated test, checked by the build."
+[req.VER-002]
+milestone = 1
+text = "Speed against real time and against the number of threads shall be measurable with one command."
+
+[req.FSW-001]
+milestone = 2
+text = "The flight computer shall run modules at fixed rates and priorities behind one operating-system interface."
+[req.FSW-002]
+milestone = 2
+text = "The flight computer shall see the vehicle only through the sensor interface."
+[req.FSW-003]
+milestone = 2
+text = "It shall monitor deadlines, sensor validity and task health, and report each fault with a time and a code."
+[req.FSW-004]
+milestone = 2
+text = "It shall keep the aircraft controlled after any single injected sensor fault."
+[req.FSW-005]
+milestone = 2
+text = "Latency, jitter and loss shall be injectable on every link between simulation and flight computer."
+[req.GUI-001]
+milestone = 3
+text = "A Qt 6 application shall show attitude, altitude, velocity, health and live graphs."
+[req.GUI-002]
+milestone = 3
+text = "It shall show aircraft and spacecraft in 3D with selectable cameras, live and from a recording."
+[req.HIL-001]
+milestone = 4
+text = "The same flight software source shall run on FreeRTOS on an ARM Cortex-M target, first emulated in QEMU."
+[req.HIL-002]
+milestone = 4
+text = "The simulation shall run in lockstep and in real time with a target over a serial or UDP link."
+[req.VER-003]
+milestone = 5
+text = "Processor time and memory shall be profiled for each subsystem, and slowdowns over 20 % shall fail the regression check."

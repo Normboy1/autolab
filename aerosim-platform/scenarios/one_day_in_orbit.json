@@ -1,0 +1,9 @@
+{
+  "name": "one_day_in_orbit", "duration_s": 86400, "record_hz": 1,
+  "vehicles": [
+    {"type": "spacecraft", "name": "station", "rate_hz": 1, "a_km": 6798.0, "e": 0.0005, "i_deg": 51.64},
+    {"type": "spacecraft", "name": "sun-synchronous", "rate_hz": 1, "a_km": 7078.0, "e": 0.001, "i_deg": 98.19},
+    {"type": "spacecraft", "name": "geostationary", "rate_hz": 1, "a_km": 42164.17, "e": 0.0, "i_deg": 0.0},
+    {"type": "spacecraft", "name": "molniya", "rate_hz": 1, "a_km": 26600.0, "e": 0.74, "i_deg": 63.4, "argp_deg": 270}
+  ]
+}

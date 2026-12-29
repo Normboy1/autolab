@@ -1,0 +1,36 @@
+name: aerosim-platform
+on:
+  push:
+    branches: [main]
+    paths: [aerosim-platform/**, .github/workflows/aerosim-platform.yml]
+  pull_request:
+    paths: [aerosim-platform/**, .github/workflows/aerosim-platform.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: aerosim-platform-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run: { working-directory: aerosim-platform, shell: bash }
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-gcc, os: ubuntu-24.04, flags: -DASP_WERROR=ON }
+          - { name: linux-clang, os: ubuntu-24.04, flags: -DASP_WERROR=ON -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ }
+          - { name: macos, os: macos-15, flags: -DASP_WERROR=ON }
+          - { name: windows, os: windows-2022, flags: "" }
+          - { name: races, os: ubuntu-24.04, flags: -DASP_SANITIZE=thread -DCMAKE_BUILD_TYPE=RelWithDebInfo }
+          - { name: memory, os: ubuntu-24.04, flags: "-DASP_SANITIZE=address,undefined -DCMAKE_BUILD_TYPE=RelWithDebInfo" }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: cmake -S . -B build ${{ matrix.flags }}
+      - run: cmake --build build --config Release --parallel 4
+      - run: ctest --test-dir build -C Release --output-on-failure --parallel 4

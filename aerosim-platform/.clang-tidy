@@ -1,0 +1,10 @@
+# Close to the relevant ideas of MISRA C++: no undefined behaviour, no implicit surprises, resources owned by objects.
+# This is not a MISRA check, and no compliance is claimed.
+Checks: >
+  bugprone-*,cert-*,clang-analyzer-*,concurrency-*,cppcoreguidelines-*,misc-*,performance-*,
+  -bugprone-easily-swappable-parameters,-bugprone-exception-escape,-cert-err58-cpp,-concurrency-mt-unsafe,
+  -cppcoreguidelines-avoid-magic-numbers,-cppcoreguidelines-pro-bounds-*,-cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-non-private-member-variables-in-classes,-misc-non-private-member-variables-in-classes,
+  -misc-include-cleaner,-misc-no-recursion,-cppcoreguidelines-avoid-const-or-ref-data-members,-misc-const-correctness,-performance-enum-size
+WarningsAsErrors: ''
+HeaderFilterRegex: 'aerosim-platform/include/.*'
