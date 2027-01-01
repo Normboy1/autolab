@@ -1,0 +1,92 @@
+# The telemetry of LabSat-1, a satellite that does not exist. Every value it sends is SIMULATED.
+# One definition for all three programs: the C++ header is generated from this file (tools/make_telemetry.py), the ground software reads it
+# when it starts, and the browser gets it from the ground software. The bytes on the wire are described in docs/icd.md.
+# limits = [red low, yellow low, yellow high, red high]
+version = 1
+
+[spacecraft]
+name = "LabSat-1"
+text = "Fictional Earth observation satellite, 550 km, 53 degrees"
+
+[packet.orbit]
+apid = 100
+period_s = 1
+fields = [
+  { id = "pos_x", type = "f64", unit = "m", text = "Position X, J2000" },
+  { id = "pos_y", type = "f64", unit = "m", text = "Position Y, J2000" },
+  { id = "pos_z", type = "f64", unit = "m", text = "Position Z, J2000" },
+  { id = "vel_x", type = "f64", unit = "m/s", text = "Velocity X, J2000" },
+  { id = "vel_y", type = "f64", unit = "m/s", text = "Velocity Y, J2000" },
+  { id = "vel_z", type = "f64", unit = "m/s", text = "Velocity Z, J2000" },
+  { id = "lat", type = "f64", unit = "deg", text = "Latitude", decimals = 3 },
+  { id = "lon", type = "f64", unit = "deg", text = "Longitude", decimals = 3 },
+  { id = "alt", type = "f64", unit = "m", text = "Height" },
+  { id = "sunlight", type = "f32", unit = "", text = "Part of the Sun in view", decimals = 2 },
+]
+
+[packet.power]
+apid = 101
+period_s = 1
+fields = [
+  { id = "bus_v", type = "f32", unit = "V", text = "Battery bus", decimals = 2, limits = [26.0, 27.6, 33.4, 33.8] },
+  { id = "battery_i", type = "f32", unit = "A", text = "Battery current, + charging", decimals = 1, limits = [-18.0, -15.0, 15.5, 17.0] },
+  { id = "battery_soc", type = "f32", unit = "%", text = "Battery charge", decimals = 1, limits = [30.0, 60.0, 101.0, 102.0] },
+  { id = "array_w", type = "f32", unit = "W", text = "Solar array power", decimals = 0 },
+  { id = "load_w", type = "f32", unit = "W", text = "Power used", decimals = 0, limits = [40.0, 80.0, 360.0, 400.0] },
+  { id = "string1_a", type = "f32", unit = "A", text = "Array string 1", decimals = 2 },
+  { id = "string2_a", type = "f32", unit = "A", text = "Array string 2", decimals = 2 },
+  { id = "string3_a", type = "f32", unit = "A", text = "Array string 3", decimals = 2 },
+  { id = "string4_a", type = "f32", unit = "A", text = "Array string 4", decimals = 2 },
+  { id = "heater_a", type = "f32", unit = "A", text = "Battery heater current", decimals = 2 },
+  { id = "heater_cmd", type = "u8", unit = "", text = "Battery heater commanded", names = ["off", "on"] },
+  { id = "payload_on", type = "u8", unit = "", text = "Payload", names = ["off", "on"] },
+]
+
+[packet.thermal]
+apid = 102
+period_s = 5
+fields = [
+  { id = "t_battery", type = "f32", unit = "°C", text = "Battery", decimals = 1, limits = [0.0, 5.0, 35.0, 45.0] },
+  { id = "t_avionics", type = "f32", unit = "°C", text = "Avionics", decimals = 1, limits = [-20.0, -10.0, 50.0, 60.0] },
+  { id = "t_structure", type = "f32", unit = "°C", text = "Structure and radiator", decimals = 1, limits = [-45.0, -35.0, 45.0, 55.0] },
+  { id = "t_array", type = "f32", unit = "°C", text = "Solar array", decimals = 1, limits = [-130.0, -115.0, 95.0, 110.0] },
+]
+
+[packet.status]
+apid = 103
+period_s = 5
+fields = [
+  { id = "mode", type = "u8", unit = "", text = "Mode", names = ["normal", "power saving"], limits = [-1, -1, 0, 9] },
+  { id = "uptime", type = "u32", unit = "s", text = "Time since start" },
+  { id = "findings", type = "u16", unit = "", text = "Faults found on board (bits)" },
+]
+
+[packet.event]
+apid = 104
+period_s = 0
+fields = [
+  { id = "code", type = "u8", unit = "", text = "Event" },
+  { id = "value", type = "f32", unit = "", text = "Value" },
+]
+
+# What the satellite reports by itself. bit: its place in "findings", for faults that last.
+[event]
+sunrise = { code = 1, level = "info", text = "Out of the Earth's shadow" }
+sunset = { code = 2, level = "info", text = "Into the Earth's shadow" }
+payload_off = { code = 10, level = "warning", text = "Payload switched off to save the battery, charge {value:.0f} %" }
+payload_on = { code = 11, level = "info", text = "Payload on again, charge {value:.0f} %" }
+string_lost = { code = 20, level = "warning", bit = 0, text = "Array string {value:.0f} gives no current in sunlight" }
+heater_stuck = { code = 21, level = "warning", bit = 1, text = "Battery heater draws {value:.1f} A while switched off" }
+heater_dead = { code = 22, level = "warning", bit = 2, text = "Battery heater draws no current while switched on" }
+sensor_frozen = { code = 23, level = "warning", bit = 3, text = "Battery thermometer frozen at {value:.1f} °C" }
+found_clear = { code = 30, level = "info", text = "Fault {value:.0f} no longer present" }
+
+# Faults that can be caused in the simulation. A tool of the laboratory, not a command to a spacecraft.
+[fault]
+array_string = { bit = 0, text = "Lose solar array string 2" }
+array_half = { bit = 1, text = "Lose solar array strings 3 and 4" }
+heater_stuck = { bit = 2, text = "Battery heater stuck on" }
+heater_dead = { bit = 3, text = "Battery heater open circuit" }
+sensor_frozen = { bit = 4, text = "Battery thermometer frozen" }
+radiator_covered = { bit = 5, text = "Radiator three quarters covered" }
+link_noise = { bit = 6, text = "Radio link damages 1 packet in 10 and loses 1 in 10" }

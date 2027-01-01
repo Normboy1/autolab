@@ -1,0 +1,52 @@
+name: spaceflight-lab
+on:
+  push:
+    branches: [main]
+    paths: [spaceflight-lab/**, .github/workflows/spaceflight-lab.yml]
+  pull_request:
+    paths: [spaceflight-lab/**, .github/workflows/spaceflight-lab.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: spaceflight-lab-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run: { working-directory: spaceflight-lab, shell: bash }
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux, os: ubuntu-24.04, flags: -DSPACELAB_WERROR=ON }
+          - { name: macos, os: macos-15, flags: -DSPACELAB_WERROR=ON }
+          - { name: windows, os: windows-2022, flags: "" }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: spaceflight-lab/web/package-lock.json }
+      - run: cmake -S . -B build/release ${{ matrix.flags }}
+      - run: cmake --build build/release --config Release --parallel 4
+      - run: pip install -e "ground[test]"
+      - run: npm ci && npm run build
+        working-directory: spaceflight-lab/web
+      - run: python tools/verify.py
+      - if: matrix.name == 'linux'
+        run: npm run browser
+        working-directory: spaceflight-lab/web
+        env: { PYTHON: python }
+      - if: always() && matrix.name == 'linux'
+        uses: actions/upload-artifact@v4
+        with: { name: pictures, path: spaceflight-lab/out }
+  memory:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DSPACELAB_SANITIZE=address,undefined -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - run: cmake --build build --parallel 4
+      - run: build/bin/spacelab_tests --gtest_brief=1

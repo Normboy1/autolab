@@ -1,0 +1,10 @@
+{
+ "source": "Places of NASA ground stations and centres, rounded to 0.01 degrees from public maps. The antennas themselves are not modelled.",
+ "stations": [
+  {"name": "Wallops Island, Virginia", "lat": 37.94, "lon": -75.46, "alt": 10},
+  {"name": "White Sands, New Mexico", "lat": 32.50, "lon": -106.61, "alt": 1450},
+  {"name": "Fairbanks, Alaska", "lat": 64.86, "lon": -147.85, "alt": 200},
+  {"name": "Svalbard, Norway", "lat": 78.23, "lon": 15.39, "alt": 450},
+  {"name": "Canberra, Australia", "lat": -35.40, "lon": 148.98, "alt": 690}
+ ]
+}
