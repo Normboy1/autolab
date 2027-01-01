@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Valley radar</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.min.js","three/addons/":"./three/jsm/"}}</script></head><body>
+<canvas id="world" aria-label="The valley, the aircraft and the cars its radar is tracking"></canvas>
+<section id="info"><h1>Valley radar</h1>
+<p><b id="count"></b></p>
+<ul><li><i class="track"></i>Radar track</li><li><i class="det"></i>Detection this second</li><li class="truth"><i class="car"></i>Actual car</li><li class="truth"><i class="hid"></i>Actual car, out of the radar's view</li></ul></section>
+<section id="maps"><h2>What one beam hears</h2>
+<figure><figcaption>Conventional processing</figcaption><canvas id="before"></canvas></figure>
+<figure><figcaption>STAP</figcaption><canvas id="after"></canvas></figure>
+<p>Across: closing speed, −30 to 30 m/s. Up: range, 0.8 to 4.4 km. Circles: cars in this beam.</p></section>
+<p id="note" role="status">Loading the flight</p>
+<nav><button id="play" aria-label="Pause">Pause</button><input id="time" type="range" min="0" value="0" step="0.01" aria-label="Time"><output id="clock"></output>
+<span class="set" id="rate"><button data-r="1">1×</button><button data-r="4">4×</button></span>
+<span class="set" id="view"><button data-v="follow">Follow</button><button data-v="map">Map</button></span>
+<button id="truth" aria-pressed="true">Actual cars</button></nav>
+<script type="module" src="./app.js"></script></body></html>

@@ -1,0 +1,21 @@
+{
+ "seconds": 100,
+ "cars": 13,
+ "car_seconds_visible": 577,
+ "tracked_when_visible": 0.9133448873483535,
+ "position_rmse_m": 9.044386720327145,
+ "position_median_m": 2.6956600786346283,
+ "tracks_matching_no_car": 0.03943661971830986,
+ "detected_per_look": {
+  "conventional": 0.8890814558058926,
+  "stap": 0.9046793760831889
+ },
+ "other_detections_per_scan": {
+  "conventional": 48.72,
+  "stap": 13.51
+ },
+ "detections_all_beams": 21.91,
+ "after_beam_merge": 16.41,
+ "moving": 7.94,
+ "seed": 1
+}

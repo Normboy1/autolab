@@ -65,6 +65,13 @@ way](motorsport/README.md#the-autonomous-driver).
 [Matrix](matrix/) runs a drone fleet over a 6 × 6 km valley, live in the browser or on a phone: missions, formations and dogfights,
 on the same flight model that is tested with real ArduPilot firmware.
 
+## Finding cars by radar
+
+![A radar aircraft over the valley, with tracked cars and the radar picture before and after clutter removal](docs/media/radar.jpg)
+
+[radar](radar/) puts a 16-channel radar on a small aircraft flown by the aerosim engine. It finds the cars on the valley's roads from raw
+echoes, through clutter, hills and buildings, with one channel dead. Cars in its view were tracked 91% of the time.
+
 ## Checked against the real world
 
 | Simulated and real F1 lap at Suzuka | Simulated airflow against NASA and wind-tunnel data |
@@ -77,13 +84,13 @@ Needs Python 3.11+, CMake and a C/C++ compiler. Checked from a fresh copy on mac
 
 ```
 python3 lab.py setup          # install and build, a few minutes
-python3 lab.py demo boeing    # or: race, city, matrix, drive
+python3 lab.py demo boeing    # or: race, city, matrix, drive, radar
 python3 lab.py test           # every test suite, about 2 minutes
 ```
 
 Some 3D models have licences that don't allow sharing, so a fresh copy draws simple shapes in their place. The simulations are the same.
 
-## All nine projects
+## All ten projects
 
 | Project | What it is | State |
 |---|---|---|
@@ -95,12 +102,14 @@ Some 3D models have licences that don't allow sharing, so a fresh copy draws sim
 | [dronesim-dashboard](dronesim-dashboard/) | Repeatable fault-injection tests for any drone autopilot, in any language | Working |
 | [aerostudio](aerostudio/) | Airflow simulation with published pass criteria | Milestone 1 of 4 |
 | [motorsport](motorsport/) | Autonomous cars racing on 25 real circuits, with a lap model checked against F1 data | Working |
+| [radar](radar/) | Airborne radar that tracks traffic in the aerosim valley, from raw echoes to tracks | Working, in simulation |
 | [nav](nav/) | Flying without GPS | Step 1 of 6: sensors and baselines |
 
 ```mermaid
 flowchart LR
   E["aerosim-lab<br/>C++ engine"] --> M["matrix"] --> N["nav"]
   F["dronesim-dashboard"] --> M
+  E --> RD["radar"]
   E -. real firmware .- A["ArduPilot, Betaflight"]
   AS["aerostudio"] -- air model --> B["boeing"] & R["motorsport"]
   D["drive"] --- C["city"]

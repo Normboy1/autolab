@@ -28,6 +28,7 @@ DEMOS = {  # name: (port, arguments, what you see)
     "city": (8095, ["-m", "city.viewer"], "A self-driving Lexus in Los Angeles traffic (the first start simulates the drive: a few minutes)"),
     "matrix": (8090, ["-m", "matrix.server"], "Command a drone fleet: formations, missions, dogfights"),
     "drive": (8097, ["-m", "drive.app"], "The in-car screen and safety controller, with faults to inject"),
+    "radar": (8103, ["-m", "radar.app"], "A radar aircraft tracking traffic across the valley: 3D replay, before and after clutter is removed"),
     "humanoid": (8102, ["-m", "humanoid.app"], "Drive an 85 kg humanoid that taught itself to walk, and shove it (needs mujoco; downloads the robot once)"),
 }
 SUITES = {  # name: (folder, test path); slowest first, so they start first
@@ -40,6 +41,7 @@ SUITES = {  # name: (folder, test path); slowest first, so they start first
     "motorsport": (".", "motorsport/tests"),
     "aerostudio": (".", "aerostudio/tests"),
     "city": (".", "city/tests"),
+    "radar": (".", "radar/tests"),
     "inference": (".", "inference/tests"),      # the engine tests need the optional torch
     "humanoid": (".", "humanoid/tests"),          # needs the optional mujoco and the downloaded robot
 }

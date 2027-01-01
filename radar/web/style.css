@@ -1,0 +1,13 @@
+:root{--ink:#1d2226;--mute:#5b646b;--panel:#f7f8f6f0;--rule:#1d222622;--track:#1b64be;--det:#e8590c;font:15px/1.4 "Avenir Next",system-ui,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#cfd8dc}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+section,nav{position:fixed;background:var(--panel);border-radius:6px}
+h1{margin:0 0 4px;font-size:22px;line-height:1.1}h2{margin:0 0 6px;font-size:15px}p{margin:0}
+#info{left:16px;top:16px;width:270px;padding:14px 16px}ul{list-style:none;margin:10px 0 0;padding:9px 0 0;border-top:1px solid var(--rule)}li{display:flex;align-items:center;gap:9px}
+i{flex:none;width:12px;height:12px;border-radius:50%}.track{background:var(--track)}.det{background:var(--det);width:8px;height:8px;margin:0 2px}.car{border:2px solid var(--ink)}.hid{background:#9aa3a8}
+#maps{right:16px;top:16px;width:250px;padding:12px 14px}figure{margin:0 0 8px}figcaption{color:var(--mute);font-size:13px}#maps canvas{display:block;width:100%;height:150px;background:#fff;border:1px solid var(--rule)}#maps p{font-size:12px;color:var(--mute)}
+#note{position:fixed;left:50%;top:45%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:6px;padding:10px 18px}#note:empty{display:none}
+nav{left:0;right:0;bottom:0;border-radius:0;min-height:58px;display:flex;align-items:center;gap:14px;padding:8px 16px}#time{flex:1;min-width:60px;accent-color:var(--track)}output{min-width:44px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.set{display:flex;gap:6px}button{font:inherit;color:var(--ink);background:#fff;border:1px solid #1d222633;border-radius:5px;padding:8px 13px;cursor:pointer;white-space:nowrap}button:hover{border-color:var(--ink)}button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}button.on,button[aria-pressed=true]{background:var(--ink);color:#fff}#play{min-width:74px}
+body.notruth .truth{display:none}
+@media(max-width:820px){#info{left:8px;top:8px;width:calc(50vw - 12px);padding:10px;font-size:12px}h1{font-size:17px}#maps{right:8px;top:8px;width:calc(50vw - 12px);padding:10px;font-size:12px}#maps canvas{height:84px}#maps p{display:none}nav{flex-wrap:wrap;gap:8px;padding:8px}#time{order:-1;flex:1 0 70%}output{order:-1}button{padding:7px 10px;font-size:13px}#play{min-width:62px}}
