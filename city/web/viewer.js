@@ -6,7 +6,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search);
 const R = await (await fetch("/replay.json")).json(), F = R.frames, END = (F.length - 1) * R.dt;
-const TYRE_R = 0.3015;
+const TYRE_R = 0.3342;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
@@ -124,12 +124,12 @@ function walker(id) {
 const car = new THREE.Group(), wheels = {}, panes = [];
 scene.add(car);
 try {
-  const { scene: m } = await new GLTFLoader().loadAsync("/civic.glb");
+  const { scene: m } = await new GLTFLoader().loadAsync("/lexus.glb");
   m.traverse((o) => { if (o.isMesh) { o.castShadow = !o.material.transparent; o.receiveShadow = true; o.material.envMap = env; } });
   for (const k of ["FL", "FR", "RL", "RR"]) { wheels[k] = m.getObjectByName("wheel_" + k); wheels[k].rotation.order = "YXZ"; }
-  m.traverse((o) => { if (o.isMesh && o.material.name === "civ_glass") panes.push(o); });
+  m.traverse((o) => { if (o.isMesh && o.material.name === "glass") panes.push(o); });
   car.add(m);
-} catch (e) { console.warn("Civic model unavailable, drawing a box:", e); car.add(traffic(2)); }
+} catch (e) { console.warn("Lexus model unavailable, drawing a box:", e); car.add(traffic(2)); }
 
 const rolled = [0];
 for (let i = 1; i < F.length; i++) rolled.push(rolled[i - 1] + (F[i].e[3] + F[i - 1].e[3]) / 2 * R.dt / TYRE_R);
@@ -174,7 +174,7 @@ function look(snap) {
     else { const d = car.position.clone().sub(old); camera.position.add(d); orbit.target.add(d); }
     orbit.update();
   } else if (cam === "Chase") { camera.position.lerp(at(-8.5, 3.3, 0), k); camera.lookAt(at(3, 1, 0)); }
-  else if (cam === "Driver") { camera.position.copy(at(-0.1, 1.16, -0.36)); camera.lookAt(at(20, 0.2, -0.36)); }
+  else if (cam === "Driver") { camera.position.copy(at(-0.42, 1.18, -0.37)); camera.lookAt(at(20, 0.2, -0.37)); }
   else { camera.position.copy(at(0, 60, 0)); camera.up.set(Math.cos(car.rotation.y), 0, -Math.sin(car.rotation.y)); camera.lookAt(at(0, 0, 0)); }
 }
 function setCam(c) { cam = c; for (const p of panes) p.visible = c !== "Driver";      // tinted glass is too dark to look out through

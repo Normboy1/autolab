@@ -1,7 +1,7 @@
-"""A simulated Civic with the retrofit's slow actuators, its sensors, and a safety driver.
+"""A simulated Lexus with the retrofit's slow actuators, its sensors, and a safety driver.
 
 Delays follow the OptimalDrive paper (HardwareX 2026): steering ~150 ms, pedals ~250 ms. Mass, axle positions,
-idle creep and rolling resistance come from city.civic. At 5 mph a kinematic bicycle model is enough.
+idle creep and rolling resistance come from city.lexus. At 5 mph a kinematic bicycle model is enough.
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from collections import deque
 
 import numpy as np
 
-from city.civic import CIVIC_EK, Retrofit
+from city.lexus import LEXUS_ES350, Retrofit
 
 from .autonomy import L, Sensors
 from .controller import AUTO, Controller
@@ -36,7 +36,7 @@ class SimCar:
     """Physics + safety controller + sensors. Set the fault_* and driver inputs from a scenario."""
 
     def __init__(self, x, y, heading, seed=0, obstacles=()):
-        self.p, self.r = CIVIC_EK, Retrofit()
+        self.p, self.r = LEXUS_ES350, Retrofit()
         self.t, self.x, self.y, self.h, self.v, self.steer = 0.0, x, y, heading, 0.0, 0.0
         self.ctl, self.out = Controller(), None
         self.a_steer, self.a_thr, self.a_brk = Lag(0.15, 0.8), Lag(0.25, 2.0), Lag(0.25, 2.0)

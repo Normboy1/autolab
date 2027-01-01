@@ -3,7 +3,7 @@
     CITY_AREA=losangeles .venv/bin/python -m city.benchmark --first 800 --n 36      # ~16 min on 10 cores
 
 Trip k always has the same start, goal and traffic seed. The driver was developed on trips 0-17, 300-317, 511, 700-710,
-720-737 and 740-775; the exams in the README are trips it had not seen at the time. Next unseen: 900 and up.
+720-737 and 740-775; the exams in the README are trips it had not seen at the time. Next unseen: 936 and up.
 """
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import numpy as np
 
-from .civic import CivicDBW
-from .civic_gates import _map
+from .lexus import LexusDBW
+from .lexus_gates import _map
 from .driver import ModularDriver
 from .osm import DEFAULT
 from .scenarios import episode, random_route
@@ -36,7 +36,7 @@ def _drive(k):
     def rec(w, d):
         if w.ego.speed < 0.2:
             waiting[d.reason.rstrip("0123456789 ")] += 0.05
-    r = episode(rm, ModularDriver, start, goal, seed=k, ego_kw=dict(vehicle_cls=CivicDBW), record=rec)
+    r = episode(rm, ModularDriver, start, goal, seed=k, ego_kw=dict(vehicle_cls=LexusDBW), record=rec)
     return dict(r, trip=k, waiting={a: round(b) for a, b in waiting.most_common(3)})
 
 

@@ -24,16 +24,17 @@ One steering motor clamped to a table, driven by the same safety code as the sim
 
 1. Is it the 12 V version with CAN? Listings with the same model number disagree on 12 V or 24 V.
 2. Can they send the CAN manual (V2.4 or newer) and the cable pinout?
-3. What shaft adapters are available? A Civic needs its own hub.
+3. What shaft adapters are available? The Lexus needs its own hub.
 
 ## Why this motor
 
-- Rated 7 N m, peak 13 N m: at the rim of a Civic wheel that is about 70 N (7 kg of push) at most, so a person can overpower it.
+- Rated 7 N m, peak 13 N m: at the rim of the steering wheel that is about 70 N (7 kg of push) at most, so a person can overpower it.
 - According to its manual, as quoted in open-source tractor code, it shuts off if commands stop for 1 second. That backs up our own 0.2 s limit.
 - It reports its current, which can show that someone is holding the wheel.
 - It reports only *relative* angle, which is why there is a separate angle sensor.
 
-The stock hydraulic power steering stays in the car and does the heavy work while the engine runs. Whether 7 N m is enough
+The stock power steering stays in the car and does the heavy work while the engine runs. I found no source saying whether the
+2008 ES 350 uses hydraulic or electric assistance; a fluid reservoir under the bonnet means hydraulic. Whether 7 N m is enough
 at walking pace has to be measured on the car.
 
 ## Rules while testing

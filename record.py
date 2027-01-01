@@ -205,7 +205,7 @@ def boeing():
 
 def city():
     film("city", "Self-driving in LA", ["-m", "city.viewer", "--port", "8195"], 8195, "?t=87", [       # a stretch with little waiting at lights
-        (0, "A Civic drives itself through simulated downtown Los Angeles", "click('#play')"),
+        (0, "A Lexus drives itself through simulated downtown Los Angeles", "click('#play')"),
         (10, "What a driver would see", "press('Driver')"),
         (19, "From above", "press('Top')"),
         (27, "Around the car", "press('Orbit')"),

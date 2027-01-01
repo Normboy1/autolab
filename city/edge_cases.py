@@ -23,8 +23,8 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from .civic import CivicDBW
-from .civic_gates import _map
+from .lexus import LEXUS_ES350, LexusDBW
+from .lexus_gates import _map
 from .driver import ModularDriver
 from .referee import Referee
 from .world import World, path_ahead, signal_state
@@ -103,7 +103,7 @@ def _onward(rm, lane, n=4):
 
 
 def _run(world, seq, v0, s0=5.0, t_end=22.0, until=None):
-    world.spawn_ego(seq[0], s0, v0, vehicle_cls=CivicDBW)
+    world.spawn_ego(seq[0], s0, v0, vehicle_cls=LexusDBW)
     drv = ModularDriver(world, seq[-1])
     if BLIND:
         plan = drv.speed.plan
@@ -287,7 +287,7 @@ def _could_avoid_cut_in(v, gap, vc):
         u = min(vc, u + 2.5 * 0.02)
         x, y = x + v * 0.02, y + u * 0.02
         if t > 0.9 and y - x < 0.0:
-            return x - y > CAR[0] + 4.5                    # already past it when it reaches our lane
+            return x - y > CAR[0] + LEXUS_ES350.length                    # already past it when it reaches our lane
         if v <= u:
             break
     return True

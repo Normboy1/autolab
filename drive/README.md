@@ -1,4 +1,4 @@
-# Self-driving system for a gas Honda Civic
+# Self-driving system for a 2008 Lexus ES 350
 
 First goal: **repeat a route in an empty private lot at up to 5 mph, with a safety driver, stopping for anything
 in the way.** Everything here runs in simulation today. Nothing has been run on a real car.
@@ -12,14 +12,15 @@ in the way.** Everything here runs in simulation today. Nothing has been run on 
                        driver's foot, driver's hands, emergency stop, speed and steering-angle sensors
 ```
 
-The engine and automatic gearbox stay stock. The system moves the same wheel and pedals a person does.
+The engine and automatic gearbox stay stock. The system moves the same wheel and pedals a person does. The car's size,
+weight and balance are from [NHTSA's measurements and published figures](../city/lexus.py).
 
 | File | What it is |
 |---|---|
 | `firmware/safety.c`, `.h` | Safety controller, portable C. The simulator runs this same file |
 | `autonomy.py` | Learns a route driven once by hand, repeats it, stops for obstacles |
 | `controller.py` | Compiles and calls the C code; encodes commands |
-| `simcar.py` | Simulated Civic: slow steering (150 ms) and pedals (250 ms), GPS, lidar, faults |
+| `simcar.py` | Simulated Lexus: slow steering (150 ms) and pedals (250 ms), GPS, lidar, faults |
 | `demo.py` | 3D replay of an empty-lot run |
 | `app.py`, `web/` | The in-car screen, live, with a simulator panel |
 | [`bench/`](bench/) | Parts, prices and wiring for the first table-top build |
@@ -68,6 +69,18 @@ These are from a model whose brake strength and delays are assumptions until mea
 
 **Known weak point:** if the brake actuator itself fails, only the driver's foot or the handbrake stops the car.
 That is why there must always be a safety driver, and why this is not for public roads.
+
+**Known for this car: a stuck accelerator.** The 2007-2010 ES 350 was recalled because a floor mat could trap the pedal
+(NHTSA 09V-388). In [NHTSA's tests](https://www.govinfo.gov/content/pkg/FR-2009-11-02/html/E9-26265.htm) with the throttle
+held open, stopping took over 150 lb on the brake pedal instead of 30, and over 1,000 feet instead of under 200, because the
+stock brake booster runs on engine vacuum. As built, pressing the brake did not close the throttle. So, before anything else:
+
+- check that the recall work was done (a dealer can look up the VIN), and take the driver's floor mat out;
+- the throttle actuator must let go when its power is cut, and the emergency stop must cut that power;
+- the brake actuator must be strong enough without booster vacuum. Measure this with the car on stands.
+
+The simulator in this folder does not model booster vacuum. The [city model](../city/README.md) tests a stuck throttle, but with
+an electric booster that needs no vacuum.
 
 ## Steps to the real car
 

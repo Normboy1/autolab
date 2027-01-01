@@ -1,11 +1,10 @@
-"""Watch the Civic drive downtown in 3D: simulate a route, then replay it in the browser.
+"""Watch the Lexus drive downtown in 3D: simulate a route, then replay it in the browser.
 
     .venv/bin/python -m city.viewer                      # downtown Los Angeles, then http://127.0.0.1:8095/
     .venv/bin/python -m city.viewer --route 7 --fresh    # another trip; simulate again after changing the driver
     CITY_AREA=annarbor .venv/bin/python -m city.viewer   # the quieter city
 
-Route numbers are those of city.benchmark. Needs runs/city/civic.glb (city.civic_mesh);
-without it the car is drawn as a box.
+Route numbers are those of city.benchmark. The car's 3D body is built on first use (city.lexus_mesh).
 """
 from __future__ import annotations
 
@@ -16,9 +15,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 os.environ.setdefault("CITY_AREA", "losangeles")          # before the map module is loaded
 
+from . import lexus_mesh  # noqa: E402
 from .benchmark import trip  # noqa: E402
-from .civic import CivicDBW  # noqa: E402
-from .civic_gates import _map  # noqa: E402
+from .lexus import LexusDBW  # noqa: E402
+from .lexus_gates import _map  # noqa: E402
 from .driver import ModularDriver  # noqa: E402
 from .scenarios import episode  # noqa: E402
 from .world import signal_state  # noqa: E402
@@ -52,7 +52,7 @@ def simulate(route):
                 round(float(a["heading"]), 3), a.get("color", 0), *a["size"]] for a in near],
             s="".join(signal_state(rm, ln.id, world.t) for ln in signals)))
 
-    res = episode(rm, ModularDriver, start, goal, seed=route, ego_kw=dict(vehicle_cls=CivicDBW), record=rec)
+    res = episode(rm, ModularDriver, start, goal, seed=route, ego_kw=dict(vehicle_cls=LexusDBW), record=rec)
 
     def r2(pts):
         return [[round(float(x), 2), round(float(y), 2)] for x, y in pts]
@@ -84,7 +84,7 @@ def lane_lines(rm):
 
 def handler(replay):
     files = {"/": os.path.join(WEB, "index.html"), "/viewer.js": os.path.join(WEB, "viewer.js"),
-             "/civic.glb": os.path.join(RUNS, "civic.glb"), "/replay.json": replay}
+             "/lexus.glb": os.path.join(RUNS, "lexus.glb"), "/replay.json": replay}
 
     class H(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -117,7 +117,7 @@ def main():
     ap.add_argument("--fresh", action="store_true")
     ap.add_argument("--no-serve", action="store_true")
     a = ap.parse_args()
-    replay = os.path.join(RUNS, f"replay_{os.environ['CITY_AREA']}_{a.route}.json")
+    replay = os.path.join(RUNS, f"replay_lexus_{os.environ['CITY_AREA']}_{a.route}.json")
     if a.fresh or not os.path.isfile(replay):
         print("simulating the drive (a few minutes)...", flush=True)
         d = simulate(a.route)
@@ -126,6 +126,7 @@ def main():
         print({k: d["result"][k] for k in ("driving_score", "completion", "time")},
               [e["kind"] for e in d["result"]["infractions"]], flush=True)
     if not a.no_serve:
+        lexus_mesh.ensure()
         srv = ThreadingHTTPServer(("127.0.0.1", a.port), handler(replay))
         print(f"http://127.0.0.1:{a.port}/", flush=True)
         srv.serve_forever()

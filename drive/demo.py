@@ -12,7 +12,8 @@ from http.server import ThreadingHTTPServer
 
 import numpy as np
 
-from city.civic import CIVIC_EK
+from city.lexus import LEXUS_ES350
+from city import lexus_mesh
 from city.viewer import handler
 
 from .autonomy import Autonomy, Route
@@ -52,7 +53,7 @@ def record():
     def rec(c, a):
         if round(c.t * 100) % 10 or c.out is None:
             return
-        b = CIVIC_EK.b
+        b = LEXUS_ES350.b
         o = c.out
         why = "safety driver starting the system" if o.mode == READY else a.reason
         if o.fault:
@@ -81,6 +82,7 @@ def main():
         json.dump(d, f)
     print(d["title"], flush=True)
     if not a.no_serve:
+        lexus_mesh.ensure()
         srv = ThreadingHTTPServer(("127.0.0.1", a.port), handler(OUT))
         print(f"http://127.0.0.1:{a.port}/", flush=True)
         srv.serve_forever()

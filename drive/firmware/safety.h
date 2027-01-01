@@ -6,7 +6,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define SC_WHEELBASE 2.616f
+#define SC_WHEELBASE 2.780f
 #define SC_V_MAX 2.24f          /* m/s, 5 mph */
 #define SC_V_OVER 0.6f          /* this far above V_MAX is a fault */
 #define SC_STEER_MAX 0.55f      /* road-wheel angle, rad */
@@ -14,6 +14,7 @@
 #define SC_LAT_ACC 1.2f         /* m/s^2 */
 #define SC_CMD_TIMEOUT 200u     /* ms */
 #define SC_THROTTLE_MAX 0.25f
+#define SC_ACC_FULL 4.2f         /* m/s^2 at full throttle near standstill: launch force / mass */
 #define SC_BRAKE_HOLD 0.30f     /* pedal fraction that holds the car against idle creep */
 #define SC_BRAKE_STOP 0.35f
 #define SC_BRAKE_ESTOP 0.75f

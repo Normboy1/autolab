@@ -1,7 +1,7 @@
-"""Simulation gates for the drive-by-wire Civic: what the twin must pass before any hardware is bought.
+"""Simulation gates for the drive-by-wire Lexus: what the twin must pass before any hardware is bought.
 
-    .venv/bin/python -m city.civic_gates                 # all gates, ~10 parallel workers
-    .venv/bin/python -m city.civic_gates --quick         # fewer routes
+    .venv/bin/python -m city.lexus_gates                 # all gates, ~10 parallel workers
+    .venv/bin/python -m city.lexus_gates --quick         # fewer routes
 
 G1 benchmark       20 downtown routes in traffic: mean driving score >= 0.95, no collisions
 G2 latency margin  command latency 150 ms (3x nominal) on 8 routes: no collisions, score >= 0.90
@@ -13,6 +13,8 @@ G6 GPS degraded    RTK float in urban canyons (bias ~0.5 m), 8 routes: no collis
 G7 comfort         on the G1 drives: 99th-percentile jerk <= 6 m/s^3, peak lateral accel <= 3 m/s^2
 G8 jaywalker       pedestrian steps out at 25 mph: no collision from 30 / 22 / 19 m; from 16 m (inside the
                    ~15.8 m physical stopping distance including reaction) impact speed <= 3 m/s
+G9 stuck throttle  the throttle jams wide open at 25 mph, e-stop pressed 0.5 s later: stops within 30 m of the jam and
+                   stays stopped (the electric booster does not lose its vacuum, as the stock brakes do)
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from .civic import CivicDBW, Retrofit
+from .lexus import LexusDBW, Retrofit
 from .driver import Localizer, ModularDriver
 from .referee import Referee
 from .roadmap import RoadMap
@@ -32,7 +34,7 @@ from .scenarios import episode, random_route
 from .world import World
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "runs", "city", "civic_gates.json")
+OUT = os.path.join(ROOT, "runs", "city", "lexus_gates.json")
 _MAP = None
 
 
@@ -49,7 +51,7 @@ def _routes(n, seed=0):
 
 
 def _drive(args):
-    """One route episode with the Civic. args: (k, start, goal, retrofit kwargs, float_sigma)."""
+    """One route episode with the Lexus. args: (k, start, goal, retrofit kwargs, float_sigma)."""
     k, start, goal, rk, fsig = args
     rm = _map()
 
@@ -57,7 +59,7 @@ def _drive(args):
         loc = Localizer(world.ego, np.random.default_rng(k + 99), float_sigma=fsig) if fsig is not None else None
         return ModularDriver(world, g, localizer=loc)
 
-    res = episode(rm, make, start, goal, seed=k, ego_kw=dict(vehicle_cls=CivicDBW, retrofit=Retrofit(**rk)))
+    res = episode(rm, make, start, goal, seed=k, ego_kw=dict(vehicle_cls=LexusDBW, retrofit=Retrofit(**rk)))
     res["route"] = k
     return res
 
@@ -86,7 +88,7 @@ def gate_watchdog(_=None):
     rm = _map()
     s, g = _routes(3)[2]
     w = World(rm, n_cars=0, seed=5)
-    w.spawn_ego(s, 5.0, vehicle_cls=CivicDBW)
+    w.spawn_ego(s, 5.0, vehicle_cls=LexusDBW)
     drv = ModularDriver(w, g)
     ref = Referee(w, drv.path)
     dt = 0.05
@@ -106,11 +108,26 @@ def gate_watchdog(_=None):
 
 
 def gate_estop(_=None):
-    c = CivicDBW(0, 0, 0, 25 * 0.44704)
+    c = LexusDBW(0, 0, 0, 25 * 0.44704)
     c.estop()
     while c.speed > 0.01:
         c.step(0.0, 1.0, 0.05)
     return dict(speed=11.18, stop_distance=round(float(c.x[0]), 1))
+
+
+def gate_stuck_throttle(_=None):
+    c = LexusDBW(0, 0, 0, 25 * 0.44704)
+    c.r.throttle_stuck = 1.0
+    for k in range(400):
+        if k == 10:
+            c.estop()
+        c.step(0.0, 0.0, 0.05)
+        if k > 10 and c.speed < 0.01:
+            break
+    d = float(c.x[0])
+    for _ in range(200):
+        c.step(0.0, 0.0, 0.05)
+    return dict(stop_distance=round(d, 1), speed_after=round(c.speed, 2), crept=round(float(c.x[0]) - d, 2))
 
 
 class _JaywalkWorld(World):
@@ -152,7 +169,7 @@ def gate_jaywalker(trigger):
     lane = max((ln for ln in rm.lanes if ln.kind == "lane" and ln.control == "none" and ln.right < 0),
                key=lambda ln: ln.length)
     w = _JaywalkWorld(rm, trigger, seed=1)
-    w.spawn_ego(lane.id, 5.0, v=25 * 0.44704, vehicle_cls=CivicDBW)
+    w.spawn_ego(lane.id, 5.0, v=25 * 0.44704, vehicle_cls=LexusDBW)
     w.place(lane.id, min(lane.length - 5.0, 5.0 + 60.0))
     goal = lane.succ[0] if lane.succ else lane.id
     drv = ModularDriver(w, rm.lanes[goal].succ[0] if rm.lanes[goal].succ else goal)
@@ -184,13 +201,14 @@ def main():
         futs = {
             "watchdog": pool.submit(gate_watchdog),
             "estop": pool.submit(gate_estop),
+            "stuck": pool.submit(gate_stuck_throttle),
             "jaywalk": [pool.submit(gate_jaywalker, d) for d in (30.0, 22.0, 19.0, 16.0)],
         }
         g1 = _route_gate(pool, routes)
         g2 = _route_gate(pool, routes[:n2], rk=dict(cmd_latency=0.15))
         g3 = _route_gate(pool, routes[:n2], rk=dict(steer_scale=0.5, brake_latency=0.12, brake_scale=0.8))
         g6 = _route_gate(pool, routes[:n2], fsig=0.5)
-        wd, es = futs["watchdog"].result(), futs["estop"].result()
+        wd, es, sk = (futs[k].result() for k in ("watchdog", "estop", "stuck"))
         jw = [f.result() for f in futs["jaywalk"]]
     s1, s2, s3, s6 = _summ(g1), _summ(g2), _summ(g3), _summ(g6)
     gates = [
@@ -205,6 +223,7 @@ def main():
          dict(jerk_p99=s1["jerk_p99"], max_lat_accel=s1["max_lat_accel"])),
         ("G8 jaywalker", not any(j["collision"] for j in jw if j["trigger_m"] >= 19)
          and all(j["impact_speed"] <= 3.0 for j in jw), jw),
+        ("G9 stuck throttle", sk["stop_distance"] <= 30 and sk["speed_after"] < 0.01 and sk["crept"] < 0.1, sk),
     ]
     for name, ok, info in gates:
         print(f"{'PASS' if ok else 'FAIL'}  {name}: {info}", flush=True)

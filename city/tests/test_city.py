@@ -298,7 +298,7 @@ def test_shifted_path_moves_over_and_comes_back():
 
 def test_rehearsal_finds_what_the_body_would_touch():
     from types import SimpleNamespace as NS
-    from city.civic import CIVIC_EK as p
+    from city.lexus import LEXUS_ES350 as p
     from city.driver import rehearse
     from city.planner import RefPath
     from city.roadmap import Lane

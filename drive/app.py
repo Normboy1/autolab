@@ -1,4 +1,4 @@
-"""The in-car screen, live, connected to the simulated Civic.
+"""The in-car screen, live, connected to the simulated Lexus.
 
     .venv/bin/python -m drive.app                   # then open http://127.0.0.1:8097/
 
@@ -18,7 +18,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
 
-from .autonomy import Autonomy, Route
+from city import lexus_mesh
+
+from .autonomy import FRONT, Autonomy, Route
 from .controller import AUTO, ESTOP, FAULTS, READY, STOPPING
 from .demo import lot_drive
 from .simcar import DT, SimCar
@@ -29,7 +31,7 @@ THREE = os.path.join(ROOT, "dronesim-dashboard", "flightsim", "world", "viewer",
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".glb": "model/gltf-binary",
          ".svg": "image/svg+xml"}
 FILES = {"/": os.path.join(WEB, "index.html"), "/app.js": os.path.join(WEB, "app.js"),
-         "/civic.glb": os.path.join(ROOT, "runs", "city", "civic.glb")}
+         "/lexus.glb": os.path.join(ROOT, "runs", "city", "lexus.glb")}
 
 
 def clusters(points, reach=0.6):
@@ -149,7 +151,7 @@ class Ride:
         elif k in ("gps", "lidar", "computer"):
             setattr(c, {"gps": "fault_gps", "lidar": "fault_lidar", "computer": "mute"}[k], bool(a.get("on")))
         elif k == "person":
-            i = min((self.auto.i or 0) + int((3.55 + 9.0) / 0.25), len(self.route.pts) - 1)
+            i = min((self.auto.i or 0) + int((FRONT + 9.0) / 0.25), len(self.route.pts) - 1)
             h = self.route.heading[i]
             c.obstacles = [crosser(c.t, self.route.pts[i], (math.sin(h), -math.cos(h)))]
         elif k == "to_start":
@@ -305,6 +307,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8097)
     a = ap.parse_args()
+    lexus_mesh.ensure()
     ride, stop = Ride(), threading.Event()
     threading.Thread(target=loop, args=(ride, stop), daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(ride))

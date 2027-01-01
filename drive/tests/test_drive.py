@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from drive.autonomy import Autonomy, Route
+from drive.autonomy import FRONT, Autonomy, Route
 from drive.controller import AUTO, ESTOP, READY, STOPPING, Controller, encode
 from drive.demo import lot_drive, walker
 from drive.simcar import SimCar, run
@@ -56,7 +56,7 @@ def test_person_steps_out(ahead):
         if t < 10:
             return None
         if not where:
-            where.append(car.x + 3.55 + ahead)
+            where.append(car.x + FRONT + ahead)
         return where[0], 0.0, 0.3
     car, auto = SimCar(0, 0, 0, obstacles=[person]), Autonomy(STRAIGHT)
     log = run(car, auto, 25)

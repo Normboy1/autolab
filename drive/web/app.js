@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-const $ = (id) => document.getElementById(id), COG = 1.596, FRONT = 3.55, TYRE_R = 0.3015;
+const $ = (id) => document.getElementById(id), COG = 1.605, FRONT = 3.754, TYRE_R = 0.3342;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
@@ -60,13 +60,13 @@ $("theme").onclick = () => theme(document.documentElement.dataset.theme === "dar
 
 const car = new THREE.Group(), wheels = {};
 scene.add(car);
-new GLTFLoader().loadAsync("/civic.glb").then(({ scene: m }) => {
+new GLTFLoader().loadAsync("/lexus.glb").then(({ scene: m }) => {
   m.position.x = COG;
   m.traverse((o) => { if (o.isMesh) o.castShadow = !o.material.transparent; });
   for (const k of ["FL", "FR", "RL", "RR"]) { wheels[k] = m.getObjectByName("wheel_" + k); wheels[k].rotation.order = "YXZ"; }
   car.add(m);
 }).catch(() => {
-  const b = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.3, 1.7), new THREE.MeshStandardMaterial({ color: 0xf2f3f4 }));
+  const b = new THREE.Mesh(new THREE.BoxGeometry(4.85, 1.3, 1.82), new THREE.MeshStandardMaterial({ color: 0xf2f3f4 }));
   b.position.set(1.33, 0.75, 0); b.castShadow = true; car.add(b);
 });
 

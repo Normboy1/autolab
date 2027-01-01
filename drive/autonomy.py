@@ -17,9 +17,9 @@ import numpy as np
 
 from .controller import encode
 
-L = 2.616                       # wheelbase
-FRONT, REAR = 3.55, 0.90        # rear axle to the bumpers
-HALF_W = 0.85
+L = 2.780                       # wheelbase
+FRONT, REAR = 3.754, 1.10       # rear axle to the bumpers
+HALF_W = 0.91
 MARGIN_W = 0.45                 # kept clear each side
 GAP = 1.5                       # stop this far from an obstacle
 V_MAX = 2.0                     # m/s; the safety controller enforces 2.24

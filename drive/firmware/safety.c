@@ -132,7 +132,7 @@ void sc_step(sc_state *s, const sc_in *in, sc_out *out) {
     if (a > -2.5f && a < 0.6f)                  /* no wind-up while the request is at its limit */
         s->integ = clampf(s->integ + 0.25f * e * dt, -0.5f, 0.5f);
     const float u = a + s->integ;               /* m/s^2 asked of the car */
-    if (u >= 0.0f) out->throttle = fminf(u / 3.46f, SC_THROTTLE_MAX);
+    if (u >= 0.0f) out->throttle = fminf(u / SC_ACC_FULL, SC_THROTTLE_MAX);
     else out->brake = fminf(-u / 8.0f, 0.5f);
     s->brake = out->brake;
 }

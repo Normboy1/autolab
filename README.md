@@ -10,7 +10,7 @@ and every result measured against real data, real firmware or trips the software
 
 **[Watch autonomous cars race in your browser](https://normboy1.github.io/autolab/)**, nothing to install.
 
-*All four are flying or driving themselves: a drone race under model predictive control, a 767 on C flight software, a Civic in
+*All four are flying or driving themselves: a drone race under model predictive control, a 767 on C flight software, a Lexus ES 350 in
 downtown Los Angeles, and racing cars at Suzuka. Simulation only: nothing here has run on a real vehicle.*
 
 ## Results
@@ -19,7 +19,7 @@ downtown Los Angeles, and racing cars at Suzuka. Simulation only: nothing here h
 |---|---|---|
 | **767 flight software in C** | 25 of 25 built requirements traced to code and passing tests, 100% MC/DC coverage, 8 of 8 test flights including an engine failure and failed sensors | [boeing/ofp](boeing/ofp/) |
 | **Real-time kernel** | A simulated FreeRTOS that gives the same task order as the real FreeRTOS 11.1 on ten comparison programs | [boeing/rtos](boeing/rtos/) |
-| **Self-driving in LA traffic** | 36 of 36 unseen trips without an incident, 32 finished in time; the first version finished 3 of 18, under a stricter time limit | [city](city/) |
+| **Self-driving in LA traffic** | 36 of 36 unseen trips without an incident, 35 finished in time; the first version finished 3 of 18, under a stricter time limit | [city](city/) |
 | **Autonomous racing on real tracks** | Alone, no trips off the road on 25 real circuits, dry or in the rain, and 2.0% to 8.4% slower than real F1 qualifying in the dry. In 50 eight-car races all 400 cars finished; contacts were 6 in the dry and 35 in the rain | [motorsport](motorsport/) |
 | **Drone racing** | Model predictive control finishes 11 of 12 races with varied drones, averaging 17.1 s. A neural network finishes 12 of 12, but takes 39.3 s | [aerosim-lab](aerosim-lab/docs/guide.md#3-results) |
 | **Lap-time model** | Fitted to one real F1 lap, then predicted 7 other circuits with a mean error of 1.65% (4.6% at worst, at low-downforce Monza, which is outside those 7) | [motorsport](motorsport/) |
@@ -41,11 +41,12 @@ One command checks all of it: `.venv/bin/python -m boeing.ofp.verify`.
 
 ## Self-driving in Los Angeles
 
-![A Civic following its planned path through downtown Los Angeles](docs/media/city.jpg)
+![A Lexus ES 350 following its planned path through downtown Los Angeles](docs/media/city.jpg)
 
 Lidar perception, tracking, prediction, planning and control through 56 real signalled junctions, with about 130 other vehicles,
 pedestrians and jaywalkers. Each version sat an exam on trips it had never seen. [What broke and how it was fixed](city/README.md)
-includes the failed exams. It now passes all 8 of its hardware checks, in simulation. Alongside it, [drive](drive/) is the C safety controller that
+includes the failed exams. It now drives a 2008 Lexus ES 350, modelled from
+federal test measurements, and passes all 9 of its hardware checks, in simulation. Alongside it, [drive](drive/) is the C safety controller that
 decides what the computer is allowed to do to the steering and brakes.
 
 ## Racing on real circuits
@@ -87,8 +88,8 @@ Some 3D models have licences that don't allow sharing, so a fresh copy draws sim
 | Project | What it is | State |
 |---|---|---|
 | [boeing](boeing/) | 767 flight model, C flight program, simulated FreeRTOS, live flight deck | Working; one requirement open |
-| [city](city/) | Self-driving stack in simulated LA traffic | Working; all 8 hardware checks pass in simulation |
-| [drive](drive/) | Safety controller and in-car screen for a real Civic, with a [bench build plan](drive/bench/) | Simulation; hardware not bought yet |
+| [city](city/) | Self-driving stack in simulated LA traffic | Working; all 9 hardware checks pass in simulation |
+| [drive](drive/) | Safety controller and in-car screen for a real Lexus ES 350, with a [bench build plan](drive/bench/) | Simulation; hardware not bought yet |
 | [aerosim-lab](aerosim-lab/) | C++20 engine: aircraft, racing, sensors, control, learning, with Betaflight and ArduPilot firmware in the loop | Working; the Unreal app is not compiled yet |
 | [matrix](matrix/) | Drone fleet command center | Working |
 | [dronesim-dashboard](dronesim-dashboard/) | Repeatable fault-injection tests for any drone autopilot, in any language | Working |
@@ -105,4 +106,4 @@ flowchart LR
   D["drive"] --- C["city"]
 ```
 
-Map data © OpenStreetMap contributors. Car model in the images: "Honda Civic Ferio EK 2000" by Merc_TV on Sketchfab (listed CC BY), modified.
+Map data © OpenStreetMap contributors.
