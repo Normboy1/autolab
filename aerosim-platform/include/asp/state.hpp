@@ -19,6 +19,10 @@ struct VehicleState {
   double wind_n = 0, wind_e = 0, wind_d = 0;
   double elevator = 0, aileron = 0, rudder = 0, throttle = 0;
   double elevator_pos = 0, aileron_pos = 0, rudder_pos = 0;
+  // What the flight computer last said about itself, if there is one.
+  double fc_mode = 0, fc_waypoint = 0, fc_faults = 0;
+  double fc_eas = 0, fc_alt = 0, fc_roll = 0, fc_pitch = 0, fc_heading = 0;
+  double fc_eas_cmd = 0, fc_alt_cmd = 0, fc_roll_cmd = 0, fc_off_track = 0, fc_delay = 0;
 };
 
 struct Field {
@@ -66,6 +70,19 @@ inline constexpr std::array kFields{
     Field{"elevator_pos", "rad", &VehicleState::elevator_pos},
     Field{"aileron_pos", "rad", &VehicleState::aileron_pos},
     Field{"rudder_pos", "rad", &VehicleState::rudder_pos},
+    Field{"fc_mode", "-", &VehicleState::fc_mode},
+    Field{"fc_waypoint", "-", &VehicleState::fc_waypoint},
+    Field{"fc_faults", "bits", &VehicleState::fc_faults},
+    Field{"fc_eas", "m/s", &VehicleState::fc_eas},
+    Field{"fc_alt", "m", &VehicleState::fc_alt},
+    Field{"fc_roll", "rad", &VehicleState::fc_roll},
+    Field{"fc_pitch", "rad", &VehicleState::fc_pitch},
+    Field{"fc_heading", "rad", &VehicleState::fc_heading},
+    Field{"fc_eas_cmd", "m/s", &VehicleState::fc_eas_cmd},
+    Field{"fc_alt_cmd", "m", &VehicleState::fc_alt_cmd},
+    Field{"fc_roll_cmd", "rad", &VehicleState::fc_roll_cmd},
+    Field{"fc_off_track", "m", &VehicleState::fc_off_track},
+    Field{"fc_delay", "s", &VehicleState::fc_delay},
 };
 static_assert(sizeof(VehicleState) == kFields.size() * sizeof(double), "a field is missing from kFields");
 

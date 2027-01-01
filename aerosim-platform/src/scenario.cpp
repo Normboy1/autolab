@@ -7,6 +7,7 @@
 #include <sstream>
 
 #include "asp/orbit.hpp"
+#include "fsw/computer.hpp"
 
 namespace asp {
 
@@ -81,6 +82,79 @@ class Reader {
   std::set<std::string> known_;
 };
 
+// The items of a list, each with its own name for messages.
+template <typename F>
+void each(Reader& r, const std::string& key, const F& item) {
+  const json* list = r.find(key);
+  if (list == nullptr) return;
+  if (!list->is_array()) r.fail(key, "must be a list");
+  for (std::size_t i = 0; i < list->size(); ++i) {
+    Reader one((*list)[i], r.where() + "." + key + "[" + std::to_string(i) + "]");
+    item(one);
+    one.done();
+  }
+}
+
+template <typename Names>
+int index_of(const Names& names, const std::string& name, std::size_t count) {
+  for (std::size_t i = 0; i < count; ++i) {
+    if (names[i] == name) return static_cast<int>(i);
+  }
+  return -1;
+}
+
+FaultSpec fault(Reader& r) {
+  FaultSpec f;
+  f.t = r.number("t", 0, 1e6);
+  f.until = r.number("until", f.t, 1e6, f.until);
+  const std::string where = r.text("where"), kind = r.text("kind");
+  f.unit = index_of(fsw::kPortNames, where, fsw::kUnits);
+  f.task = index_of(fsw::kJobNames, where, fsw::kJobs);
+  if (f.unit < 0 && f.task < 0) r.fail("where", "must be air1 to air3, iru1 to iru3, gps, or a task: MONITOR, INPUTS, TELEMETRY, CONTROL, GUIDANCE");
+  if (f.task >= 0) {
+    if (kind != "hang" && kind != "slow") r.fail("kind", "of a task must be hang or slow");
+    f.kind = kind == "hang" ? FaultKind::Hang : FaultKind::Slow;
+    if (kind == "slow") f.value = r.number("value", 0.01, 1000);
+    return f;
+  }
+  constexpr std::array kinds{"bias", "drift", "noise", "frozen", "silent", "invalid"};
+  const int k = index_of(kinds, kind, kinds.size());
+  if (k < 0) r.fail("kind", "of a sensor must be bias, drift, noise, frozen, silent or invalid");
+  f.kind = static_cast<FaultKind>(k);
+  if (k <= static_cast<int>(FaultKind::Noise)) f.value = r.number("value", -1e6, 1e6);
+  if (r.find("signal") != nullptr) {
+    const auto& names = signal_names(static_cast<std::size_t>(f.unit));
+    f.signal = index_of(names, r.text("signal"), names.size());
+    if (f.signal < 0) {
+      std::string all;
+      for (const std::string& n : names) all += (all.empty() ? "" : ", ") + n;
+      r.fail("signal", "of " + where + " must be one of " + all);
+    }
+  } else if (k <= static_cast<int>(FaultKind::Noise)) {
+    r.fail("signal", "is missing");
+  }
+  return f;
+}
+
+FlightSpec flight(Reader& r) {
+  FlightSpec f;
+  each(r, "route", [&f](Reader& w) {
+    f.route.push_back({w.number("lat_deg", -89.9, 89.9), w.number("lon_deg", -180, 180), w.number("alt_m", 50, 10000), w.number("airspeed_mps", 20, 120)});
+  });
+  if (f.route.empty() || f.route.size() > fsw::Route::kMax) r.fail("route", "must have 1 to " + std::to_string(fsw::Route::kMax) + " waypoints");
+  each(r, "faults", [&f](Reader& x) { f.faults.push_back(fault(x)); });
+  each(r, "links", [&f](Reader& x) {
+    const std::string where = x.text("where");
+    const int one = index_of(fsw::kPortNames, where, fsw::kPorts);
+    if (one < 0 && where != "all") x.fail("where", "must be all, air1 to air3, iru1 to iru3, gps, command or telemetry");
+    const LinkSpec l{x.number("delay_ms", 0, 1000, 0.0), x.number("jitter_ms", 0, 1000, 0.0), x.number("loss", 0, 1, 0.0), x.number("damage", 0, 1, 0.0)};
+    for (std::size_t i = 0; i < fsw::kPorts; ++i) {
+      if (one < 0 || static_cast<std::size_t>(one) == i) f.links.at(i) = l;
+    }
+  });
+  return f;
+}
+
 AircraftSpec aircraft(Reader& r) {
   AircraftSpec a;
   a.model = r.text("model");
@@ -118,6 +192,15 @@ AircraftSpec aircraft(Reader& r) {
       x.controls = held;
       a.inputs.push_back(x);
     }
+  }
+  if (const json* fc = r.find("flight_computer")) {
+    if (!a.inputs.empty()) r.fail("inputs", "cannot be used together with flight_computer");
+    Reader in(*fc, r.where() + ".flight_computer");
+    a.flight = flight(in);
+    in.done();
+    // Sensors are read 50 times a second, and the flight computer counts whole microseconds.
+    if (r.find("rate_hz") == nullptr) a.rate_hz = 200;
+    if (a.rate_hz % 50 != 0 || 1000000 % a.rate_hz != 0) r.fail("rate_hz", "with a flight_computer must be 50, 100, 200, 250, 500, 1000 or 2000");
   }
   return a;
 }

@@ -1,0 +1,13 @@
+{
+  "name": "flight_computer", "duration_s": 420, "record_hz": 20,
+  "vehicles": [
+    {"type": "aircraft", "name": "cessna", "model": "c172p", "rate_hz": 200, "lat_deg": 40.0, "lon_deg": -83.0, "alt_m": 1000, "airspeed_mps": 55,
+     "heading_deg": 90, "wind_mps": [6, -5, 0], "turbulence": 2, "seed": 7,
+     "flight_computer": {
+       "route": [
+         {"lat_deg": 40.00, "lon_deg": -82.92, "alt_m": 1000, "airspeed_mps": 52},
+         {"lat_deg": 40.06, "lon_deg": -82.92, "alt_m": 1150, "airspeed_mps": 50},
+         {"lat_deg": 40.06, "lon_deg": -83.00, "alt_m": 1150, "airspeed_mps": 50},
+         {"lat_deg": 40.00, "lon_deg": -83.00, "alt_m": 1000, "airspeed_mps": 52}]}}
+  ]
+}

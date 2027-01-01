@@ -98,6 +98,11 @@ int run(const Args& a) {
               << engine.reason(x.vehicle) << "\n";
     fault = fault || x.status == asp::Status::Fault;
   }
+  for (std::size_t i = 0; i < s.vehicles.size(); ++i) {
+    for (const asp::Event& e : engine.events(i)) {
+      std::cout << std::setprecision(2) << std::setw(9) << e.t << " s  " << s.vehicles[i].name << ": " << e.text << "\n";
+    }
+  }
   std::cout << std::setprecision(2) << s.duration_s << " s simulated in " << wall << " s (" << std::setprecision(0)
             << s.duration_s / wall << "x real time) with " << engine.threads() << " threads\n"
             << log.records() << " records in " << path << ", hash " << std::hex << log.hash() << "\n";

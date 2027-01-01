@@ -2,7 +2,7 @@
 
 Generated from `srs.toml` by `tools/trace.py`. Do not edit.
 
-Finished milestone: M1. Later requirements are planned, not built.
+Finished milestone: M2. Later requirements are planned, not built.
 
 ## Simulation engine
 
@@ -55,11 +55,18 @@ Finished milestone: M1. Later requirements are planned, not built.
 
 | | Due | Requirement |
 |---|---|---|
-| FSW-001 | M2 | The flight computer shall run modules at fixed rates and priorities behind one operating-system interface. |
-| FSW-002 | M2 | The flight computer shall see the vehicle only through the sensor interface. |
+| FSW-001 | M2 | The flight computer shall run its tasks at fixed rates and priorities behind one operating-system interface. |
+| FSW-002 | M2 | The flight computer shall see and move the vehicle only through sensor and command packets. |
 | FSW-003 | M2 | It shall monitor deadlines, sensor validity and task health, and report each fault with a time and a code. |
-| FSW-004 | M2 | It shall keep the aircraft controlled after any single injected sensor fault. |
-| FSW-005 | M2 | Latency, jitter and loss shall be injectable on every link between simulation and flight computer. |
+| FSW-004 | M2 | After any single injected sensor fault, in turbulence of severity 3, bank shall stay under 45 degrees, and in level flight altitude within 40 m and airspeed within 10 m/s of what is commanded. |
+| FSW-005 | M2 | Latency, jitter, loss and damage shall be injectable on every link between simulation and flight computer. |
+| FSW-006 | M2 | A sensor fault whose error stays beyond the comparison limit shall be reported within 2 s, unless it is a GPS position that has been wrong by the same amount since the first one. One hour of healthy flight in turbulence of severity 3 shall give no report. |
+| FSW-007 | M2 | With healthy sensors, in a steady 8 m/s wind, the aircraft shall fly its route within 50 m of the line on straight legs, and in level flight within 15 m of the commanded altitude and 3 m/s of the commanded airspeed. |
+| FSW-008 | M2 | Every packet shall carry a checksum and a sequence number. Damaged, repeated and late packets shall not be used. |
+| FSW-009 | M2 | With 100 ms delay, 50 ms jitter and 20 % loss on every link at once, the limits of FSW-004 shall hold. |
+| FSW-010 | M2 | If the control task stops, another task shall take over within 100 ms and keep bank under 45 degrees for 60 s. |
+| FSW-011 | M2 | With no trustworthy air data the aircraft shall hold attitude and power. With no trustworthy attitude the controls shall return to where they were at engagement. |
+| FSW-012 | M2 | The flight software shall use no heap memory, exceptions or run-time type information. |
 
 ## Laboratory test bench
 

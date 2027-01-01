@@ -1,12 +1,16 @@
 include(GoogleTest)
-add_executable(asp_tests test_aircraft.cpp test_engine.cpp test_log.cpp test_orbit.cpp test_scenario.cpp)
+add_executable(asp_tests test_aircraft.cpp test_engine.cpp test_flight.cpp test_fsw.cpp test_log.cpp test_orbit.cpp test_scenario.cpp)
 target_link_libraries(asp_tests PRIVATE asp asp_jsbsim nlohmann_json::nlohmann_json GTest::gtest_main)
 target_compile_definitions(asp_tests PRIVATE ASP_JSBSIM_DATA="${ASP_JSBSIM_DATA}" ASP_ROOT="${PROJECT_SOURCE_DIR}")
+if(ASP_SHORT_TESTS OR ASP_SANITIZE OR CMAKE_BUILD_TYPE STREQUAL "Debug")
+  target_compile_definitions(asp_tests PRIVATE ASP_SHORT)
+endif()
 asp_warnings(asp_tests)
 if(NOT MSVC)
   target_compile_options(asp_tests PRIVATE -Wno-global-constructors)
 endif()
-gtest_discover_tests(asp_tests DISCOVERY_TIMEOUT 60)
+set(REPORTS ${CMAKE_CURRENT_BINARY_DIR}/reports)
+gtest_discover_tests(asp_tests DISCOVERY_TIMEOUT 60 XML_OUTPUT_DIR ${REPORTS}/ PROPERTIES FIXTURES_SETUP report FIXTURES_REQUIRED clean)
 
 # The command line, end to end.
 set(CLI_OUT ${CMAKE_CURRENT_BINARY_DIR}/cli.asp)
@@ -23,9 +27,9 @@ set_tests_properties(cli.bad_file PROPERTIES PASS_REGULAR_EXPRESSION "not an AER
 # Every finished requirement has a passing test, and the documents match.
 find_package(Python3 3.11 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
-  set(REPORT ${CMAKE_CURRENT_BINARY_DIR}/report.xml)
-  add_test(NAME trace.report COMMAND asp_tests --gtest_brief=1 --gtest_output=xml:${REPORT})
-  add_test(NAME trace.check COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/trace.py ${REPORT})
-  set_tests_properties(trace.report PROPERTIES FIXTURES_SETUP report)
+  # Results of tests that no longer exist must not count.
+  add_test(NAME trace.clean COMMAND ${CMAKE_COMMAND} -E rm -rf ${REPORTS})
+  add_test(NAME trace.check COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/trace.py ${REPORTS})
+  set_tests_properties(trace.clean PROPERTIES FIXTURES_SETUP clean)
   set_tests_properties(trace.check PROPERTIES FIXTURES_REQUIRED report)
 endif()

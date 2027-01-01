@@ -4,8 +4,8 @@ Each milestone ends with a working program, passing tests and updated documents.
 
 | | Milestone | Finished when |
 |---|---|---|
-| **M1** | **Engine**: JSBSim aircraft, orbiting spacecraft, threads, recording, replay, traced tests | Every M1 requirement in the [SRS](requirements/SRS.md) has a passing test |
-| M2 | **Flight computer, software in the loop**: scheduler, sensor interface, health monitor, fault detection, injected sensor faults and link delay | The aircraft flies a mission through every single-fault case |
+| **M1** (done) | **Engine**: JSBSim aircraft, orbiting spacecraft, threads, recording, replay, traced tests | Every M1 requirement in the [SRS](requirements/SRS.md) has a passing test |
+| **M2** (done) | **Flight computer, software in the loop**: scheduler, sensor interface, health monitor, fault detection, injected sensor faults and link delay | The aircraft flies a mission through every single-fault case |
 | M3 | **Qt 6 display**: instruments, graphs, 3D aircraft and orbit, cameras, playback | It runs live and from a recording at 60 frames a second |
 | M4 | **Laboratory bench**: the same flight software on FreeRTOS, in QEMU first, then on a Cortex-M board | The M2 missions pass in lockstep on the emulated target, and on a board if one is available |
 | M5 | **Release**: profiling, performance limits, Docker image, installers, verification report, interview scenarios | A clean computer goes from clone to demo with the README alone |

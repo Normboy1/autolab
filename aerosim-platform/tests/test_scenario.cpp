@@ -23,7 +23,7 @@ void rejects(const std::string& text, const std::string& key) {
 TEST(Scenario, ReadsAGoodOne) {
   VERIFIES("CFG-001");
   const asp::Scenario s = mixed();
-  EXPECT_EQ(s.vehicles.size(), 4U);
+  EXPECT_EQ(s.vehicles.size(), 5U);
   EXPECT_EQ(s.moments(), 200U);
   const auto& a = std::get<asp::AircraftSpec>(s.vehicles[0].spec);
   EXPECT_EQ(a.rate_hz, 120U);
@@ -58,5 +58,20 @@ TEST(Scenario, RejectsMistakesByName) {
   rejects(with("{" + kPlane + R"(, "wind_mps": [1, 2, "3"]})"), "wind_mps");
   rejects(with("{" + kPlane + R"(, "inputs": [{"t": 2}, {"t": 1}]})"), "inputs[1].t");
   rejects(with("{" + kPlane + R"(, "inputs": [{"t": 2, "flaps": 1}]})"), "flaps");
+  const std::string route = R"("route": [{"lat_deg": 1, "lon_deg": 1, "alt_m": 1000, "airspeed_mps": 50}])";
+  const auto fc = [&](const std::string& more) { return with("{" + kPlane + R"(, "flight_computer": {)" + route + more + "}}"); };
+  EXPECT_NO_THROW((void)parse_scenario(fc("")));
+  rejects(with("{" + kPlane + R"(, "flight_computer": {}})"), "route");
+  rejects(fc(R"(, "autoland": true)"), "autoland");
+  rejects(fc(R"(, "faults": [{"t": 1, "where": "air4", "kind": "silent"}])"), "faults[0].where");
+  rejects(fc(R"(, "faults": [{"t": 1, "where": "air1", "kind": "hang"}])"), "kind");
+  rejects(fc(R"(, "faults": [{"t": 1, "where": "CONTROL", "kind": "bias"}])"), "kind");
+  rejects(fc(R"(, "faults": [{"t": 1, "where": "air1", "kind": "bias", "value": 1}])"), "signal");
+  rejects(fc(R"(, "faults": [{"t": 1, "where": "air1", "kind": "bias", "value": 1, "signal": "roll"}])"), "airspeed");
+  rejects(fc(R"(, "faults": [{"t": 5, "until": 4, "where": "air1", "kind": "silent"}])"), "until");
+  rejects(fc(R"(, "links": [{"where": "all", "loss": 1.5}])"), "loss");
+  rejects(fc(R"(, "links": [{"where": "radio"}])"), "where");
+  rejects(with("{" + kPlane + R"(, "rate_hz": 120, "flight_computer": {)" + route + "}}", R"("duration_s": 10, "record_hz": 10)"), "rate_hz");
+  rejects(with("{" + kPlane + R"(, "inputs": [{"t": 1}], "flight_computer": {)" + route + "}}"), "inputs");
   rejects(with(R"({"type": "aircraft", "name": "p", "model": "../../x", "alt_m": 1000, "airspeed_mps": 50})"), "model");
 }

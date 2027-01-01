@@ -85,7 +85,7 @@ TEST(Engine, ThreadsDoNotChangeTheResult) {
   VERIFIES("SIM-004");
   std::uint64_t one = 0;
   const auto reference = record(mixed(), 1, &one);
-  EXPECT_EQ(reference.size(), 4U * 201U);
+  EXPECT_EQ(reference.size(), 5U * 201U);
   for (const unsigned threads : {2U, 3U, 8U, 64U}) {
     std::uint64_t many = 0;
     record(mixed(), threads, &many);
@@ -97,8 +97,8 @@ TEST(Engine, SamplesComeInOrder) {
   VERIFIES("LOG-001");
   std::size_t i = 0;
   for (const Sample& x : record(mixed(5), 4)) {
-    EXPECT_EQ(x.vehicle, i % 4);
-    EXPECT_EQ(x.moment, i / 4);
+    EXPECT_EQ(x.vehicle, i % 5);
+    EXPECT_EQ(x.moment, i / 5);
     EXPECT_EQ(x.state.t, static_cast<double>(x.moment) / 20.0);
     ++i;
   }

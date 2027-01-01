@@ -33,6 +33,7 @@ class Engine {
   [[nodiscard]] Status status(std::size_t vehicle) const { return slots_.at(vehicle).status; }
   // Why a vehicle is marked FAULT.
   [[nodiscard]] const std::string& reason(std::size_t vehicle) const { return slots_.at(vehicle).reason; }
+  [[nodiscard]] std::vector<Event> events(std::size_t vehicle) const { return slots_.at(vehicle).model->events(); }
   [[nodiscard]] unsigned threads() const { return pool_.size(); }
 
   static constexpr std::uint64_t kAhead = 64;  // recorded moments a vehicle may run before waiting for the others

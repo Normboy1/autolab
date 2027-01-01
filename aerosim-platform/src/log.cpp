@@ -6,6 +6,7 @@
 #include <set>
 
 #include "asp/aircraft.hpp"
+#include "fsw/packet.hpp"
 
 namespace asp {
 
@@ -31,17 +32,6 @@ T get(std::span<const std::uint8_t> in, std::size_t& at) {
   return value;
 }
 
-constexpr std::array<std::uint32_t, 256> make_table() {
-  std::array<std::uint32_t, 256> table{};
-  for (std::uint32_t i = 0; i < 256; ++i) {
-    std::uint32_t c = i;
-    for (int k = 0; k < 8; ++k) c = (c & 1U) != 0U ? 0xEDB88320U ^ (c >> 1U) : c >> 1U;
-    table[i] = c;
-  }
-  return table;
-}
-constexpr auto kTable = make_table();
-
 std::span<const std::uint8_t> bytes_of(const std::string& s) { return {reinterpret_cast<const std::uint8_t*>(s.data()), s.size()}; }
 
 const char* compiler() {
@@ -58,11 +48,7 @@ const char* compiler() {
 
 }  // namespace
 
-std::uint32_t crc32(std::span<const std::uint8_t> bytes) {
-  std::uint32_t c = 0xFFFFFFFFU;
-  for (const std::uint8_t b : bytes) c = kTable[(c ^ b) & 0xFFU] ^ (c >> 8U);
-  return c ^ 0xFFFFFFFFU;
-}
+std::uint32_t crc32(std::span<const std::uint8_t> bytes) { return fsw::crc32(bytes); }
 
 std::string build_info() {
   return nlohmann::json{{"version", ASP_VERSION}, {"compiler", compiler()}, {"kind", ASP_BUILD_KIND}, {"system", ASP_SYSTEM},

@@ -1,0 +1,19 @@
+{
+  "name": "faults", "duration_s": 540, "record_hz": 20,
+  "vehicles": [
+    {"type": "aircraft", "name": "cessna", "model": "c172p", "rate_hz": 200, "lat_deg": 40.0, "lon_deg": -83.0, "alt_m": 1000, "airspeed_mps": 55,
+     "heading_deg": 90, "wind_mps": [6, -5, 0], "turbulence": 2, "seed": 7,
+     "flight_computer": {
+       "route": [
+         {"lat_deg": 40.00, "lon_deg": -82.92, "alt_m": 1000, "airspeed_mps": 52},
+         {"lat_deg": 40.06, "lon_deg": -82.92, "alt_m": 1150, "airspeed_mps": 50},
+         {"lat_deg": 40.06, "lon_deg": -83.00, "alt_m": 1150, "airspeed_mps": 50},
+         {"lat_deg": 40.00, "lon_deg": -83.00, "alt_m": 1000, "airspeed_mps": 52}],
+       "faults": [
+         {"t": 60, "where": "air1", "signal": "airspeed", "kind": "bias", "value": 25},
+         {"t": 180, "where": "iru2", "kind": "frozen"},
+         {"t": 270, "where": "gps", "signal": "north", "kind": "drift", "value": 20},
+         {"t": 480, "where": "CONTROL", "kind": "hang"}],
+       "links": [{"where": "all", "delay_ms": 20, "jitter_ms": 20, "loss": 0.05}]}}
+  ]
+}

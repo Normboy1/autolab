@@ -1,7 +1,7 @@
 # Software requirements. The readable document (SRS.md) and the trace table are generated from this file: tools/trace.py.
 # milestone: when it is due. method: test (automated), analysis, inspection or demo.
 # A requirement of a finished milestone with no passing test fails the build.
-current_milestone = 1
+current_milestone = 2
 
 [groups]
 SIM = "Simulation engine"
@@ -94,19 +94,41 @@ text = "Speed against real time and against the number of threads shall be measu
 
 [req.FSW-001]
 milestone = 2
-text = "The flight computer shall run modules at fixed rates and priorities behind one operating-system interface."
+text = "The flight computer shall run its tasks at fixed rates and priorities behind one operating-system interface."
 [req.FSW-002]
 milestone = 2
-text = "The flight computer shall see the vehicle only through the sensor interface."
+text = "The flight computer shall see and move the vehicle only through sensor and command packets."
 [req.FSW-003]
 milestone = 2
 text = "It shall monitor deadlines, sensor validity and task health, and report each fault with a time and a code."
 [req.FSW-004]
 milestone = 2
-text = "It shall keep the aircraft controlled after any single injected sensor fault."
+text = "After any single injected sensor fault, in turbulence of severity 3, bank shall stay under 45 degrees, and in level flight altitude within 40 m and airspeed within 10 m/s of what is commanded."
 [req.FSW-005]
 milestone = 2
-text = "Latency, jitter and loss shall be injectable on every link between simulation and flight computer."
+text = "Latency, jitter, loss and damage shall be injectable on every link between simulation and flight computer."
+[req.FSW-006]
+milestone = 2
+text = "A sensor fault whose error stays beyond the comparison limit shall be reported within 2 s, unless it is a GPS position that has been wrong by the same amount since the first one. One hour of healthy flight in turbulence of severity 3 shall give no report."
+[req.FSW-007]
+milestone = 2
+text = "With healthy sensors, in a steady 8 m/s wind, the aircraft shall fly its route within 50 m of the line on straight legs, and in level flight within 15 m of the commanded altitude and 3 m/s of the commanded airspeed."
+[req.FSW-008]
+milestone = 2
+text = "Every packet shall carry a checksum and a sequence number. Damaged, repeated and late packets shall not be used."
+[req.FSW-009]
+milestone = 2
+text = "With 100 ms delay, 50 ms jitter and 20 % loss on every link at once, the limits of FSW-004 shall hold."
+[req.FSW-010]
+milestone = 2
+text = "If the control task stops, another task shall take over within 100 ms and keep bank under 45 degrees for 60 s."
+[req.FSW-011]
+milestone = 2
+text = "With no trustworthy air data the aircraft shall hold attitude and power. With no trustworthy attitude the controls shall return to where they were at engagement."
+[req.FSW-012]
+milestone = 2
+text = "The flight software shall use no heap memory, exceptions or run-time type information."
+
 [req.GUI-001]
 milestone = 3
 text = "A Qt 6 application shall show attitude, altitude, velocity, health and live graphs."

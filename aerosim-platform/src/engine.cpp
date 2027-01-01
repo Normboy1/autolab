@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "asp/aircraft.hpp"
+#include "asp/flight.hpp"
 #include "asp/orbit.hpp"
 
 namespace asp {
@@ -15,7 +16,11 @@ std::vector<std::unique_ptr<Model>> build(const Scenario& scenario, const std::s
   for (const VehicleSpec& v : scenario.vehicles) {
     try {
       if (const auto* a = std::get_if<AircraftSpec>(&v.spec)) {
-        models.push_back(std::make_unique<Aircraft>(*a, data));
+        if (a->flight) {
+          models.push_back(std::make_unique<PilotedAircraft>(*a, data));
+        } else {
+          models.push_back(std::make_unique<Aircraft>(*a, data));
+        }
       } else {
         models.push_back(std::make_unique<Spacecraft>(std::get<SpacecraftSpec>(v.spec)));
       }

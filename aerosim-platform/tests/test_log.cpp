@@ -48,7 +48,7 @@ TEST(Log, KeepsEveryBit) {
   const auto all = samples(10);
   write(file.path(), all);
   LogReader r(file.path());
-  EXPECT_EQ(parse_scenario(mixed().json).vehicles.size(), 4U);
+  EXPECT_EQ(parse_scenario(mixed().json).vehicles.size(), 5U);
   EXPECT_NE(r.header().find("\"scenario\""), std::string::npos);
   for (const Sample& s : all) {
     const auto x = r.next();

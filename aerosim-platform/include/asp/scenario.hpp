@@ -2,6 +2,7 @@
 // Scenario files: docs/icd.md, section 4.
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <variant>
@@ -25,6 +26,36 @@ struct TimedInput {
   Controls controls;
 };
 
+struct WaypointSpec {
+  double lat_deg = 0, lon_deg = 0, alt_m = 0, airspeed_mps = 0;  // equivalent airspeed
+};
+
+enum class FaultKind { Bias, Drift, Noise, Frozen, Silent, Invalid, Hang, Slow };
+
+// Something to break on purpose.
+struct FaultSpec {
+  double t = 0, until = 1e300;
+  int unit = -1;    // sensor unit, in the order of fsw::Port
+  int task = -1;    // or a task of the flight computer, in the order of fsw::Job
+  int signal = -1;  // of the unit; -1: all
+  FaultKind kind = FaultKind::Bias;
+  double value = 0;
+};
+
+struct LinkSpec {
+  double delay_ms = 0, jitter_ms = 0;  // the jitter is spread evenly from 0 to this
+  double loss = 0, damage = 0;         // share of the packets
+};
+
+struct FlightSpec {
+  std::vector<WaypointSpec> route;
+  std::vector<FaultSpec> faults;
+  std::array<LinkSpec, 9> links{};  // in the order of fsw::Port
+};
+
+// The signals of a sensor unit, in the order in its packets.
+[[nodiscard]] const std::vector<std::string>& signal_names(std::size_t unit);
+
 struct AircraftSpec {
   std::string model;
   std::uint32_t rate_hz = 120;
@@ -33,6 +64,7 @@ struct AircraftSpec {
   int turbulence = 0;
   int seed = 0;
   std::vector<TimedInput> inputs;
+  std::optional<FlightSpec> flight;  // flown by the flight computer
 };
 
 struct SpacecraftSpec {

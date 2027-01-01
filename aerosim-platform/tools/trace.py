@@ -1,9 +1,9 @@
 """Requirements to tests: checks the trace, and writes the documents made from it.
 
-    python tools/trace.py REPORT.xml            # check only
-    python tools/trace.py REPORT.xml --write    # also write docs/requirements/SRS.md and docs/verification/trace.md
+    python tools/trace.py REPORT            # check only
+    python tools/trace.py REPORT --write    # also write docs/requirements/SRS.md and docs/verification/trace.md
 
-REPORT.xml comes from asp_tests --gtest_output=xml:REPORT.xml. Fails if a requirement of a finished milestone has no passing test, a test that
+REPORT is a file from asp_tests --gtest_output=xml:REPORT.xml, or the folder of files that ctest leaves in BUILD/tests/reports. Fails if a requirement of a finished milestone has no passing test, a test that
 names a requirement failed, a test names an unknown requirement, or a written document is out of date. Python 3.11+, no packages.
 """
 import pathlib
@@ -24,7 +24,9 @@ def main():
     srs = tomllib.loads((ROOT / "docs/requirements/srs.toml").read_text())
     reqs, now, errors = srs["req"], srs["current_milestone"], []
     tests, measured, total = {k: [] for k in reqs}, {}, 0
-    for case in ET.parse(report[0]).getroot().iter("testcase"):
+    where = pathlib.Path(report[0])
+    files = sorted(where.glob("*.xml")) if where.is_dir() else [where]
+    for case in sorted((c for f in files for c in ET.parse(f).getroot().iter("testcase")), key=lambda c: (c.get("file"), int(c.get("line")))):
         name, ok = f"{case.get('classname')}.{case.get('name')}", case.find("failure") is None and case.get("status") == "run" and case.find("skipped") is None
         total += 1
         for p in case.iter("property"):
